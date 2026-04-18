@@ -190,8 +190,51 @@
       const budget = formData.get('budget');
       const urgency = formData.get('urgency');
       const result = document.getElementById('searchResult');
-      result.textContent = `${workerType} ke verified workers ${city} (${pincode}) mein ${workDate} ${workTime} ke liye search ho rahe hain. Requirement: ${workDetails}. Budget: ${budget}. Type: ${urgency}.`;
+      const resultsBox = document.getElementById('workerResults');
+      result.textContent = `Matching ho rahi hai aapki details ke hisaab se: ${workerType}, ${city} (${pincode}), ${workDate} ${workTime}.`;
       result.hidden = false;
+      resultsBox.hidden = true;
+      resultsBox.innerHTML = '';
+
+      const cards = [
+        {
+          name: `${workerType} Rajesh`,
+          details: `${city} · 1.8 km away · 4.8 rating`,
+          badge: 'Verified & Available'
+        },
+        {
+          name: `${workerType} Imran`,
+          details: `${city} · Same day support · Budget fit: ${budget}`,
+          badge: urgency === 'Today' ? 'Urgent Match' : 'Top Match'
+        },
+        {
+          name: `${workerType} Suresh Team`,
+          details: `Requirement: ${workDetails.slice(0, 48)}${workDetails.length > 48 ? '...' : ''}`,
+          badge: `${urgency} Hiring`
+        }
+      ];
+
+      window.setTimeout(function () {
+        result.textContent = `${cards.length} matching verified workers mil gaye hain. Aapke requirement ke hisaab se shortlist ready hai.`;
+        resultsBox.innerHTML = cards.map(function (card) {
+          return `
+            <div class="worker-result-card">
+              <div class="worker-result-avatar">${card.name.charAt(0)}</div>
+              <div class="worker-result-info">
+                <strong>${card.name}</strong>
+                <span>${card.details}</span>
+                <div class="worker-result-actions">
+                  <button type="button" class="worker-call">Call</button>
+                  <button type="button" class="worker-chat">Chat</button>
+                  <button type="button" class="worker-hire">Hire</button>
+                </div>
+              </div>
+              <div class="worker-result-badge">${card.badge}</div>
+            </div>
+          `;
+        }).join('');
+        resultsBox.hidden = false;
+      }, 900);
     });
   }
 
@@ -212,14 +255,29 @@
     });
   }
 
+  const eventForm = document.querySelector('.event-form');
+  if (eventForm) {
+    eventForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      const formData = new FormData(eventForm);
+      const eventType = formData.get('event_type');
+      const staffType = formData.get('staff_type');
+      const staffCount = formData.get('staff_count');
+      const city = formData.get('event_city');
+      const venue = formData.get('event_venue');
+      const eventDate = formData.get('event_date');
+      const eventTime = formData.get('event_time');
+      const budget = formData.get('event_budget');
+      const result = document.getElementById('eventResult');
+      result.textContent = `${eventType} ke liye ${city} mein ${staffCount} ${staffType} staff ${eventDate} ${eventTime} ko ${venue} par required hai. Budget: ${budget}. BharLab team matching event staff shortlist karegi.`;
+      result.hidden = false;
+    });
+  }
+
   const howItWorksSection = document.querySelector('.cta-section');
   const aboutSection = document.querySelector('.about');
   if (howItWorksSection && aboutSection) {
     howItWorksSection.after(aboutSection);
   }
 
-  const launchSection = document.querySelector('.launch');
-  if (launchSection) {
-    document.body.append(launchSection);
-  }
 }());
