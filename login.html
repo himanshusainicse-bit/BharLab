@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - BharLab</title>
+  <link rel="stylesheet" href="style/style.css">
+</head>
+<body>
+  <main class="auth-page">
+    <form class="auth-card" id="loginForm">
+      <a class="auth-brand" href="index.html">
+        <img src="images/logo.png" alt="BharLab logo">
+        <span>BharLab</span>
+      </a>
+
+      <h1>Welcome back</h1>
+      <p>Apne BharLab account mein login karein.</p>
+
+      <div class="alert error" id="loginError" hidden></div>
+
+      <label>
+        Email
+        <input type="email" name="email" required>
+      </label>
+
+      <label>
+        Password
+        <input type="password" name="password" required>
+      </label>
+
+      <button type="submit">Login</button>
+      <p class="auth-switch">New to BharLab? <a href="signup.html">Create account</a></p>
+    </form>
+  </main>
+  <script src="auth.js?v=25"></script>
+</body>
+</html>

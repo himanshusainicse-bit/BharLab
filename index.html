@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BharLab</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style/style.css">
 </head>
 <body>
 
@@ -19,37 +19,245 @@
   </div>
 
   <nav>
-    <a href="#">Home</a>
-    <a href="#">Categories</a>
-    <a href="#">Featured</a>
-    <a href="#">Testimonials</a>
-    <a href="#">Admin</a>
+    <a href="#home">Home</a>
+    <a href="#hire-worker">Hire Worker</a>
+    <a href="#bulk-hiring">Bulk Hiring</a>
+    <a href="#how-it-works">How It Works</a>
+    <a href="#about">About</a>
+    <a href="#founder">Founder</a>
   </nav>
 
-  <div class="btns">
-    <button class="login">Login</button>
-    <button class="signup">Sign Up</button>
+  <div class="btns" id="authButtons">
+    <a class="login" href="login.html">Login</a>
+    <a class="signup" href="signup.html">Sign Up</a>
   </div>
 </header>
 
 <!-- Hero -->
-<section class="hero">
+<section class="hero" id="home">
   <div class="left">
-    <h1>India Ka #1 Labour Hiring App</h1>
-    <p class="tag">Har Haath Ko Kaam "Har Ghar Tak Sammaan"</p>
-    <p class="desc">
+    <div class="hero-badge">Trusted labour hiring platform</div>
+    <h1 id="heroTitle">India Ka #1 Labour Hiring App</h1>
+    <p class="tag" id="heroTag">Har Haath Ko Kaam "Har Ghar Tak Sammaan"</p>
+    <p class="desc" id="heroDesc">
       BharLab ek smart platform hai jahan aap turant mazdoor hire kar sakte ho ya apne liye kaam dhoond sakte ho - sab kuch ek hi aap me.
     </p>
-    <button class="cta">Download App (coming soon)</button>
+    <div class="hero-stats">
+      <span><strong>24x7</strong> Hiring</span>
+      <span><strong>Verified</strong> Workers</span>
+      <span><strong>Nearby</strong> Jobs</span>
+    </div>
+    <div class="hero-actions" id="heroActions">
+      <button class="cta">Download App (coming soon)</button>
+      <a class="cta secondary-cta" href="#searchResult">Hire Worker</a>
+    </div>
   </div>
 
   <div class="right">
-    <img src="images/logo.png" alt="logo">
+    <div class="hero-logo-card">
+      <img src="images/logo.png" alt="logo">
+      <div class="hero-logo-note">Workers aur employers ko direct connect karta hai</div>
+    </div>
+  </div>
+</section>
+
+<section class="search-section" id="hire-worker">
+  <div class="search-layout">
+    <div class="search-app-panel">
+      <span class="panel-kicker">BharLab Hiring</span>
+      <h2>Post requirement, get workers fast</h2>
+      <p>Requirement details bharte hi nearby verified workers ko shortlist karne ka flow ready ho jata hai.</p>
+
+      <div class="mini-screen">
+        <div class="mini-header">
+          <strong>Nearby Workers</strong>
+          <span>Live</span>
+        </div>
+        <div class="mini-worker">
+          <div class="worker-avatar">E</div>
+          <div>
+            <strong>Electrician</strong>
+            <p>2.5 km away · 4.8 rating</p>
+          </div>
+          <button type="button">View</button>
+        </div>
+        <div class="mini-worker">
+          <div class="worker-avatar orange">P</div>
+          <div>
+            <strong>Plumber</strong>
+            <p>Available today</p>
+          </div>
+          <button type="button">View</button>
+        </div>
+      </div>
+    </div>
+
+    <form class="worker-search">
+      <h2>Worker Search</h2>
+      <p class="search-help">Apni requirement daalo, phir nearby verified workers profiles dekh kar shortlist kar sakte ho.</p>
+      <div class="search-grid">
+        <label>
+          Kis tarah ke worker chahiye?
+          <input type="text" name="worker_type" list="workerTypes" placeholder="Type or select worker" required>
+          <datalist id="workerTypes">
+            <option value="Electrician"></option>
+            <option value="Plumber"></option>
+            <option value="Painter"></option>
+            <option value="Carpenter"></option>
+            <option value="Mason"></option>
+            <option value="Helper"></option>
+            <option value="Driver"></option>
+            <option value="Welder"></option>
+            <option value="Cook"></option>
+            <option value="Gardener"></option>
+            <option value="Cleaner"></option>
+            <option value="Security Guard"></option>
+          </datalist>
+        </label>
+        <label class="wide-field">
+          Kaam ki details
+          <textarea name="work_details" placeholder="Jaise ghar ki wiring repair, bathroom plumbing, painting ka kaam" required></textarea>
+        </label>
+        <label>
+          City
+          <input type="text" name="city" placeholder="Jaipur, Delhi, Mumbai" required>
+        </label>
+        <label>
+          Pin code
+          <input type="text" name="pincode" placeholder="302001" maxlength="6" required>
+        </label>
+        <label>
+          Kab chahiye?
+          <input type="date" name="work_date" required>
+        </label>
+        <label>
+          Time
+          <input type="time" name="work_time" required>
+        </label>
+        <label>
+          Budget / Payment
+          <input type="text" name="budget" placeholder="Jaise 800 Rs / day" required>
+        </label>
+        <label>
+          Requirement type
+          <select name="urgency" required>
+            <option value="">Select</option>
+            <option value="Today">Today</option>
+            <option value="Tomorrow">Tomorrow</option>
+            <option value="This Week">This Week</option>
+            <option value="Flexible">Flexible</option>
+          </select>
+        </label>
+      </div>
+      <button type="submit" class="search-btn">Find Verified Workers</button>
+      <p class="search-result" id="searchResult" hidden></p>
+    </form>
+  </div>
+</section>
+
+<section class="bulk-section" id="bulk-hiring">
+  <div class="bulk-layout">
+    <div class="bulk-content">
+      <span class="panel-kicker">Bulk Hiring</span>
+      <h2>Industry, Event aur Site ke liye workers</h2>
+      <p>Badi requirement ke liye ek saath multiple verified workers request karo. Factory, warehouse, construction, hotel, event aur security staffing ke liye useful.</p>
+
+      <div class="bulk-types">
+        <div>
+          <strong>Factory / Industry</strong>
+          <span>Helpers, machine operators, packing staff</span>
+        </div>
+        <div>
+          <strong>Construction Site</strong>
+          <span>Mason, painter, carpenter, labour team</span>
+        </div>
+        <div>
+          <strong>Events / Hotels</strong>
+          <span>Waiters, cleaners, security, setup team</span>
+        </div>
+      </div>
+    </div>
+
+    <form class="bulk-form">
+      <h3>Bulk Requirement</h3>
+      <div class="bulk-grid">
+        <label>
+          Requirement for
+          <select name="bulk_type" required>
+            <option value="">Select type</option>
+            <option value="Factory / Industry">Factory / Industry</option>
+            <option value="Construction Site">Construction Site</option>
+            <option value="Warehouse / Logistics">Warehouse / Logistics</option>
+            <option value="Hotel / Restaurant">Hotel / Restaurant</option>
+            <option value="Event Staffing">Event Staffing</option>
+            <option value="Security Staffing">Security Staffing</option>
+          </select>
+        </label>
+        <label>
+          Workers needed
+          <input type="number" name="worker_count" min="1" placeholder="50" required>
+        </label>
+        <label>
+          City / Area
+          <input type="text" name="bulk_city" placeholder="Jaipur, RIICO Area" required>
+        </label>
+        <label>
+          Start date
+          <input type="date" name="start_date" required>
+        </label>
+        <label>
+          Duration
+          <input type="text" name="duration" placeholder="3 days / 1 month" required>
+        </label>
+        <label>
+          Shift
+          <select name="shift" required>
+            <option value="">Select shift</option>
+            <option value="Day shift">Day shift</option>
+            <option value="Night shift">Night shift</option>
+            <option value="Both shifts">Both shifts</option>
+            <option value="Flexible">Flexible</option>
+          </select>
+        </label>
+        <label class="wide-field">
+          Requirement details
+          <textarea name="bulk_details" placeholder="Kaam ka type, skill, dress code, reporting place, payment details..." required></textarea>
+        </label>
+      </div>
+      <button type="submit" class="search-btn">Request Bulk Workers</button>
+      <p class="search-result" id="bulkResult" hidden></p>
+    </form>
   </div>
 </section>
 
 <!-- About Section -->
-<section class="about">
+<section class="about" id="about">
+  <div class="about-layout">
+    <div class="app-preview">
+      <div class="phone-mockup">
+        <div class="phone-top"></div>
+        <div class="app-logo-row">
+          <img src="images/logo.png" alt="BharLab app logo">
+          <div>
+            <strong>BharLab App</strong>
+            <span>Hire nearby workers</span>
+          </div>
+        </div>
+        <div class="app-search-bar">Search electrician, plumber...</div>
+        <div class="app-job-card">
+          <span>Available now</span>
+          <strong>Verified Electrician</strong>
+          <p>2.5 km away · 4.8 rating</p>
+        </div>
+        <div class="app-job-card accent">
+          <span>Quick hire</span>
+          <strong>Daily Helper</strong>
+          <p>Same day booking</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-content">
   <h2>About BharLab</h2>
 
   <p class="about-text">
@@ -90,10 +298,36 @@
     </div>
 
   </div>
+    </div>
+  </div>
 </section>
 
 <!-- Worker & Employer Section -->
-<section class="cta-section">
+<section class="cta-section" id="how-it-works">
+
+  <h2 class="how-title">🚀 🏢 BharLab - How It Works</h2>
+
+  <div class="how-card">
+    <h3>👷 For Workers (Mazdoor)</h3>
+    <div class="steps">
+      <p><span>1</span> Search karo aur nearby <strong>available jobs</strong> dekho</p>
+      <p><span>2</span> Apni skill ke hisaab se <strong>job select karo</strong></p>
+      <p><span>3</span> Ek click me <strong>apply karo</strong></p>
+      <p><span>4</span> Employer se <strong>direct baat karo / call karo</strong></p>
+      <p><span>5</span> Kaam complete karo aur <strong>payment pao</strong> 💰</p>
+    </div>
+  </div>
+
+  <div class="how-card">
+    <h3>🏢 For Employers</h3>
+    <div class="steps">
+      <p><span>1</span> Apni requirement ke hisaab se <strong>job post karo</strong></p>
+      <p><span>2</span> Nearby <strong>verified workers profiles dekho</strong></p>
+      <p><span>3</span> Best worker ko <strong>shortlist karo</strong></p>
+      <p><span>4</span> Direct <strong>call/chat karke hire karo</strong></p>
+      <p><span>5</span> Kaam complete hone par <strong>rating & review do</strong> ⭐</p>
+    </div>
+  </div>
 
   <div class="card-box">
     <h3>Kaam dhoond rahe ho?</h3>
@@ -119,19 +353,28 @@
 
 
 <!-- Grand Launch Section -->
-<section class="launch">
+<section class="launch" id="launch">
+  <div class="launch-card">
+    <span class="launch-kicker">Coming Soon</span>
   <h2>🚀 Grand Launch</h2>
   <h1>15 August 2027 🇮🇳</h1>
   <p>
     Iss <span>Independence Day</span> par shuru ho raha hai  
     ek naya rozgaar revolution!
   </p>
+    <div class="launch-pills">
+      <span>India First</span>
+      <span>Workers + Employers</span>
+      <span>Trusted Hiring</span>
+    </div>
+  </div>
 </section>
 
 <!-- Founder Section -->
-<section class="founder">
+<section class="founder" id="founder">
 
   <h2>Meet the Founder of BharLab</h2>
+  <p class="founder-subtitle">Vision behind faster, trusted labour hiring in India.</p>
 
   <div class="founder-container">
 
@@ -145,6 +388,7 @@
 
     <!-- Right Content -->
     <div class="founder-content">
+      <span class="founder-chip">Founder Story</span>
       <h3>Himanshu Saini</h3>
       <p class="role">Founder & CEO, BharLab</p>
 
@@ -154,6 +398,12 @@
         <li>India me job revolution lane ka vision</li>
         <li>5+ saal ka tech aur innovation experience</li>
       </ul>
+
+      <div class="founder-stats">
+        <span><strong>5+</strong> Years</span>
+        <span><strong>1</strong> Mission</span>
+        <span><strong>100%</strong> Bharat</span>
+      </div>
     </div>
 
   </div>
@@ -169,5 +419,6 @@
 
 </section>
 
+<script src="auth.js?v=25"></script>
 </body>
 </html>
