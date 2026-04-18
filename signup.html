@@ -9,14 +9,15 @@
 <body>
   <main class="auth-page">
     <form class="auth-card" id="signupForm">
-      <span class="auth-kicker">Sign Up</span>
+      <input type="hidden" name="user_type" value="worker">
+      <span class="auth-kicker" id="signupKicker">Sign Up</span>
       <a class="auth-brand" href="index.html">
         <img src="images/logo.png" alt="BharLab logo">
         <span>BharLab</span>
       </a>
 
-      <h1>Create account</h1>
-      <p>Worker ya employer account bana kar BharLab se juden.</p>
+      <h1 id="signupTitle">Worker register form</h1>
+      <p id="signupDescription">Kaam dhoondhne wale worker ki details bhar kar BharLab par register karein.</p>
 
       <div class="auth-points">
         <span>Worker profile</span>
@@ -42,25 +43,39 @@
       </label>
 
       <label>
-        Account type
-        <select name="user_type" required>
-          <option value="">Select account type</option>
-          <option value="worker">Worker</option>
-          <option value="employer">Employer</option>
-        </select>
+        Aadhar card number
+        <input type="text" name="aadhaar_number" maxlength="12" inputmode="numeric" pattern="[0-9]{12}" required>
       </label>
 
       <label>
-        Password
-        <input type="password" name="password" required minlength="6">
+        Kis type ka worker hai
+        <input type="text" name="worker_category" id="signupWorkerType" list="workerTypeOptions" placeholder="Type ya select worker type" required>
+        <datalist id="workerTypeOptions">
+          <option value="Labor"></option>
+          <option value="Helper"></option>
+          <option value="Mason"></option>
+          <option value="Carpenter"></option>
+          <option value="Electrician"></option>
+          <option value="Plumber"></option>
+          <option value="Painter"></option>
+          <option value="Welder"></option>
+          <option value="Driver"></option>
+          <option value="Security Guard"></option>
+          <option value="Housekeeping"></option>
+        </datalist>
       </label>
 
       <label>
-        Confirm password
-        <input type="password" name="confirm_password" required minlength="6">
+        Worker image upload
+        <input type="file" name="profile_image" id="signupProfileImage" accept="image/*" required>
       </label>
 
-      <button type="submit">Sign Up</button>
+      <label>
+        Document upload image
+        <input type="file" name="document_image" id="signupDocumentImage" accept="image/*" required>
+      </label>
+
+      <button type="submit" id="signupSubmit">Sign Up</button>
       <p class="auth-switch">Already have an account? <a href="login.html">Login</a></p>
     </form>
   </main>

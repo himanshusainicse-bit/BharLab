@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Worker Home - BharLab</title>
+  <link rel="stylesheet" href="style/style.css">
+</head>
+<body>
+  <main class="worker-home-page">
+    <section class="worker-home-shell">
+      <div class="worker-home-header">
+        <a class="auth-brand" href="index.html">
+          <img src="images/logo.png" alt="BharLab logo">
+          <span>BharLab</span>
+        </a>
+        <a class="worker-home-link" href="#" id="logoutLink">Logout</a>
+      </div>
+
+      <section class="worker-home-hero">
+        <div>
+          <span class="worker-home-kicker">Worker Dashboard</span>
+          <h1 id="workerHomeName">Worker Name</h1>
+          <p id="workerHomeType">Worker type</p>
+        </div>
+        <div class="worker-balance-card">
+          <span>Deposited Money</span>
+          <strong id="workerHomeDeposit">Rs 0</strong>
+          <button type="button" id="withdrawButton">Withdraw</button>
+        </div>
+      </section>
+
+      <section class="worker-home-grid">
+        <article class="worker-panel profile-panel">
+          <h2>Apni Profile</h2>
+          <div class="worker-profile-row">
+            <div class="worker-avatar" id="workerHomeInitial">W</div>
+            <div>
+              <strong id="workerHomeProfileName">Worker Name</strong>
+              <p id="workerHomeProfileRole">Worker type</p>
+            </div>
+          </div>
+          <div class="worker-profile-list">
+            <div><span>Phone</span><strong id="workerHomePhone">-</strong></div>
+            <div><span>Email</span><strong id="workerHomeEmail">-</strong></div>
+            <div><span>Aadhar</span><strong id="workerHomeAadhaar">-</strong></div>
+            <div><span>Jobs Aayi</span><strong id="workerHomeJobsCount">0</strong></div>
+          </div>
+        </article>
+
+        <article class="worker-panel jobs-panel">
+          <div class="worker-panel-head">
+            <h2>Kaunse Job Aayi Hai</h2>
+            <span class="worker-chip" id="workerHomeStatus">Active</span>
+          </div>
+          <div class="worker-job-list" id="workerHomeJobsList"></div>
+        </article>
+      </section>
+
+      <section class="worker-home-grid">
+        <article class="worker-panel">
+          <div class="worker-panel-head">
+            <h2>Money Summary</h2>
+            <span class="worker-chip alt">Wallet</span>
+          </div>
+          <div class="worker-money-grid">
+            <div>
+              <span>Total Deposit</span>
+              <strong id="workerHomeWalletTotal">Rs 0</strong>
+            </div>
+            <div>
+              <span>Available Balance</span>
+              <strong id="workerHomeWalletAvailable">Rs 0</strong>
+            </div>
+            <div>
+              <span>Last Withdrawal</span>
+              <strong id="workerHomeLastWithdrawal">Not yet</strong>
+            </div>
+          </div>
+        </article>
+
+        <article class="worker-panel">
+          <div class="worker-panel-head">
+            <h2>Withdrawal</h2>
+            <span class="worker-chip alt">Action</span>
+          </div>
+          <p class="worker-panel-copy">Jab balance available ho, aap yahan se withdrawal request bhej sakte ho.</p>
+          <button type="button" class="worker-action-btn" id="withdrawActionButton">Withdraw Money</button>
+          <p class="worker-inline-note" id="withdrawMessage" hidden></p>
+        </article>
+      </section>
+    </section>
+  </main>
+  <script src="auth.js?v=35"></script>
+</body>
+</html>

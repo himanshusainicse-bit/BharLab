@@ -25,9 +25,14 @@
 
   <nav>
     <a href="#home">Home</a>
-    <a href="#hire-worker">Hire Worker</a>
-    <a href="#bulk-hiring">Bulk Hiring</a>
-    <a href="#event-staffing">Event Staff</a>
+    <div class="nav-dropdown">
+      <a href="#hire-worker" class="nav-dropdown-trigger">Hire</a>
+      <div class="nav-dropdown-menu">
+        <a href="#hire-worker">Hire Worker</a>
+        <a href="#bulk-hiring">Bulk Hiring</a>
+        <a href="#event-staffing">Event Staff</a>
+      </div>
+    </div>
     <a href="#how-it-works">How It Works</a>
     <a href="#about">About</a>
     <a href="#founder">Founder</a>
@@ -35,6 +40,7 @@
 
   <div class="btns" id="authButtons">
     <a class="login" href="login.html">Login</a>
+    <a class="login" href="worker-register.html">Worker Register</a>
     <a class="signup" href="signup.html">Sign Up</a>
   </div>
 </header>
@@ -55,7 +61,14 @@
     </div>
     <div class="hero-actions" id="heroActions">
       <button class="cta">Download App (coming soon)</button>
-      <a class="cta secondary-cta" href="#searchResult">Hire Worker</a>
+      <div class="hero-dropdown">
+        <a class="cta secondary-cta hero-dropdown-trigger" href="#hire-worker">Hire Worker</a>
+        <div class="hero-dropdown-menu">
+          <a href="#hire-worker">Hire Worker</a>
+          <a href="#bulk-hiring">Bulk Hiring</a>
+          <a href="#event-staffing">Event Staff</a>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -106,6 +119,7 @@
           Kis tarah ke worker chahiye?
           <input type="text" name="worker_type" list="workerTypes" placeholder="Type or select worker" required>
           <datalist id="workerTypes">
+            <option value="Labor"></option>
             <option value="Electrician"></option>
             <option value="Plumber"></option>
             <option value="Painter"></option>

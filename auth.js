@@ -11,11 +11,7 @@
   }
 
   function setSession(user) {
-    localStorage.setItem(sessionKey, JSON.stringify({
-      fullName: user.fullName,
-      email: user.email,
-      userType: user.userType
-    }));
+    localStorage.setItem(sessionKey, JSON.stringify(user));
   }
 
   function goToDashboard(user) {
@@ -26,6 +22,10 @@
     window.location.assign(`index.html?${params.toString()}`);
   }
 
+  function goToWorkerHome() {
+    window.location.assign('worker-home.html');
+  }
+
   function showError(id, message) {
     const errorBox = document.getElementById(id);
     if (!errorBox) return;
@@ -33,8 +33,59 @@
     errorBox.hidden = false;
   }
 
+  function escapeHtml(value) {
+    return String(value || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function normalizeWorkerType(value) {
+    return String(value || '')
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, ' ');
+  }
+
+  function titleCase(value) {
+    return String(value || '')
+      .split(' ')
+      .filter(Boolean)
+      .map(function (part) {
+        return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
+      })
+      .join(' ');
+  }
+
+  function getMatchingRegisteredWorkers(workerType) {
+    const normalizedRequestedType = normalizeWorkerType(workerType);
+    return getUsers().filter(function (user) {
+      return user.userType === 'worker' && normalizeWorkerType(user.workerCategory) === normalizedRequestedType;
+    });
+  }
+
   const signupForm = document.getElementById('signupForm');
   if (signupForm) {
+    const params = new URLSearchParams(window.location.search);
+    const presetUserType = params.get('user_type');
+    const isWorkerRegisterPage = window.location.pathname.toLowerCase().endsWith('worker-register.html');
+    const signupKicker = document.getElementById('signupKicker');
+    const signupTitle = document.getElementById('signupTitle');
+    const signupDescription = document.getElementById('signupDescription');
+    const signupSubmit = document.getElementById('signupSubmit');
+    const signupProfileImage = document.getElementById('signupProfileImage');
+    const signupDocumentImage = document.getElementById('signupDocumentImage');
+    const signupPassword = document.getElementById('signupPassword');
+
+    if (presetUserType === 'worker' || isWorkerRegisterPage) {
+      if (signupKicker) signupKicker.textContent = 'Worker Register';
+      if (signupTitle) signupTitle.textContent = 'Worker register form';
+      if (signupDescription) signupDescription.textContent = 'Yahaan se kaam dhoondhne wale worker ka account turant register karein.';
+      if (signupSubmit) signupSubmit.textContent = isWorkerRegisterPage ? 'Register Worker' : 'Worker Register';
+    }
+
     signupForm.addEventListener('submit', function (event) {
       event.preventDefault();
 
@@ -42,22 +93,35 @@
       const fullName = String(formData.get('full_name') || '').trim();
       const email = String(formData.get('email') || '').trim().toLowerCase();
       const phone = String(formData.get('phone') || '').trim();
-      const userType = String(formData.get('user_type') || '').trim();
+      const aadhaarNumber = String(formData.get('aadhaar_number') || '').trim();
+      const workerCategory = String(formData.get('worker_category') || '').trim();
       const password = String(formData.get('password') || '');
-      const confirmPassword = String(formData.get('confirm_password') || '');
+      const userType = 'worker';
+      const profileImageFile = signupProfileImage && signupProfileImage.files ? signupProfileImage.files[0] : null;
+      const documentImageFile = signupDocumentImage && signupDocumentImage.files ? signupDocumentImage.files[0] : null;
 
-      if (!fullName || !email || !phone || !userType || !password || !confirmPassword) {
+      if (!fullName || !email || !phone || !aadhaarNumber || !workerCategory || !password) {
         showError('signupError', 'Please fill all fields.');
         return;
       }
 
-      if (password.length < 6) {
-        showError('signupError', 'Password must be at least 6 characters.');
+      if (!/^\d{12}$/.test(aadhaarNumber)) {
+        showError('signupError', 'Aadhar card number 12 digits ka hona chahiye.');
         return;
       }
 
-      if (password !== confirmPassword) {
-        showError('signupError', 'Passwords do not match.');
+      if (!profileImageFile) {
+        showError('signupError', 'Worker image upload karna zaroori hai.');
+        return;
+      }
+
+      if (!documentImageFile) {
+        showError('signupError', 'Document image upload karna zaroori hai.');
+        return;
+      }
+
+      if (password.length < 6) {
+        showError('signupError', 'Password kam se kam 6 characters ka hona chahiye.');
         return;
       }
 
@@ -67,11 +131,42 @@
         return;
       }
 
-      const user = { fullName, email, phone, userType, password };
+      const user = {
+        fullName,
+        email,
+        phone,
+        aadhaarNumber,
+        workerCategory,
+        profileImageName: profileImageFile.name,
+        documentImageName: documentImageFile.name,
+        jobs: [
+          {
+            title: `${workerCategory} Job - Jaipur Site`,
+            location: 'Jaipur',
+            pay: 'Rs 1,200/day',
+            status: 'New'
+          },
+          {
+            title: `${workerCategory} Job - Gurgaon Project`,
+            location: 'Gurgaon',
+            pay: 'Rs 1,450/day',
+            status: 'Applied'
+          }
+        ],
+        walletDeposit: 2500,
+        walletBalance: 2500,
+        lastWithdrawal: '',
+        userType,
+        password
+      };
       users.push(user);
       saveUsers(users);
       setSession(user);
-      goToDashboard(user);
+      if (isWorkerRegisterPage) {
+        goToWorkerHome();
+      } else {
+        goToDashboard(user);
+      }
     });
   }
 
@@ -132,6 +227,88 @@
     });
   }
 
+  const workerHomeName = document.getElementById('workerHomeName');
+  if (workerHomeName) {
+    const session = JSON.parse(localStorage.getItem(sessionKey) || 'null');
+    if (!session || session.userType !== 'worker') {
+      window.location.href = 'worker-register.html';
+      return;
+    }
+
+    const workerTypeText = session.workerCategory || 'Worker';
+    const jobs = Array.isArray(session.jobs) ? session.jobs : [];
+    const walletDeposit = Number(session.walletDeposit || 0);
+    const walletBalance = Number(session.walletBalance || 0);
+    const lastWithdrawal = session.lastWithdrawal || 'Not yet';
+
+    workerHomeName.textContent = session.fullName || 'Worker';
+    document.getElementById('workerHomeType').textContent = workerTypeText;
+    document.getElementById('workerHomeDeposit').textContent = `Rs ${walletDeposit}`;
+    document.getElementById('workerHomeProfileName').textContent = session.fullName || 'Worker';
+    document.getElementById('workerHomeProfileRole').textContent = workerTypeText;
+    document.getElementById('workerHomePhone').textContent = session.phone || '-';
+    document.getElementById('workerHomeEmail').textContent = session.email || '-';
+    document.getElementById('workerHomeAadhaar').textContent = session.aadhaarNumber || '-';
+    document.getElementById('workerHomeJobsCount').textContent = String(jobs.length);
+    document.getElementById('workerHomeWalletTotal').textContent = `Rs ${walletDeposit}`;
+    document.getElementById('workerHomeWalletAvailable').textContent = `Rs ${walletBalance}`;
+    document.getElementById('workerHomeLastWithdrawal').textContent = lastWithdrawal;
+    document.getElementById('workerHomeInitial').textContent = (session.fullName || 'W').charAt(0).toUpperCase();
+
+    const jobsList = document.getElementById('workerHomeJobsList');
+    jobsList.innerHTML = '';
+    if (jobs.length === 0) {
+      const emptyState = document.createElement('p');
+      emptyState.className = 'worker-panel-copy';
+      emptyState.textContent = 'Abhi tak koi job assign nahi hui hai.';
+      jobsList.append(emptyState);
+    } else {
+      jobs.forEach(function (job) {
+        const jobCard = document.createElement('div');
+        jobCard.className = 'worker-job-card';
+        jobCard.innerHTML = `<strong>${job.title}</strong><span>${job.location}</span><p>${job.pay}</p><em>${job.status}</em>`;
+        jobsList.append(jobCard);
+      });
+    }
+
+    const withdrawButtons = [document.getElementById('withdrawButton'), document.getElementById('withdrawActionButton')];
+    const withdrawMessage = document.getElementById('withdrawMessage');
+
+    withdrawButtons.forEach(function (button) {
+      if (!button) return;
+      button.addEventListener('click', function () {
+        const latestSession = JSON.parse(localStorage.getItem(sessionKey) || 'null');
+        const availableBalance = Number(latestSession && latestSession.walletBalance ? latestSession.walletBalance : 0);
+
+        if (availableBalance <= 0) {
+          if (withdrawMessage) {
+            withdrawMessage.hidden = false;
+            withdrawMessage.textContent = 'Abhi withdrawal ke liye balance available nahi hai.';
+          }
+          return;
+        }
+
+        const updatedSession = Object.assign({}, latestSession, {
+          walletBalance: 0,
+          lastWithdrawal: `Rs ${availableBalance} requested`
+        });
+        localStorage.setItem(sessionKey, JSON.stringify(updatedSession));
+
+        const users = getUsers().map(function (savedUser) {
+          return savedUser.email === updatedSession.email ? Object.assign({}, savedUser, updatedSession) : savedUser;
+        });
+        saveUsers(users);
+
+        document.getElementById('workerHomeWalletAvailable').textContent = 'Rs 0';
+        document.getElementById('workerHomeLastWithdrawal').textContent = `Rs ${availableBalance} requested`;
+        if (withdrawMessage) {
+          withdrawMessage.hidden = false;
+          withdrawMessage.textContent = `Withdrawal request bhej di gayi hai: Rs ${availableBalance}.`;
+        }
+      });
+    });
+  }
+
   const authButtons = document.getElementById('authButtons');
   if (authButtons) {
     const params = new URLSearchParams(window.location.search);
@@ -153,26 +330,43 @@
     if (activeUser && activeUser.fullName) {
       authButtons.innerHTML = '';
 
-      const welcome = document.createElement('span');
-      welcome.className = 'nav-welcome';
+      const accountDropdown = document.createElement('div');
+      accountDropdown.className = 'account-dropdown';
+
+      const welcome = document.createElement('a');
+      welcome.className = 'nav-welcome account-dropdown-trigger';
+      welcome.href = '#';
       welcome.textContent = `Welcome, ${activeUser.fullName}`;
 
-      const dashboard = document.createElement('a');
-      dashboard.className = 'login';
-      dashboard.href = `dashboard.html?name=${encodeURIComponent(activeUser.fullName)}&type=${encodeURIComponent(activeUser.userType || 'member')}`;
-      dashboard.textContent = 'Dashboard';
+      const accountMenu = document.createElement('div');
+      accountMenu.className = 'account-dropdown-menu';
 
-      const logout = document.createElement('a');
-      logout.className = 'signup';
-      logout.href = '#';
-      logout.textContent = 'Logout';
-      logout.addEventListener('click', function (event) {
+      const hireWorker = document.createElement('a');
+      hireWorker.href = '#hire-worker';
+      hireWorker.textContent = 'Hire Worker';
+
+      const bulkHiring = document.createElement('a');
+      bulkHiring.href = '#bulk-hiring';
+      bulkHiring.textContent = 'Bulk Hiring';
+
+      const eventStaff = document.createElement('a');
+      eventStaff.href = '#event-staffing';
+      eventStaff.textContent = 'Event Staff';
+
+      const logoutItem = document.createElement('a');
+      logoutItem.href = '#';
+      logoutItem.className = 'account-logout';
+      logoutItem.textContent = 'Logout';
+      logoutItem.addEventListener('click', function (event) {
         event.preventDefault();
         localStorage.removeItem(sessionKey);
         window.location.href = 'index.html';
       });
 
-      authButtons.append(welcome, dashboard, logout);
+      accountMenu.append(hireWorker, bulkHiring, eventStaff, logoutItem);
+      accountDropdown.append(welcome, accountMenu);
+
+      authButtons.append(accountDropdown);
     }
   }
 
@@ -196,7 +390,16 @@
       resultsBox.hidden = true;
       resultsBox.innerHTML = '';
 
-      const cards = [
+      const registeredMatches = getMatchingRegisteredWorkers(workerType);
+      const registeredCards = registeredMatches.map(function (worker, index) {
+        return {
+          name: worker.fullName,
+          details: `${titleCase(worker.workerCategory)} | Registered worker | ${worker.phone || 'Phone on request'}`,
+          badge: index === 0 ? 'Verified Registered Worker' : 'Registered Match'
+        };
+      });
+
+      const fallbackCards = [
         {
           name: `${workerType} Rajesh`,
           details: `${city} · 1.8 km away · 4.8 rating`,
@@ -214,22 +417,28 @@
         }
       ];
 
+      const cards = registeredCards.length > 0
+        ? registeredCards.concat(fallbackCards).slice(0, 6)
+        : fallbackCards;
+
       window.setTimeout(function () {
-        result.textContent = `${cards.length} matching verified workers mil gaye hain. Aapke requirement ke hisaab se shortlist ready hai.`;
+        result.textContent = registeredMatches.length > 0
+          ? `${cards.length} matching workers mil gaye hain, jisme ${registeredMatches.length} registered worker bhi include hai.`
+          : `${cards.length} matching verified workers mil gaye hain. Aapke requirement ke hisaab se shortlist ready hai.`;
         resultsBox.innerHTML = cards.map(function (card) {
           return `
             <div class="worker-result-card">
-              <div class="worker-result-avatar">${card.name.charAt(0)}</div>
+              <div class="worker-result-avatar">${escapeHtml(card.name.charAt(0))}</div>
               <div class="worker-result-info">
-                <strong>${card.name}</strong>
-                <span>${card.details}</span>
+                <strong>${escapeHtml(card.name)}</strong>
+                <span>${escapeHtml(card.details)}</span>
                 <div class="worker-result-actions">
                   <button type="button" class="worker-call">Call</button>
                   <button type="button" class="worker-chat">Chat</button>
                   <button type="button" class="worker-hire">Hire</button>
                 </div>
               </div>
-              <div class="worker-result-badge">${card.badge}</div>
+              <div class="worker-result-badge">${escapeHtml(card.badge)}</div>
             </div>
           `;
         }).join('');
