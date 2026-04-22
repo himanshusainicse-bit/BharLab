@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us - BharLab</title>
+  <link rel="stylesheet" href="style/style.css">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="logo">
+    <div class="nav-logo-wrap">
+      <img src="images/logo.png" class="nav-logo">
+    </div>
+    <div class="brand-block">
+      <span class="brand">BharLab</span>
+      <span class="brand-sub">Labour Hiring Platform</span>
+    </div>
+  </div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="index.html#about">About</a>
+    <a href="founder.html">Founder</a>
+  </nav>
+  <div class="top-actions">
+    <a class="login" href="login.html" style="padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:700;color:white;background:linear-gradient(135deg,#1D74D8,#0A66C2)">Login</a>
+  </div>
+</header>
+
+<main class="contact-page">
+  <div class="contact-wrapper">
+
+    <div class="contact-left">
+      <span class="contact-kicker">📬 Get in Touch</span>
+      <h1>Contact Us</h1>
+      <p>Koi sawaal, suggestion ya problem hai? Hum yahan hain. Message karo - hum jald reply karenge.</p>
+
+      <div class="contact-info-list">
+        <div class="contact-info-item">
+          <span class="ci-icon">📞</span>
+          <div>
+            <strong>Phone</strong>
+            <a href="tel:+919057603450">+91 9057603450</a>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <span class="ci-icon">📧</span>
+          <div>
+            <strong>Email</strong>
+            <a href="mailto:supportbharlab@gmail.com">supportbharlab@gmail.com</a><br>
+            <a href="mailto:support@bharlab.in">support@bharlab.in</a>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <span class="ci-icon">💬</span>
+          <div>
+            <strong>WhatsApp</strong>
+            <a href="https://wa.me/919057603450" target="_blank">+91 9057603450</a>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <span class="ci-icon">📍</span>
+          <div>
+            <strong>Location</strong>
+            <span>Shrimadhopur, Sikar, Rajasthan - 332715</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-right">
+      <div class="contact-form-card">
+        <h2>Message Bhejo</h2>
+        <div class="alert error" id="contactError" hidden></div>
+        <div class="alert success" id="contactSuccess" hidden></div>
+
+        <label>Aapka naam
+          <input type="text" id="cName" placeholder="Full name" required>
+        </label>
+        <label>Phone / Email
+          <input type="text" id="cContact" placeholder="Phone ya email" required>
+        </label>
+        <label>Subject
+          <select id="cSubject">
+            <option value="">-- Select --</option>
+            <option value="Worker Registration Issue">Worker Registration Issue</option>
+            <option value="Hiring Problem">Hiring Problem</option>
+            <option value="Payment Issue">Payment Issue</option>
+            <option value="Suggestion">Suggestion</option>
+            <option value="Other">Other</option>
+          </select>
+        </label>
+        <label>Message
+          <textarea id="cMessage" rows="4" placeholder="Apna message yahan likhein..."></textarea>
+        </label>
+        <label>Screenshot / Image (Optional)
+          <input type="file" id="cImage" accept="image/*">
+        </label>
+        <button type="button" class="contact-submit-btn" id="contactSubmitBtn">Send Message 🚀</button>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  document.getElementById('contactSubmitBtn').addEventListener('click', function() {
+    var name    = document.getElementById('cName').value.trim();
+    var contact = document.getElementById('cContact').value.trim();
+    var subject = document.getElementById('cSubject').value;
+    var message = document.getElementById('cMessage').value.trim();
+    var errBox  = document.getElementById('contactError');
+    var sucBox  = document.getElementById('contactSuccess');
+    errBox.hidden = true; sucBox.hidden = true;
+
+    if (!name || !contact || !message) {
+      errBox.textContent = '❌ Naam, contact aur message zaroori hai.';
+      errBox.hidden = false;
+      return;
+    }
+
+    var imageFile = document.getElementById('cImage').files[0];
+    var imageBase64 = null;
+
+    function saveMessage() {
+      var messages = JSON.parse(localStorage.getItem('bharlabContactMessages') || '[]');
+      messages.push({
+        name: name,
+        contact: contact,
+        subject: subject || 'Not selected',
+        message: message,
+        image: imageBase64,
+        timestamp: new Date().toISOString(),
+        status: 'unread'
+      });
+      localStorage.setItem('bharlabContactMessages', JSON.stringify(messages));
+
+      sucBox.textContent = '✅ Message bhej diya! Admin jald reply karenge.';
+      sucBox.hidden = false;
+      document.getElementById('cName').value = '';
+      document.getElementById('cContact').value = '';
+      document.getElementById('cSubject').value = '';
+      document.getElementById('cMessage').value = '';
+      document.getElementById('cImage').value = '';
+      btn.textContent = 'Send Message 🚀';
+      btn.disabled = false;
+    }
+
+    var btn = document.getElementById('contactSubmitBtn');
+    btn.textContent = '⏳ Sending...';
+    btn.disabled = true;
+
+    // Agar image hai to base64 mein convert karo
+    if (imageFile) {
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        imageBase64 = e.target.result;
+        saveMessage();
+      };
+      reader.readAsDataURL(imageFile);
+    } else {
+      saveMessage();
+    }
+  });
+</script>
+
+</body>
+</html>

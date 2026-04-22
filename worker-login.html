@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Worker Login - BharLab</title>
+  <link rel="stylesheet" href="style/style.css">
+  
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+</head>
+<body>
+  <main class="auth-page">
+    <form class="auth-card" id="loginForm">
+      <input type="hidden" name="login_type" value="worker">
+      <span class="auth-kicker">Worker Login</span>
+      <a class="auth-brand" href="worker.html">
+        <img src="images/logo.png" alt="BharLab logo">
+        <span>BharLab</span>
+      </a>
+
+      <h1>Welcome back worker</h1>
+      <p>Worker register form me jo email aur password diya tha, usi se login karein.</p>
+
+      <div class="auth-points">
+        <span>Worker jobs</span>
+        <span>Fast access</span>
+        <span>Profile page</span>
+      </div>
+
+      <div class="alert error" id="loginError" hidden></div>
+
+      <label>
+        Email
+        <input type="email" name="email" required>
+      </label>
+
+      <label>
+        Password
+        <input type="password" name="password" required>
+      </label>
+
+      <button type="submit">Worker Login</button>
+
+      <div class="auth-divider">
+        <span>or</span>
+      </div>
+
+      <button type="button" class="google-btn" id="googleWorkerLoginBtn">
+        <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/><path fill="#FBBC05" d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707s.102-1.167.282-1.707V4.961H.957C.347 6.175 0 7.55 0 9s.348 2.825.957 4.039l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/></svg>
+        Continue with Google
+      </button>
+
+      <p class="auth-switch">Forgot password? <a href="forgot-password.html">Reset here</a></p>
+      <p class="auth-switch">New worker? <a href="worker-register.html">Worker Register</a></p>
+    </form>
+  </main>
+  <script src="auth.js?v=34"></script>
+  <script type="module">
+    import firebaseConfig from './firebase-config.js';
+
+    let auth = null;
+    let googleProvider = null;
+
+    if (firebaseConfig.apiKey !== "YOUR_API_KEY") {
+      if (window.firebase) {
+        firebase.initializeApp(firebaseConfig);
+        auth = firebase.auth();
+        googleProvider = new firebase.auth.GoogleAuthProvider();
+      }
+    }
+
+    document.getElementById('googleWorkerLoginBtn').addEventListener('click', function() {
+      if (!auth || !googleProvider) {
+        alert('⚠️ Firebase setup pending. FIREBASE_SETUP.md dekho.');
+        return;
+      }
+
+      auth.signInWithPopup(googleProvider)
+        .then(function(result) {
+          var user = result.user;
+          var userData = {
+            fullName: user.displayName || 'Google User',
+            email: user.email,
+            phone: user.phoneNumber || '',
+            userType: 'worker',
+            googleUid: user.uid
+          };
+
+          var users = JSON.parse(localStorage.getItem('bharlabUsers') || '[]');
+          var existing = users.find(function(u) { return u.email === userData.email; });
+          if (!existing) {
+            users.push(userData);
+            localStorage.setItem('bharlabUsers', JSON.stringify(users));
+          }
+
+          localStorage.setItem('bharlabSession', JSON.stringify(userData));
+          window.location.href = 'worker.html?name=' + encodeURIComponent(userData.fullName);
+        })
+        .catch(function(error) {
+          var errBox = document.getElementById('loginError');
+          errBox.textContent = '❌ Google login failed: ' + error.message;
+          errBox.hidden = false;
+        });
+    });
+  </script>
+</body>
+</html>

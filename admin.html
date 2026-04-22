@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - BharLab</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f0eeff; min-height: 100vh; }
+
+    /* LOGIN SCREEN */
+    #loginScreen {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh;
+    }
+    .login-box {
+      background: #fff; border-radius: 18px; padding: 40px 36px;
+      box-shadow: 0 8px 32px rgba(108,99,255,0.13); width: 100%; max-width: 380px; text-align: center;
+    }
+    .login-box h2 { color: #4b3fa0; margin-bottom: 6px; font-size: 1.5rem; }
+    .login-box p { color: #888; font-size: 0.9em; margin-bottom: 24px; }
+    .login-box input {
+      width: 100%; padding: 11px 14px; border-radius: 10px;
+      border: 1.5px solid #d1c9f5; font-size: 1em; margin-bottom: 14px; outline: none;
+    }
+    .login-box input:focus { border-color: #6c63ff; }
+    .login-box button {
+      width: 100%; padding: 12px; background: linear-gradient(90deg,#6c63ff,#a78bfa);
+      color: #fff; border: none; border-radius: 10px; font-size: 1em;
+      font-weight: 600; cursor: pointer;
+    }
+    #loginError { color: #e53e3e; font-size: 0.85em; margin-top: 10px; }
+
+    /* ADMIN PANEL */
+    #adminPanel { display: none; }
+    .admin-header {
+      background: linear-gradient(90deg,#4b3fa0,#6c63ff);
+      color: #fff; padding: 16px 28px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .admin-header h1 { font-size: 1.2rem; }
+    .admin-header button {
+      background: rgba(255,255,255,0.18); border: none; color: #fff;
+      padding: 7px 18px; border-radius: 8px; cursor: pointer; font-size: 0.9em;
+    }
+
+    .admin-body { padding: 24px; max-width: 1100px; margin: 0 auto; }
+
+    /* STATS */
+    .stats-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
+    .stat-card {
+      background: #fff; border-radius: 14px; padding: 18px 24px;
+      flex: 1; min-width: 140px; box-shadow: 0 2px 12px rgba(108,99,255,0.08);
+      text-align: center;
+    }
+    .stat-card .stat-num { font-size: 2rem; font-weight: 700; color: #6c63ff; }
+    .stat-card .stat-label { font-size: 0.85em; color: #888; margin-top: 4px; }
+
+    /* TABS */
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 8px 20px; border-radius: 20px; border: 2px solid #6c63ff;
+      background: #fff; color: #6c63ff; font-weight: 600; cursor: pointer; font-size: 0.9em;
+    }
+    .tab-btn.active { background: #6c63ff; color: #fff; }
+
+    /* TABLE */
+    .table-wrap { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 12px rgba(108,99,255,0.08); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88em; }
+    thead { background: linear-gradient(90deg,#6c63ff,#a78bfa); color: #fff; }
+    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid #f0eeff; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8f7ff; }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 20px;
+      font-size: 0.8em; font-weight: 600;
+    }
+    .badge-worker { background: #ede9fe; color: #6c63ff; }
+    .badge-member { background: #dcfce7; color: #16a34a; }
+    .badge-pending { background: #fef3c7; color: #d97706; }
+    .badge-verified { background: #dcfce7; color: #16a34a; }
+
+    /* SEARCH */
+    .search-bar {
+      width: 100%; padding: 10px 14px; border-radius: 10px;
+      border: 1.5px solid #d1c9f5; font-size: 0.95em; margin-bottom: 16px; outline: none;
+    }
+    .search-bar:focus { border-color: #6c63ff; }
+
+    /* DELETE BTN */
+    .del-btn {
+      background: #fee2e2; color: #dc2626; border: none;
+      padding: 4px 12px; border-radius: 6px; cursor: pointer; font-size: 0.82em; font-weight: 600;
+    }
+    .del-btn:hover { background: #fca5a5; }
+
+    /* DOC IMAGE */
+    .doc-thumb { width: 48px; height: 36px; object-fit: cover; border-radius: 5px; cursor: pointer; border: 1px solid #ddd; }
+
+    /* MODAL */
+    #imgModal {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.7); z-index: 999;
+      align-items: center; justify-content: center;
+    }
+    #imgModal.open { display: flex; }
+    #imgModal img { max-width: 90vw; max-height: 85vh; border-radius: 12px; }
+    #imgModal span {
+      position: absolute; top: 18px; right: 28px;
+      color: #fff; font-size: 2rem; cursor: pointer; font-weight: 700;
+    }
+
+    @media(max-width:600px) {
+      .admin-body { padding: 12px; }
+      th, td { padding: 8px 8px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <h2>🔐 Admin Login</h2>
+    <p>BharLab Admin Panel — Sirf authorized access</p>
+    <input type="text" id="adminUser" placeholder="Username" autocomplete="off">
+    <input type="password" id="adminPass" placeholder="Password">
+    <button onclick="adminLogin()">Login</button>
+    <div id="loginError"></div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel">
+  <div class="admin-header">
+    <h1>⚙️ BharLab Admin Panel</h1>
+    <div>
+      <button onclick="openSettings()" style="background:rgba(255,255,255,0.18);border:none;color:#fff;padding:7px 18px;border-radius:8px;cursor:pointer;font-size:0.9em;margin-right:8px;">⚙️ Settings</button>
+      <button onclick="adminLogout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="admin-body">
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-label">Total Users</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statWorkers">0</div>
+        <div class="stat-label">Workers</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statMembers">0</div>
+        <div class="stat-label">Members</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statPending">0</div>
+        <div class="stat-label">Doc Pending</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statVerified">0</div>
+        <div class="stat-label">Doc Verified</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statMessages">0</div>
+        <div class="stat-label">Contact Messages</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('all', this)">All Users</button>
+      <button class="tab-btn" onclick="switchTab('worker', this)">Workers</button>
+      <button class="tab-btn" onclick="switchTab('member', this)">Members</button>
+      <button class="tab-btn" onclick="switchTab('pending', this)">Doc Pending</button>
+      <button class="tab-btn" onclick="switchTab('messages', this)">📩 Contact Messages</button>
+    </div>
+
+    <!-- Search -->
+    <input class="search-bar" id="searchInput" placeholder="🔍 Name, email, phone se search karo..." oninput="renderTable()">
+
+    <!-- User Table -->
+    <div class="table-wrap" id="userTableWrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Type</th>
+            <th>Location</th>
+            <th>Worker Category</th>
+            <th>Availability</th>
+            <th>Doc Type</th>
+            <th>Doc Number</th>
+            <th>Doc Status</th>
+            <th>Doc Image</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="userTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Contact Messages Table -->
+    <div class="table-wrap" id="messagesTableWrap" style="display:none;">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Contact</th>
+            <th>Subject</th>
+            <th>Message</th>
+            <th>Image</th>
+            <th>Time</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="messagesTableBody"></tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- Image Modal -->
+<div id="imgModal">
+  <span onclick="closeModal()">✕</span>
+  <img id="modalImg" src="" alt="Document">
+</div>
+
+<!-- Settings Modal -->
+<div id="settingsModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:999;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:18px;padding:32px 36px;width:100%;max-width:420px;position:relative;">
+    <span onclick="closeSettings()" style="position:absolute;top:14px;right:20px;font-size:1.8rem;cursor:pointer;color:#888;">✕</span>
+    <h2 style="color:#4b3fa0;margin-bottom:20px;font-size:1.3rem;">⚙️ Admin Settings</h2>
+    
+    <div id="settingsError" style="color:#e53e3e;font-size:0.85em;margin-bottom:12px;display:none;"></div>
+    <div id="settingsSuccess" style="color:#22c55e;font-size:0.85em;margin-bottom:12px;display:none;"></div>
+
+    <label style="display:block;margin-bottom:14px;font-size:0.9em;color:#555;">
+      <strong>Current Username</strong>
+      <input type="text" id="settingsOldUser" placeholder="Purana username" style="width:100%;padding:10px 12px;border-radius:8px;border:1.5px solid #d1c9f5;margin-top:4px;font-size:0.95em;box-sizing:border-box;">
+    </label>
+
+    <label style="display:block;margin-bottom:14px;font-size:0.9em;color:#555;">
+      <strong>Current Password</strong>
+      <input type="password" id="settingsOldPass" placeholder="Purana password" style="width:100%;padding:10px 12px;border-radius:8px;border:1.5px solid #d1c9f5;margin-top:4px;font-size:0.95em;box-sizing:border-box;">
+    </label>
+
+    <hr style="margin:20px 0;border:none;border-top:1px solid #e0d9ff;">
+
+    <label style="display:block;margin-bottom:14px;font-size:0.9em;color:#555;">
+      <strong>New Username</strong>
+      <input type="text" id="settingsNewUser" placeholder="Naya username" style="width:100%;padding:10px 12px;border-radius:8px;border:1.5px solid #d1c9f5;margin-top:4px;font-size:0.95em;box-sizing:border-box;">
+    </label>
+
+    <label style="display:block;margin-bottom:20px;font-size:0.9em;color:#555;">
+      <strong>New Password</strong>
+      <input type="password" id="settingsNewPass" placeholder="Naya password" style="width:100%;padding:10px 12px;border-radius:8px;border:1.5px solid #d1c9f5;margin-top:4px;font-size:0.95em;box-sizing:border-box;">
+    </label>
+
+    <button onclick="saveSettings()" style="width:100%;padding:12px;background:linear-gradient(90deg,#6c63ff,#a78bfa);color:#fff;border:none;border-radius:10px;font-size:1em;font-weight:600;cursor:pointer;">Save Changes</button>
+  </div>
+</div>
+
+<script>
+  // ── ADMIN CREDENTIALS (localStorage se load honge, default fallback) ──
+  var ADMIN_USERNAME = localStorage.getItem('bharlabAdminUser') || 'himanshu';
+  var ADMIN_PASSWORD = localStorage.getItem('bharlabAdminPass') || 'bharlab@2024';
+  // ────────────────────────────────────────────────────
+
+  var currentTab = 'all';
+
+  function adminLogin() {
+    var u = document.getElementById('adminUser').value.trim();
+    var p = document.getElementById('adminPass').value;
+    if (u === ADMIN_USERNAME && p === ADMIN_PASSWORD) {
+      sessionStorage.setItem('adminAuth', '1');
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('adminPanel').style.display = 'block';
+      loadPanel();
+    } else {
+      document.getElementById('loginError').textContent = '❌ Wrong username or password.';
+    }
+  }
+
+  function adminLogout() {
+    sessionStorage.removeItem('adminAuth');
+    location.reload();
+  }
+
+  // Enter key support
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && document.getElementById('loginScreen').style.display !== 'none') {
+      adminLogin();
+    }
+  });
+
+  function loadPanel() {
+    renderStats();
+    renderTable();
+  }
+
+  function getUsers() {
+    return JSON.parse(localStorage.getItem('bharlabUsers') || '[]');
+  }
+
+  function renderStats() {
+    var users = getUsers();
+    var workers = users.filter(function(u) { return u.userType === 'worker'; });
+    var members = users.filter(function(u) { return u.userType !== 'worker'; });
+    var verified = workers.filter(function(u) { return u.documentNumber && u.documentImage; });
+    var pending = workers.filter(function(u) { return !u.documentNumber || !u.documentImage; });
+    var messages = JSON.parse(localStorage.getItem('bharlabContactMessages') || '[]');
+
+    document.getElementById('statTotal').textContent = users.length;
+    document.getElementById('statWorkers').textContent = workers.length;
+    document.getElementById('statMembers').textContent = members.length;
+    document.getElementById('statPending').textContent = pending.length;
+    document.getElementById('statVerified').textContent = verified.length;
+    document.getElementById('statMessages').textContent = messages.length;
+  }
+
+  function switchTab(tab, btn) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    
+    if (tab === 'messages') {
+      document.getElementById('searchInput').style.display = 'none';
+      document.getElementById('userTableWrap').style.display = 'none';
+      document.getElementById('messagesTableWrap').style.display = 'block';
+      renderMessages();
+    } else {
+      document.getElementById('searchInput').style.display = 'block';
+      document.getElementById('userTableWrap').style.display = 'block';
+      document.getElementById('messagesTableWrap').style.display = 'none';
+      renderTable();
+    }
+  }
+
+  function renderTable() {
+    var users = getUsers();
+    var query = document.getElementById('searchInput').value.toLowerCase();
+
+    // Filter by tab
+    if (currentTab === 'worker') users = users.filter(function(u) { return u.userType === 'worker'; });
+    else if (currentTab === 'member') users = users.filter(function(u) { return u.userType !== 'worker'; });
+    else if (currentTab === 'pending') users = users.filter(function(u) { return u.userType === 'worker' && (!u.documentNumber || !u.documentImage); });
+
+    // Filter by search
+    if (query) {
+      users = users.filter(function(u) {
+        return (u.fullName || '').toLowerCase().includes(query)
+          || (u.email || '').toLowerCase().includes(query)
+          || (u.phone || '').toLowerCase().includes(query);
+      });
+    }
+
+    var tbody = document.getElementById('userTableBody');
+    if (users.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;color:#aaa;padding:24px;">Koi user nahi mila.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = users.map(function(u, i) {
+      var isWorker = u.userType === 'worker';
+      var docVerified = isWorker && u.documentNumber && u.documentImage;
+      var docPending = isWorker && (!u.documentNumber || !u.documentImage);
+      
+      // Availability status (default: available)
+      var availability = u.availability || 'available';
+      var availBadge = '';
+      if (isWorker) {
+        if (availability === 'available') {
+          availBadge = '<span class="badge badge-verified">✅ Available</span>';
+        } else if (availability === 'working') {
+          availBadge = '<span class="badge" style="background:#fef3c7;color:#d97706;">⏳ Working</span>';
+        } else {
+          availBadge = '<span class="badge" style="background:#fee2e2;color:#dc2626;">❌ Not Available</span>';
+        }
+      } else {
+        availBadge = '—';
+      }
+
+      return '<tr>'
+        + '<td>' + (i + 1) + '</td>'
+        + '<td><strong>' + esc(u.fullName) + '</strong></td>'
+        + '<td>' + esc(u.email || '—') + '</td>'
+        + '<td>' + esc(u.phone || '—') + '</td>'
+        + '<td><span class="badge ' + (isWorker ? 'badge-worker' : 'badge-member') + '">' + (isWorker ? '👷 Worker' : '🏢 Member') + '</span></td>'
+        + '<td>' + esc(u.location || '—') + '</td>'
+        + '<td>' + esc(u.workerCategory || '—') + '</td>'
+        + '<td>' + (isWorker ? availBadge + '<br><select onchange="changeAvailability(\'' + esc(u.phone) + '\', this.value)" style="margin-top:6px;padding:4px 8px;border-radius:6px;border:1px solid #d1c9f5;font-size:0.8em;"><option value="available"' + (availability === 'available' ? ' selected' : '') + '>Available</option><option value="working"' + (availability === 'working' ? ' selected' : '') + '>Working</option><option value="not_available"' + (availability === 'not_available' ? ' selected' : '') + '>Not Available</option></select>' : '—') + '</td>'
+        + '<td>' + esc(u.documentType || '—') + '</td>'
+        + '<td>' + esc(u.documentNumber || '—') + '</td>'
+        + '<td>' + (isWorker ? (docVerified ? '<span class="badge badge-verified">✅ Verified</span>' : '<span class="badge badge-pending">⚠️ Pending</span>') : '—') + '</td>'
+        + '<td>' + (u.documentImage ? '<img class="doc-thumb" src="' + u.documentImage + '" onclick="openModal(\'' + u.documentImage + '\')" title="Click to view">' : '—') + '</td>'
+        + '<td><button class="del-btn" onclick="deleteUser(\'' + esc(u.phone) + '\')">🗑 Delete</button></td>'
+        + '</tr>';
+    }).join('');
+  }
+
+  function deleteUser(phone) {
+    if (!confirm('Kya aap sure hain? Ye user delete ho jayega.')) return;
+    var users = getUsers().filter(function(u) { return u.phone !== phone; });
+    localStorage.setItem('bharlabUsers', JSON.stringify(users));
+    renderStats();
+    renderTable();
+  }
+
+  function renderMessages() {
+    var messages = JSON.parse(localStorage.getItem('bharlabContactMessages') || '[]');
+    var tbody = document.getElementById('messagesTableBody');
+
+    if (messages.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#aaa;padding:24px;">Koi message nahi aaya.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = messages.map(function(m, i) {
+      var time = new Date(m.timestamp).toLocaleString('en-IN');
+      var statusBadge = m.status === 'read' 
+        ? '<span class="badge badge-verified">✅ Read</span>' 
+        : '<span class="badge badge-pending">📩 Unread</span>';
+
+      return '<tr>'
+        + '<td>' + (i + 1) + '</td>'
+        + '<td><strong>' + esc(m.name) + '</strong></td>'
+        + '<td>' + esc(m.contact) + '</td>'
+        + '<td>' + esc(m.subject) + '</td>'
+        + '<td style="max-width:250px;white-space:pre-wrap;font-size:0.85em;">' + esc(m.message) + '</td>'
+        + '<td>' + (m.image ? '<img class="doc-thumb" src="' + m.image + '" onclick="openModal(\'' + m.image + '\')" title="Click to view">' : '—') + '</td>'
+        + '<td style="font-size:0.8em;color:#666;">' + time + '</td>'
+        + '<td>' + statusBadge + '</td>'
+        + '<td><button class="del-btn" onclick="deleteMessage(' + i + ')">🗑 Delete</button></td>'
+        + '</tr>';
+    }).join('');
+  }
+
+  function deleteMessage(index) {
+    if (!confirm('Kya aap sure hain? Ye message delete ho jayega.')) return;
+    var messages = JSON.parse(localStorage.getItem('bharlabContactMessages') || '[]');
+    messages.splice(index, 1);
+    localStorage.setItem('bharlabContactMessages', JSON.stringify(messages));
+    renderStats();
+    renderMessages();
+  }
+
+  function changeAvailability(phone, status) {
+    var users = getUsers();
+    var updated = false;
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].phone === phone) {
+        users[i].availability = status;
+        updated = true;
+        break;
+      }
+    }
+    if (updated) {
+      localStorage.setItem('bharlabUsers', JSON.stringify(users));
+      renderTable();
+    }
+  }
+
+  function openModal(src) {
+    document.getElementById('modalImg').src = src;
+    document.getElementById('imgModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('imgModal').classList.remove('open');
+  }
+
+  function openSettings() {
+    document.getElementById('settingsModal').style.display = 'flex';
+    document.getElementById('settingsError').style.display = 'none';
+    document.getElementById('settingsSuccess').style.display = 'none';
+    document.getElementById('settingsOldUser').value = '';
+    document.getElementById('settingsOldPass').value = '';
+    document.getElementById('settingsNewUser').value = '';
+    document.getElementById('settingsNewPass').value = '';
+  }
+
+  function closeSettings() {
+    document.getElementById('settingsModal').style.display = 'none';
+  }
+
+  function saveSettings() {
+    var oldUser = document.getElementById('settingsOldUser').value.trim();
+    var oldPass = document.getElementById('settingsOldPass').value;
+    var newUser = document.getElementById('settingsNewUser').value.trim();
+    var newPass = document.getElementById('settingsNewPass').value;
+    var errEl = document.getElementById('settingsError');
+    var sucEl = document.getElementById('settingsSuccess');
+
+    errEl.style.display = 'none';
+    sucEl.style.display = 'none';
+
+    // Validate current credentials
+    if (oldUser !== ADMIN_USERNAME || oldPass !== ADMIN_PASSWORD) {
+      errEl.textContent = '❌ Current username ya password galat hai.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    // Validate new credentials
+    if (!newUser || !newPass) {
+      errEl.textContent = '❌ Naya username aur password dono zaroori hain.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    if (newPass.length < 6) {
+      errEl.textContent = '❌ Password kam se kam 6 characters ka hona chahiye.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    // Save to localStorage
+    localStorage.setItem('bharlabAdminUser', newUser);
+    localStorage.setItem('bharlabAdminPass', newPass);
+
+    // Update in-memory variables
+    ADMIN_USERNAME = newUser;
+    ADMIN_PASSWORD = newPass;
+
+    sucEl.textContent = '✅ Username aur password successfully update ho gaye!';
+    sucEl.style.display = 'block';
+
+    setTimeout(function() {
+      closeSettings();
+    }, 1500);
+  }
+
+  function esc(str) {
+    return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // Auto-check session on load
+  if (sessionStorage.getItem('adminAuth') === '1') {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('adminPanel').style.display = 'block';
+    loadPanel();
+  }
+</script>
+</body>
+</html>

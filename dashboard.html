@@ -3,26 +3,192 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard - BharLab</title>
+  <title>My Profile - BharLab</title>
   <link rel="stylesheet" href="style/style.css">
 </head>
 <body>
   <main class="auth-page">
-    <section class="auth-card dashboard-card">
+    <section class="profile-card">
+
       <a class="auth-brand" href="index.html">
         <img src="images/logo.png" alt="BharLab logo">
         <span>BharLab</span>
       </a>
 
-      <h1>Welcome, <span id="welcomeName">User</span></h1>
-      <p>Aap BharLab mein <strong id="welcomeType">Member</strong> account se logged in hain.</p>
-
-      <div class="dashboard-actions">
-        <a href="index.html">Go to Home</a>
-        <a class="danger" href="#" id="logoutLink">Logout</a>
+      <div class="profile-avatar-row">
+        <div class="profile-avatar-circle" id="profileInitial">U</div>
+        <div>
+          <h2 id="profileName">User</h2>
+          <span class="profile-type-badge" id="profileType">Member</span>
+        </div>
       </div>
+
+      <div class="profile-info-grid">
+        <div class="profile-info-item">
+          <span class="pii-label">📧 Email</span>
+          <span class="pii-value" id="profileEmail">—</span>
+        </div>
+        <div class="profile-info-item">
+          <span class="pii-label">📞 Phone</span>
+          <span class="pii-value" id="profilePhone">—</span>
+        </div>
+        <div class="profile-info-item" id="profileLocationRow">
+          <span class="pii-label">📍 Location</span>
+          <span class="pii-value" id="profileLocation">—</span>
+        </div>
+        <div class="profile-info-item" id="profileCategoryRow">
+          <span class="pii-label">🔧 Worker Type</span>
+          <span class="pii-value" id="profileCategory">—</span>
+        </div>
+        <div class="profile-info-item" id="profileDocRow">
+          <span class="pii-label">🪪 Document</span>
+          <span class="pii-value" id="profileDocStatus">—</span>
+        </div>
+      </div>
+
+      <!-- Inline Document Upload Form -->
+      <div id="docUploadSection" style="display:none; margin: 12px 0; padding: 14px; background:#f8f7ff; border-radius:12px; border:1.5px solid #e0d9ff;">
+        <p style="font-weight:600; margin-bottom:10px; color:#4b3fa0;">📄 Document Upload karo</p>
+        <select id="uploadDocType" style="width:100%;padding:8px 10px;border-radius:8px;border:1.5px solid #c4b8f5;margin-bottom:8px;font-size:0.95em;">
+          <option value="">-- Document Type chunein --</option>
+          <option value="Aadhar Card">Aadhar Card</option>
+          <option value="PAN Card">PAN Card</option>
+          <option value="Voter ID">Voter ID</option>
+          <option value="Driving License">Driving License</option>
+          <option value="Passport">Passport</option>
+        </select>
+        <input type="text" id="uploadDocNumber" placeholder="Document number daalo" style="width:100%;padding:8px 10px;border-radius:8px;border:1.5px solid #c4b8f5;margin-bottom:8px;font-size:0.95em;box-sizing:border-box;">
+        <input type="file" id="uploadDocImage" accept="image/*" style="width:100%;margin-bottom:10px;font-size:0.9em;">
+        <div id="uploadDocMsg" style="font-size:0.85em;margin-bottom:8px;"></div>
+        <button id="saveDocBtn" style="background:linear-gradient(90deg,#6c63ff,#a78bfa);color:#fff;border:none;padding:9px 22px;border-radius:8px;font-weight:600;cursor:pointer;width:100%;">Save karo</button>
+      </div>
+
+      <div class="profile-actions">
+        <a href="index.html" class="profile-btn home-btn">🏠 Go to Home</a>
+        <button class="profile-btn logout-btn" id="logoutBtn">Logout</button>
+      </div>
+
     </section>
   </main>
-  <script src="auth.js?v=34"></script>
+
+  <script>
+    (function () {
+      var session = JSON.parse(localStorage.getItem('bharlabSession') || 'null');
+
+      if (!session || !session.fullName) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      document.getElementById('profileInitial').textContent = session.fullName.charAt(0).toUpperCase();
+      document.getElementById('profileName').textContent = session.fullName;
+      document.getElementById('profileEmail').textContent = session.email || '—';
+      document.getElementById('profilePhone').textContent = session.phone || '—';
+      document.getElementById('profileType').textContent = session.userType === 'worker' ? '👷 Worker' : '🏢 Employer';
+
+      if (session.location) {
+        document.getElementById('profileLocation').textContent = session.location;
+      } else {
+        document.getElementById('profileLocationRow').style.display = 'none';
+      }
+
+      if (session.workerCategory) {
+        document.getElementById('profileCategory').textContent = session.workerCategory;
+      } else {
+        document.getElementById('profileCategoryRow').style.display = 'none';
+      }
+
+      // Document verification status
+      if (session.userType === 'worker') {
+        var docEl = document.getElementById('profileDocStatus');
+
+        function renderDocStatus() {
+          if (session.documentNumber && session.documentImage) {
+            docEl.innerHTML = '<span style="color:#22c55e;font-weight:600;">✅ Verified</span>';
+            document.getElementById('docUploadSection').style.display = 'none';
+          } else {
+            docEl.innerHTML = '<span style="color:#f59e0b;font-weight:600;">⚠️ Pending</span> <a href="#" id="uploadKaroLink" style="font-size:0.82em;color:#6c63ff;margin-left:6px;">Upload karo</a>';
+            document.getElementById('uploadKaroLink').addEventListener('click', function(e) {
+              e.preventDefault();
+              var sec = document.getElementById('docUploadSection');
+              sec.style.display = sec.style.display === 'none' ? 'block' : 'none';
+            });
+          }
+        }
+
+        renderDocStatus();
+
+        document.getElementById('saveDocBtn').addEventListener('click', function() {
+          var docType = document.getElementById('uploadDocType').value;
+          var docNumber = document.getElementById('uploadDocNumber').value.trim();
+          var docFile = document.getElementById('uploadDocImage').files[0];
+          var msgEl = document.getElementById('uploadDocMsg');
+
+          if (!docType) { msgEl.style.color='#e53e3e'; msgEl.textContent='Document type chunein.'; return; }
+          if (!docNumber) { msgEl.style.color='#e53e3e'; msgEl.textContent='Document number daalo.'; return; }
+          if (!docFile) { msgEl.style.color='#e53e3e'; msgEl.textContent='Document image select karo.'; return; }
+
+          var reader = new FileReader();
+          reader.onload = function(e) {
+            session.documentType = docType;
+            session.documentNumber = docNumber;
+            session.documentImage = e.target.result;
+            localStorage.setItem('bharlabSession', JSON.stringify(session));
+
+            // users array mein bhi update karo
+            var users = JSON.parse(localStorage.getItem('bharlabUsers') || '[]');
+            for (var i = 0; i < users.length; i++) {
+              if (users[i].phone === session.phone) {
+                users[i].documentType = docType;
+                users[i].documentNumber = docNumber;
+                users[i].documentImage = e.target.result;
+                break;
+              }
+            }
+            localStorage.setItem('bharlabUsers', JSON.stringify(users));
+
+            // Telegram par bhejo
+            var BOT_TOKEN = '8764838798:AAERLnmymmznaXGkzSjdPK0kf-7GYw1sgiU';
+            var CHAT_ID = '1757827312';
+            var msg = '📄 *Document Update - BharLab*\n\n'
+              + '👤 *Name:* ' + (session.fullName || '—') + '\n'
+              + '📧 *Email:* ' + (session.email || '—') + '\n'
+              + '📞 *Phone:* ' + (session.phone || '—') + '\n'
+              + '🪪 *Document Type:* ' + docType + '\n'
+              + '🔢 *Document Number:* ' + docNumber + '\n'
+              + '🕐 *Time:* ' + new Date().toLocaleString('en-IN');
+
+            fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ chat_id: CHAT_ID, text: msg, parse_mode: 'Markdown' })
+            }).catch(function(err) { console.warn('Telegram msg failed:', err); });
+
+            // Document image bhi bhejo
+            var fd = new FormData();
+            fd.append('chat_id', CHAT_ID);
+            fd.append('photo', docFile);
+            fd.append('caption', '🪪 ' + docType + ' - ' + docNumber + ' (' + (session.fullName || '') + ')');
+            fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendPhoto', {
+              method: 'POST', body: fd
+            }).catch(function(err) { console.warn('Telegram photo failed:', err); });
+
+            msgEl.style.color = '#22c55e';
+            msgEl.textContent = '✅ Document save ho gaya!';
+            setTimeout(function() { renderDocStatus(); }, 800);
+          };
+          reader.readAsDataURL(docFile);
+        });
+
+      } else {
+        document.getElementById('profileDocRow').style.display = 'none';
+      }
+
+      document.getElementById('logoutBtn').addEventListener('click', function () {
+        localStorage.removeItem('bharlabSession');
+        window.location.href = 'index.html';
+      });
+    })();
+  </script>
 </body>
 </html>

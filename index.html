@@ -23,25 +23,28 @@
     </div>
   </div>
 
-  <nav>
+  <nav id="mainNav">
     <a href="#home">Home</a>
-    <div class="nav-dropdown">
-      <a href="#hire-worker" class="nav-dropdown-trigger">Hire</a>
-      <div class="nav-dropdown-menu">
-        <a href="#hire-worker">Hire Worker</a>
-        <a href="#bulk-hiring">Bulk Hiring</a>
-        <a href="#event-staffing">Event Staff</a>
-      </div>
-    </div>
+    <a href="#hire-worker">Hire</a>
     <a href="#how-it-works">How It Works</a>
     <a href="#about">About</a>
-    <a href="#founder">Founder</a>
+    <a href="founder.html">Founder</a>
+    <a href="#reviews">Reviews</a>
+    <a href="#donate">Donate</a>
+    <a href="worker-register.html" class="nav-worker-link">&#128119; Worker Register</a>
   </nav>
 
-  <div class="btns" id="authButtons">
-    <a class="login" href="login.html">Login</a>
-    <a class="login" href="worker-register.html">Worker Register</a>
-    <a class="signup" href="signup.html">Sign Up</a>
+  <button class="hamburger" id="hamburgerBtn" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+
+  <div class="top-actions">
+    <a class="worker-access" href="worker.html" id="workerOnlyButton">Worker</a>
+    <div class="btns" id="authButtons">
+      <a class="login" href="login.html">Login</a>
+      <a class="signup" href="signup.html">Sign Up</a>
+    </div>
+    <a href="admin.html" style="margin-left:8px;padding:8px 14px;background:#2d2d2d;color:#fff;border-radius:8px;text-decoration:none;font-size:0.85em;font-weight:600;" title="Admin Panel">⚙️</a>
   </div>
 </header>
 
@@ -61,14 +64,7 @@
     </div>
     <div class="hero-actions" id="heroActions">
       <button class="cta">Download App (coming soon)</button>
-      <div class="hero-dropdown">
-        <a class="cta secondary-cta hero-dropdown-trigger" href="#hire-worker">Hire Worker</a>
-        <div class="hero-dropdown-menu">
-          <a href="#hire-worker">Hire Worker</a>
-          <a href="#bulk-hiring">Bulk Hiring</a>
-          <a href="#event-staffing">Event Staff</a>
-        </div>
-      </div>
+      <a class="cta secondary-cta" href="#hire-worker">Hire Worker</a>
     </div>
   </div>
 
@@ -140,33 +136,29 @@
         </label>
         <label>
           City
-          <input type="text" name="city" placeholder="Jaipur, Delhi, Mumbai" required>
+          <input type="text" name="city" id="searchCity" placeholder="Jaipur, Delhi, Mumbai" required>
+          <button type="button" class="location-btn-below" id="searchLocationBtn" title="Click to detect your location">📍 Detect Location</button>
+          <span class="location-status" id="searchLocationStatus"></span>
         </label>
         <label>
           Pin code
-          <input type="text" name="pincode" placeholder="302001" maxlength="6" required>
+          <input type="text" name="pincode" id="searchPincode" placeholder="302001" maxlength="6" required>
+        </label>
+        <label class="wide-field">
+          House No. / Ward / Landmark
+          <input type="text" name="landmark" placeholder="House 123, Ward 5, Near City Mall" />
+        </label>
+        <label class="wide-field">
+          Full Address
+          <textarea name="address" id="searchAddress" placeholder="Complete address with landmark" rows="2"></textarea>
         </label>
         <label>
           Kab chahiye?
           <input type="date" name="work_date" required>
         </label>
         <label>
-          Time
-          <input type="time" name="work_time" required>
-        </label>
-        <label>
-          Budget / Payment
-          <input type="text" name="budget" placeholder="Jaise 800 Rs / day" required>
-        </label>
-        <label>
-          Requirement type
-          <select name="urgency" required>
-            <option value="">Select</option>
-            <option value="Today">Today</option>
-            <option value="Tomorrow">Tomorrow</option>
-            <option value="This Week">This Week</option>
-            <option value="Flexible">Flexible</option>
-          </select>
+          Time <span style="font-size:0.8em;color:#888;">(optional)</span>
+          <input type="time" name="work_time">
         </label>
       </div>
       <button type="submit" class="search-btn">Find Verified Workers</button>
@@ -176,146 +168,7 @@
   </div>
 </section>
 
-<section class="bulk-section" id="bulk-hiring">
-  <div class="bulk-layout">
-    <div class="bulk-content">
-      <span class="panel-kicker">Bulk Hiring</span>
-      <h2>Industry, Event aur Site ke liye workers</h2>
-      <p>Badi requirement ke liye ek saath multiple verified workers request karo. Factory, warehouse, construction, hotel, event aur security staffing ke liye useful.</p>
 
-      <div class="bulk-types">
-        <div>
-          <strong>Factory / Industry</strong>
-          <span>Helpers, machine operators, packing staff</span>
-        </div>
-        <div>
-          <strong>Construction Site</strong>
-          <span>Mason, painter, carpenter, labour team</span>
-        </div>
-        <div>
-          <strong>Events / Hotels</strong>
-          <span>Waiters, cleaners, security, setup team</span>
-        </div>
-      </div>
-    </div>
-
-    <form class="bulk-form">
-      <h3>Bulk Requirement</h3>
-      <div class="bulk-grid">
-        <label>
-          Requirement for
-          <select name="bulk_type" required>
-            <option value="">Select type</option>
-            <option value="Factory / Industry">Factory / Industry</option>
-            <option value="Construction Site">Construction Site</option>
-            <option value="Warehouse / Logistics">Warehouse / Logistics</option>
-            <option value="Hotel / Restaurant">Hotel / Restaurant</option>
-            <option value="Security Staffing">Security Staffing</option>
-          </select>
-        </label>
-        <label>
-          Workers needed
-          <input type="number" name="worker_count" min="1" placeholder="50" required>
-        </label>
-        <label>
-          City / Area
-          <input type="text" name="bulk_city" placeholder="Jaipur, RIICO Area" required>
-        </label>
-        <label>
-          Start date
-          <input type="date" name="start_date" required>
-        </label>
-        <label>
-          Duration
-          <input type="text" name="duration" placeholder="3 days / 1 month" required>
-        </label>
-        <label>
-          Shift
-          <select name="shift" required>
-            <option value="">Select shift</option>
-            <option value="Day shift">Day shift</option>
-            <option value="Night shift">Night shift</option>
-            <option value="Both shifts">Both shifts</option>
-            <option value="Flexible">Flexible</option>
-          </select>
-        </label>
-        <label class="wide-field">
-          Requirement details
-          <textarea name="bulk_details" placeholder="Kaam ka type, skill, dress code, reporting place, payment details..." required></textarea>
-        </label>
-      </div>
-      <button type="submit" class="search-btn">Request Bulk Workers</button>
-      <p class="search-result" id="bulkResult" hidden></p>
-    </form>
-  </div>
-</section>
-
-<section class="event-section" id="event-staffing">
-  <div class="event-layout">
-    <div class="event-content">
-      <span class="panel-kicker">Event Staffing</span>
-      <h2>Wedding aur event ke liye dedicated staffing</h2>
-      <p>Shadi, birthday, corporate function, festival ya catering event ke liye trained event staff request karo.</p>
-
-      <div class="event-types">
-        <div><strong>Wedding</strong><span>Waiters, cleaners, decor helpers, valet, security</span></div>
-        <div><strong>Birthday / Party</strong><span>Service staff, setup team, helpers</span></div>
-        <div><strong>Corporate Event</strong><span>Hospitality staff, support team, security</span></div>
-      </div>
-    </div>
-
-    <form class="event-form">
-      <h3>Event Staffing Search</h3>
-      <div class="event-grid">
-        <label>
-          Event type
-          <select name="event_type" required>
-            <option value="">Select event</option>
-            <option value="Wedding">Wedding</option>
-            <option value="Birthday Party">Birthday Party</option>
-            <option value="Corporate Event">Corporate Event</option>
-            <option value="Festival Function">Festival Function</option>
-            <option value="Catering Event">Catering Event</option>
-          </select>
-        </label>
-        <label>
-          Staff type
-          <input type="text" name="staff_type" placeholder="Waiter, Cleaner, Decor Helper, Security" required>
-        </label>
-        <label>
-          Staff count
-          <input type="number" name="staff_count" min="1" placeholder="25" required>
-        </label>
-        <label>
-          City / Area
-          <input type="text" name="event_city" placeholder="Jaipur, Vaishali Nagar" required>
-        </label>
-        <label>
-          Venue
-          <input type="text" name="event_venue" placeholder="Banquet hall, farmhouse, hotel" required>
-        </label>
-        <label>
-          Event date
-          <input type="date" name="event_date" required>
-        </label>
-        <label>
-          Reporting time
-          <input type="time" name="event_time" required>
-        </label>
-        <label>
-          Budget
-          <input type="text" name="event_budget" placeholder="Jaise 1200 Rs / staff" required>
-        </label>
-        <label class="wide-field">
-          Event details
-          <textarea name="event_details" placeholder="Dress code, duty timing, food service, stage setup, guest count..." required></textarea>
-        </label>
-      </div>
-      <button type="submit" class="search-btn">Find Event Staff</button>
-      <p class="search-result" id="eventResult" hidden></p>
-    </form>
-  </div>
-</section>
 
 <!-- About Section -->
 <section class="about" id="about">
@@ -392,100 +245,274 @@
 <!-- Worker & Employer Section -->
 <section class="cta-section" id="how-it-works">
 
-  <h2 class="how-title">🚀 🏢 BharLab - How It Works</h2>
+  <div class="how-header">
+    <span class="how-kicker">Simple Process</span>
+    <h2 class="how-title">BharLab - How It Works</h2>
+    <p class="how-subtitle">Kaam dhoondhna ya worker hire karna — dono kaam aasaan ho gaye</p>
+  </div>
 
-  <div class="how-card">
-    <h3>👷 For Workers (Mazdoor)</h3>
-    <div class="steps">
-      <p><span>1</span> Search karo aur nearby <strong>available jobs</strong> dekho</p>
-      <p><span>2</span> Apni skill ke hisaab se <strong>job select karo</strong></p>
-      <p><span>3</span> Ek click me <strong>apply karo</strong></p>
-      <p><span>4</span> Employer se <strong>direct baat karo / call karo</strong></p>
-      <p><span>5</span> Kaam complete karo aur <strong>payment pao</strong> 💰</p>
+  <div class="how-grid">
+
+    <div class="how-card">
+      <div class="how-card-header worker-header">
+        <span class="how-card-icon">👷</span>
+        <h3>For Workers</h3>
+        <span class="how-card-tag">Mazdoor</span>
+      </div>
+      <div class="steps">
+        <div class="step-item">
+          <span class="step-num">1</span>
+          <p>Search karo aur nearby <strong>available jobs</strong> dekho</p>
+        </div>
+        <div class="step-item">
+          <span class="step-num">2</span>
+          <p>Apni skill ke hisaab se <strong>job select karo</strong></p>
+        </div>
+        <div class="step-item">
+          <span class="step-num">3</span>
+          <p>Ek click me <strong>apply karo</strong></p>
+        </div>
+        <div class="step-item">
+          <span class="step-num">4</span>
+          <p>Employer se <strong>direct baat karo / call karo</strong></p>
+        </div>
+        <div class="step-item">
+          <span class="step-num">5</span>
+          <p>Kaam complete karo aur <strong>payment pao 💰</strong></p>
+        </div>
+      </div>
+      <a href="worker-register.html" class="how-cta worker-cta">Join as Worker →</a>
     </div>
-  </div>
 
-  <div class="how-card">
-    <h3>🏢 For Employers</h3>
-    <div class="steps">
-      <p><span>1</span> Apni requirement ke hisaab se <strong>job post karo</strong></p>
-      <p><span>2</span> Nearby <strong>verified workers profiles dekho</strong></p>
-      <p><span>3</span> Best worker ko <strong>shortlist karo</strong></p>
-      <p><span>4</span> Direct <strong>call/chat karke hire karo</strong></p>
-      <p><span>5</span> Kaam complete hone par <strong>rating & review do</strong> ⭐</p>
+    <div class="how-card">
+      <div class="how-card-header employer-header">
+        <span class="how-card-icon">🏢</span>
+        <h3>For Employers</h3>
+        <span class="how-card-tag">Hire Karo</span>
+      </div>
+      <div class="steps">
+        <div class="step-item">
+          <span class="step-num emp">1</span>
+          <p>Apni requirement ke hisaab se <strong>job post karo</strong></p>
+        </div>
+        <div class="step-item">
+          <span class="step-num emp">2</span>
+          <p>Nearby <strong>verified workers profiles dekho</strong></p>
+        </div>
+        <div class="step-item">
+          <span class="step-num emp">3</span>
+          <p>Best worker ko <strong>shortlist karo</strong></p>
+        </div>
+        <div class="step-item">
+          <span class="step-num emp">4</span>
+          <p>Direct <strong>call/chat karke hire karo</strong></p>
+        </div>
+        <div class="step-item">
+          <span class="step-num emp">5</span>
+          <p>Kaam complete hone par <strong>rating & review do ⭐</strong></p>
+        </div>
+      </div>
+      <a href="#hire-worker" class="how-cta employer-cta">Hire Worker →</a>
     </div>
-  </div>
 
-  <div class="card-box">
-    <h3>Kaam dhoond rahe ho?</h3>
-    <ul>
-      <li>✔ Roz naye kaam pao</li>
-      <li>✔ Apni skill dikhao</li>
-      <li>✔ Apni earning badhao</li>
-    </ul>
-    <button class="worker-btn">Join as Worker</button>
-  </div>
-
-  <div class="card-box">
-    <h3>Labour chahiye?</h3>
-    <ul>
-      <li>✔ Turant worker hire karo</li>
-      <li>✔ Verified log mile</li>
-      <li>✔ Time aur paise dono bacho</li>
-    </ul>
-    <button class="employer-btn">Post a Job</button>
   </div>
 
 </section>
 
 
-<!-- Founder Section -->
-<section class="founder" id="founder">
+<!-- Founder Section moved to founder.html -->
 
-  <h2>Meet the Founder of BharLab</h2>
-  <p class="founder-subtitle">Vision behind faster, trusted labour hiring in India.</p>
-
-  <div class="founder-container">
-
-    <!-- Left Image -->
-  <div class="founder-badge">
-  <img src="images/badge img.png" class="badge">
-
-  <!-- Yeh photo add karo -->
-  <img src="images/founderimg.jpeg" class="profile">
+<!-- Customer Reviews Section -->
+<section class="reviews-section" id="reviews">
+  <div class="reviews-header">
+    <span class="reviews-kicker">What People Say</span>
+    <h2 class="reviews-title">Customer Reviews</h2>
+    <p class="reviews-subtitle">Hamare customers aur workers ka real experience</p>
   </div>
 
-    <!-- Right Content -->
-    <div class="founder-content">
-      <span class="founder-chip">Founder Story</span>
-      <h3>Himanshu Saini</h3>
-      <p class="role">Founder & CEO, BharLab</p>
-
-      <ul>
-        <li>Young entrepreneur aur technology enthusiast</li>
-        <li>Desh ke mazdooron ki zindagi sudharne ka jazba</li>
-        <li>India me job revolution lane ka vision</li>
-        <li>5+ saal ka tech aur innovation experience</li>
-      </ul>
-
-      <div class="founder-stats">
-        <span><strong>5+</strong> Years</span>
-        <span><strong>1</strong> Mission</span>
-        <span><strong>100%</strong> Bharat</span>
+  <!-- Carousel -->
+  <div class="reviews-carousel-wrap">
+    <button class="carousel-btn prev-btn" id="prevBtn">&#8592;</button>
+    <div class="carousel-viewport" id="carouselViewport">
+      <div class="carousel-track" id="carouselTrack">
+        <div class="reviews-loading">Reviews load ho rahe hain...</div>
       </div>
     </div>
-
+    <button class="carousel-btn next-btn" id="nextBtn">&#8594;</button>
   </div>
+  <div class="carousel-dots" id="carouselDots"></div>
 
-  <!-- Quote -->
-  <div class="quote">
-    <p>
-      “Hamari koshish hai ki Bharat me rozgaar ko aasaan,  
-      turant aur bharosemand banaya jaye.”
-    </p>
-    <h4>— Himanshu Saini</h4>
+  <!-- Submit Review Form -->
+  <div class="review-form-wrap">
+    <h3 class="review-form-title">Apna Experience Share Karein</h3>
+    <form class="review-form" id="reviewForm">
+      <div class="review-form-row">
+        <input type="text" name="name" placeholder="Aapka naam *" required maxlength="100" />
+        <input type="text" name="location" placeholder="Sheher (optional)" maxlength="100" />
+      </div>
+      <div class="review-stars-select">
+        <span>Rating:</span>
+        <div class="star-picker" id="starPicker">
+          <span data-val="1">&#9733;</span>
+          <span data-val="2">&#9733;</span>
+          <span data-val="3">&#9733;</span>
+          <span data-val="4">&#9733;</span>
+          <span data-val="5">&#9733;</span>
+        </div>
+        <input type="hidden" name="rating" id="ratingInput" value="0" />
+      </div>
+      <textarea name="review_text" placeholder="Apna experience likhein... *" rows="3" required maxlength="500"></textarea>
+      <button type="submit" class="review-submit-btn">Review Submit Karein &#x1F64F;</button>
+      <p class="review-form-msg" id="reviewFormMsg"></p>
+    </form>
   </div>
+</section>
 
+<script>
+(function(){
+  var starPicker = document.getElementById('starPicker');
+  var ratingInput = document.getElementById('ratingInput');
+  var track = document.getElementById('carouselTrack');
+  var dotsWrap = document.getElementById('carouselDots');
+  var current = 0;
+  var total = 0;
+  var autoTimer = null;
+
+  /* ── Stars picker ── */
+  function highlightStars(val) {
+    starPicker.querySelectorAll('span').forEach(function(s) {
+      s.classList.toggle('active', +s.dataset.val <= val);
+    });
+  }
+  if (starPicker) {
+    starPicker.querySelectorAll('span').forEach(function(star) {
+      star.addEventListener('mouseover', function(){ highlightStars(+star.dataset.val); });
+      star.addEventListener('mouseout',  function(){ highlightStars(+ratingInput.value); });
+      star.addEventListener('click',     function(){ ratingInput.value = star.dataset.val; highlightStars(+star.dataset.val); });
+    });
+  }
+
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  /* ── Carousel logic ── */
+  function goTo(idx) {
+    current = (idx + total) % total;
+    track.style.transform = 'translateX(-' + (current * 100) + '%)';
+    dotsWrap.querySelectorAll('.c-dot').forEach(function(d, i){
+      d.classList.toggle('active', i === current);
+    });
+  }
+
+  function startAuto() {
+    clearInterval(autoTimer);
+    autoTimer = setInterval(function(){ goTo(current + 1); }, 3500);
+  }
+
+  function buildCarousel(reviews) {
+    total = reviews.length;
+    track.innerHTML = reviews.map(function(r) {
+      var stars = '&#9733;'.repeat(r.rating) + '&#9734;'.repeat(5 - r.rating);
+      var initial = r.name.charAt(0).toUpperCase();
+      var loc = r.location ? '<span>' + escHtml(r.location) + '</span>' : '';
+      return '<div class="carousel-slide">'
+        + '<div class="review-card">'
+        + '<div class="review-stars">' + stars + '</div>'
+        + '<p class="review-text">&ldquo;' + escHtml(r.review_text) + '&rdquo;</p>'
+        + '<div class="review-author">'
+        + '<div class="review-avatar">' + initial + '</div>'
+        + '<div><strong>' + escHtml(r.name) + '</strong>' + loc + '</div>'
+        + '</div></div></div>';
+    }).join('');
+
+    dotsWrap.innerHTML = reviews.map(function(_, i){
+      return '<span class="c-dot' + (i===0?' active':'') + '" data-i="' + i + '"></span>';
+    }).join('');
+    dotsWrap.querySelectorAll('.c-dot').forEach(function(d){
+      d.addEventListener('click', function(){ goTo(+d.dataset.i); startAuto(); });
+    });
+
+    goTo(0);
+    startAuto();
+  }
+
+  function loadReviews() {
+    fetch('reviews.php?action=fetch')
+      .then(function(r){ return r.json(); })
+      .then(function(data) {
+        if (!data.success || data.reviews.length === 0) {
+          track.innerHTML = '<div class="carousel-slide"><p class="reviews-empty">Abhi koi review nahi hai. Pehle review aap dein! &#x1F60A;</p></div>';
+          return;
+        }
+        buildCarousel(data.reviews);
+      })
+      .catch(function() {
+        track.innerHTML = '<div class="carousel-slide"><p class="reviews-empty">Reviews load nahi ho sake. Baad mein try karein.</p></div>';
+      });
+  }
+
+  document.getElementById('prevBtn').addEventListener('click', function(){ goTo(current - 1); startAuto(); });
+  document.getElementById('nextBtn').addEventListener('click', function(){ goTo(current + 1); startAuto(); });
+
+  /* ── Touch swipe ── */
+  var touchStartX = 0;
+  var viewport = document.getElementById('carouselViewport');
+  viewport.addEventListener('touchstart', function(e){ touchStartX = e.touches[0].clientX; }, {passive:true});
+  viewport.addEventListener('touchend', function(e){
+    var diff = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 40) { goTo(diff > 0 ? current+1 : current-1); startAuto(); }
+  }, {passive:true});
+
+  /* ── Submit form ── */
+  var reviewForm = document.getElementById('reviewForm');
+  if (reviewForm) {
+    reviewForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      var msg = document.getElementById('reviewFormMsg');
+      if (+ratingInput.value === 0) { msg.textContent = 'Kripya rating select karein.'; msg.style.color='#e53e3e'; return; }
+      var fd = new FormData(reviewForm);
+      msg.textContent = 'Submit ho raha hai...'; msg.style.color='#888';
+      fetch('reviews.php?action=submit', { method:'POST', body:fd })
+        .then(function(r){ return r.json(); })
+        .then(function(data) {
+          msg.textContent = data.message;
+          msg.style.color = data.success ? '#16a34a' : '#e53e3e';
+          if (data.success) { reviewForm.reset(); ratingInput.value=0; highlightStars(0); loadReviews(); }
+        })
+        .catch(function(){ msg.textContent='Kuch galat hua.'; msg.style.color='#e53e3e'; });
+    });
+  }
+
+  loadReviews();
+})();
+</script>
+
+<section class="donate-section" id="donate">
+  <div class="donate-box">
+    <div class="donate-left">
+      <span class="donate-kicker">💛 Support BharLab</span>
+      <h2>Hamari Mission Ko Support Karo</h2>
+      <p>BharLab ek free platform hai jo mazdooron aur employers ko connect karta hai. Aapka ek chhota sa donation is mission ko aage badhane mein madad karta hai.</p>
+      <div class="donate-amounts">
+        <button class="donate-amt-btn" onclick="selectAmount(51)">₹51</button>
+        <button class="donate-amt-btn" onclick="selectAmount(101)">₹101</button>
+        <button class="donate-amt-btn" onclick="selectAmount(251)">₹251</button>
+        <button class="donate-amt-btn" onclick="selectAmount(501)">₹501</button>
+      </div>
+      <div class="donate-upi-row">
+        <input type="number" id="donateAmount" placeholder="Ya apni amount daalo" min="1">
+        <a class="donate-pay-btn" id="donatePayBtn" href="#" target="_blank">Pay via UPI →</a>
+      </div>
+      <p class="donate-upi-id">UPI ID: <strong>himanshusaini6002@barodampay</strong></p>
+    </div>
+    <div class="donate-right">
+      <div class="donate-qr-box">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=upi://pay?pa=himanshusaini6002@barodampay%26pn=BharLab%26cu=INR" alt="UPI QR Code" class="donate-qr">
+        <p>Scan karo aur donate karo</p>
+      </div>
+    </div>
+  </div>
 </section>
 
 <footer class="site-footer" id="footer">
@@ -493,10 +520,7 @@
     <div>
       <h3>Hiring Services</h3>
       <a href="#hire-worker">Worker Search</a>
-      <a href="#bulk-hiring">Bulk Hiring</a>
-      <a href="#event-staffing">Event Staffing</a>
       <a href="#hire-worker">Industry Hiring</a>
-      <a href="#bulk-hiring">Security Staffing</a>
     </div>
 
     <div>
@@ -512,18 +536,18 @@
       <h3>About Us</h3>
       <a href="#about">About BharLab</a>
       <a href="#how-it-works">How It Works</a>
-      <a href="#founder">Founder</a>
-      <a href="#footer">Contact Us</a>
+      <a href="founder.html">Founder</a>
+      <a href="contact.html">Contact Us</a>
       <a href="#footer">FAQs</a>
     </div>
 
     <div>
       <h3>Policies</h3>
-      <a href="#footer">Terms of Use</a>
-      <a href="#footer">Privacy Policy</a>
-      <a href="#footer">Refund Policy</a>
-      <a href="#footer">Replacement Policy</a>
-      <a href="#footer">Support Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="privacy-policy.html">Privacy Policy</a>
+      <a href="refund-policy.html">Refund Policy</a>
+      <a href="replacement-policy.html">Replacement Policy</a>
+      <a href="support-policy.html">Support Policy</a>
     </div>
   </div>
 
@@ -544,5 +568,55 @@
 </footer>
 
 <script src="auth.js?v=34"></script>
+<script>
+// Hamburger Menu
+(function(){
+  var btn = document.getElementById('hamburgerBtn');
+  var nav = document.getElementById('mainNav');
+  if (!btn || !nav) return;
+  btn.addEventListener('click', function(){
+    var open = nav.classList.toggle('nav-open');
+    btn.classList.toggle('is-open', open);
+  });
+  // Close on link click
+  nav.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', function(){
+      nav.classList.remove('nav-open');
+      btn.classList.remove('is-open');
+    });
+  });
+})();
+</script>
+<script>
+  function selectAmount(amt) {
+    document.getElementById('donateAmount').value = amt;
+    updatePayLink(amt);
+    document.querySelectorAll('.donate-amt-btn').forEach(function(b) { b.classList.remove('selected'); });
+    event.target.classList.add('selected');
+  }
+  function updatePayLink(amt) {
+    var upi = 'himanshusaini6002@barodampay';
+    var name = 'BharLab';
+    var url = 'upi://pay?pa=' + upi + '&pn=' + encodeURIComponent(name) + '&am=' + amt + '&cu=INR&tn=BharLab+Donation';
+    document.getElementById('donatePayBtn').href = url;
+  }
+  document.getElementById('donateAmount').addEventListener('input', function() {
+    if (this.value) updatePayLink(this.value);
+  });
+
+  // Pay via UPI - click hone par turant UPI app open karo
+  document.getElementById('donatePayBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+    var amt = document.getElementById('donateAmount').value || '51';
+    var upi = 'himanshusaini6002@barodampay';
+    var upiUrl = 'upi://pay?pa=' + upi + '&pn=BharLab&am=' + amt + '&cu=INR&tn=BharLab+Donation';
+    var isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
+    if (isMobile) {
+      window.location.href = upiUrl;
+    } else {
+      window.showUpiQrModal(amt);
+    }
+  });
+</script>
 </body>
 </html>

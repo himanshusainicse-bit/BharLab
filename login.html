@@ -5,10 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Login - BharLab</title>
   <link rel="stylesheet" href="style/style.css">
+  
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 </head>
 <body>
   <main class="auth-page">
-    <form class="auth-card" id="loginForm">
+    <div class="auth-card">
       <span class="auth-kicker">Login</span>
       <a class="auth-brand" href="index.html">
         <img src="images/logo.png" alt="BharLab logo">
@@ -24,22 +28,212 @@
         <span>Secure access</span>
       </div>
 
+      <!-- Tabs -->
+      <div class="login-tabs">
+        <button class="login-tab active" onclick="switchTab('password')">🔑 Password</button>
+        <button class="login-tab" onclick="switchTab('otp')">📱 Phone OTP</button>
+      </div>
+
       <div class="alert error" id="loginError" hidden></div>
+      <div class="alert success" id="loginSuccess" hidden></div>
 
-      <label>
-        Email
-        <input type="email" name="email" required>
-      </label>
+      <!-- Password Login -->
+      <form id="loginForm" class="tab-panel">
+        <label>Email
+          <input type="email" name="email" required>
+        </label>
+        <label>Password
+          <input type="password" name="password" required>
+        </label>
+        <button type="submit">Login</button>
+      </form>
 
-      <label>
-        Password
-        <input type="password" name="password" required>
-      </label>
+      <!-- Phone OTP Login -->
+      <div id="otpLoginPanel" class="tab-panel" hidden>
 
-      <button type="submit">Login</button>
+        <div id="otpStep1">
+          <label>Phone number
+            <input type="tel" id="otpPhone" inputmode="numeric" maxlength="10" placeholder="10 digit mobile number">
+          </label>
+          <button type="button" class="otp-send-btn" id="sendOtpBtn">Send OTP</button>
+        </div>
+
+        <div id="otpStep2" hidden>
+          <div class="fp-verified-msg">✅ OTP bheja gaya!</div>
+          <label>OTP
+            <input type="text" id="otpCode" inputmode="numeric" maxlength="6" placeholder="6 digit OTP">
+          </label>
+          <button type="button" class="otp-send-btn" id="verifyOtpBtn">Verify & Login</button>
+          <p class="auth-switch"><a href="#" id="resendOtp">Resend OTP</a></p>
+        </div>
+      </div>
+
+      <div class="auth-divider">
+        <span>or</span>
+      </div>
+
+      <button type="button" class="google-btn" id="googleLoginBtn">
+        <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/><path fill="#FBBC05" d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707s.102-1.167.282-1.707V4.961H.957C.347 6.175 0 7.55 0 9s.348 2.825.957 4.039l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/></svg>
+        Continue with Google
+      </button>
+
+      <p class="auth-switch">Forgot password? <a href="forgot-password.html">Reset here</a></p>
       <p class="auth-switch">New to BharLab? <a href="signup.html">Create account</a></p>
-    </form>
+    </div>
   </main>
+
   <script src="auth.js?v=34"></script>
+  <script type="module">
+    import firebaseConfig from './firebase-config.js';
+
+    // Initialize Firebase (only if config is set)
+    let auth = null;
+    let googleProvider = null;
+
+    if (firebaseConfig.apiKey !== "YOUR_API_KEY") {
+      if (!window.firebase) {
+        console.error('Firebase SDK not loaded. Add Firebase scripts to HTML.');
+      } else {
+        firebase.initializeApp(firebaseConfig);
+        auth = firebase.auth();
+        googleProvider = new firebase.auth.GoogleAuthProvider();
+      }
+    }
+
+    function switchTab(tab) {
+      document.getElementById('loginForm').hidden = tab !== 'password';
+      document.getElementById('otpLoginPanel').hidden = tab !== 'otp';
+      document.querySelectorAll('.login-tab').forEach(function(b, i) {
+        b.classList.toggle('active', (i === 0 && tab === 'password') || (i === 1 && tab === 'otp'));
+      });
+      document.getElementById('loginError').hidden = true;
+    }
+
+    var otpSentPhone = null;
+
+    document.getElementById('sendOtpBtn').addEventListener('click', function() {
+      var phone = document.getElementById('otpPhone').value.trim();
+      var errBox = document.getElementById('loginError');
+      errBox.hidden = true;
+
+      if (!/^[6-9]\d{9}$/.test(phone)) {
+        errBox.textContent = '❌ Valid Indian mobile number daalo.';
+        errBox.hidden = false;
+        return;
+      }
+
+      var btn = document.getElementById('sendOtpBtn');
+      btn.textContent = '⏳ Sending...';
+      btn.disabled = true;
+
+      fetch('http://localhost:3001/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: phone })
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (data.success) {
+          otpSentPhone = phone;
+          document.getElementById('otpStep1').hidden = true;
+          document.getElementById('otpStep2').hidden = false;
+        } else {
+          errBox.textContent = '❌ ' + (data.message || 'OTP send nahi hua.');
+          errBox.hidden = false;
+        }
+        btn.textContent = 'Send OTP';
+        btn.disabled = false;
+      })
+      .catch(function() {
+        errBox.textContent = '❌ OTP server chalu karo: node otp-server.js';
+        errBox.hidden = false;
+        btn.textContent = 'Send OTP';
+        btn.disabled = false;
+      });
+    });
+
+    document.getElementById('verifyOtpBtn').addEventListener('click', function() {
+      var code = document.getElementById('otpCode').value.trim();
+      var errBox = document.getElementById('loginError');
+      errBox.hidden = true;
+
+      if (!code || code.length < 6) {
+        errBox.textContent = '❌ 6 digit OTP daalo.';
+        errBox.hidden = false;
+        return;
+      }
+
+      fetch('http://localhost:3001/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: otpSentPhone, otp: code })
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (!data.success) {
+          errBox.textContent = '❌ ' + (data.message || 'OTP galat hai.');
+          errBox.hidden = false;
+          return;
+        }
+        var users = JSON.parse(localStorage.getItem('bharlabUsers') || '[]');
+        var user = users.find(function(u) { return u.phone === otpSentPhone; });
+        if (!user) {
+          errBox.textContent = '⚠️ Ye number registered nahi hai. Pehle signup karo.';
+          errBox.hidden = false;
+          return;
+        }
+        localStorage.setItem('bharlabSession', JSON.stringify(user));
+        var params = new URLSearchParams({ name: user.fullName, type: user.userType });
+        window.location.href = 'index.html?' + params.toString();
+      })
+      .catch(function() {
+        errBox.textContent = '❌ Server error. Dobara try karo.';
+        errBox.hidden = false;
+      });
+    });
+
+    document.getElementById('resendOtp').addEventListener('click', function(e) {
+      e.preventDefault();
+      document.getElementById('otpStep1').hidden = false;
+      document.getElementById('otpStep2').hidden = true;
+    });
+
+    // Google Login
+    document.getElementById('googleLoginBtn').addEventListener('click', function() {
+      if (!auth || !googleProvider) {
+        alert('⚠️ Firebase setup pending hai.\n\n1. firebase-config.js mein apna Firebase config daalo\n2. Firebase Console mein Google Sign-in enable karo\n3. HTML mein Firebase SDK scripts add karo');
+        return;
+      }
+
+      auth.signInWithPopup(googleProvider)
+        .then(function(result) {
+          var user = result.user;
+          var userData = {
+            fullName: user.displayName || 'Google User',
+            email: user.email,
+            phone: user.phoneNumber || '',
+            userType: 'employer',
+            googleUid: user.uid
+          };
+
+          // Save to localStorage
+          var users = JSON.parse(localStorage.getItem('bharlabUsers') || '[]');
+          var existing = users.find(function(u) { return u.email === userData.email; });
+          if (!existing) {
+            users.push(userData);
+            localStorage.setItem('bharlabUsers', JSON.stringify(users));
+          }
+
+          localStorage.setItem('bharlabSession', JSON.stringify(userData));
+          var params = new URLSearchParams({ name: userData.fullName, type: userData.userType });
+          window.location.href = 'index.html?' + params.toString();
+        })
+        .catch(function(error) {
+          var errBox = document.getElementById('loginError');
+          errBox.textContent = '❌ Google login failed: ' + error.message;
+          errBox.hidden = false;
+        });
+    });
+  </script>
 </body>
 </html>

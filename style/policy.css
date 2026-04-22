@@ -1,0 +1,115 @@
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: #fff7ed;
+  color: #1a1a1a;
+  min-height: 100vh;
+}
+
+.tc-topbar {
+  background: #f97316;
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.tc-topbar a {
+  color: white;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0.9;
+  transition: opacity 0.2s;
+}
+.tc-topbar a:hover { opacity: 1; }
+.tc-topbar img { height: 32px; border-radius: 6px; margin-left: auto; }
+
+.tc-hero {
+  background: linear-gradient(135deg, #f97316 0%, #fb923c 100%);
+  color: white;
+  padding: 52px 28px 40px;
+  text-align: center;
+}
+.tc-hero h1 { font-size: 2.4rem; font-weight: 800; letter-spacing: -0.5px; }
+.tc-hero p  { margin-top: 8px; font-size: 0.95rem; opacity: 0.88; }
+
+.tc-content {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 48px 20px 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.tc-card {
+  background: white;
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 2px 16px rgba(249,115,22,0.08);
+  border-left: 4px solid #f97316;
+}
+
+.tc-card h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tc-card h2 .num {
+  background: #f97316;
+  color: white;
+  font-size: 0.8rem;
+  font-weight: 700;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tc-card p {
+  color: #444;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  margin-bottom: 10px;
+}
+.tc-card p:last-child { margin-bottom: 0; }
+
+.tc-card ul {
+  padding-left: 20px;
+  color: #444;
+  font-size: 0.95rem;
+  line-height: 1.8;
+  margin-bottom: 10px;
+}
+.tc-card ul:last-child { margin-bottom: 0; }
+.tc-card ul li { margin-bottom: 4px; }
+
+.tc-card a { color: #f97316; text-decoration: none; font-weight: 500; }
+.tc-card a:hover { text-decoration: underline; }
+
+.tc-footer {
+  background: #1a1a1a;
+  color: #aaa;
+  text-align: center;
+  padding: 20px;
+  font-size: 0.85rem;
+}
+.tc-footer a { color: #f97316; text-decoration: none; }
+.tc-footer a:hover { text-decoration: underline; }
+
+@media (max-width: 600px) {
+  .tc-hero h1 { font-size: 1.8rem; }
+  .tc-card { padding: 20px 18px; }
+}
