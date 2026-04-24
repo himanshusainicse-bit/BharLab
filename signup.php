@@ -156,7 +156,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <datalist id="workerTypeOptions">
           <option value="Labor"></option>
           <option value="Helper"></option>
-          <option value="Mason"></option>
+          <option value="Contractor"></option>
           <option value="Carpenter"></option>
           <option value="Electrician"></option>
           <option value="Plumber"></option>

@@ -110,9 +110,83 @@
       color: #fff; font-size: 2rem; cursor: pointer; font-weight: 700;
     }
 
+    /* WORKER DETAIL MODAL */
+    #workerModal {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.55); z-index: 998;
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    #workerModal.open { display: flex; }
+    .wm-box {
+      background: #fff; border-radius: 20px; width: 100%; max-width: 560px;
+      max-height: 90vh; overflow-y: auto;
+      box-shadow: 0 24px 56px rgba(0,0,0,0.22); position: relative;
+    }
+    .wm-header {
+      background: linear-gradient(90deg,#4b3fa0,#6c63ff);
+      padding: 22px 24px 18px; border-radius: 20px 20px 0 0;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .wm-avatar {
+      width: 64px; height: 64px; border-radius: 50%; object-fit: cover;
+      border: 3px solid rgba(255,255,255,0.5); flex-shrink: 0;
+      background: rgba(255,255,255,0.2); display: flex; align-items: center;
+      justify-content: center; color: #fff; font-size: 1.6rem; font-weight: 700;
+    }
+    .wm-avatar img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }
+    .wm-header-info h2 { color: #fff; font-size: 1.2rem; margin-bottom: 4px; }
+    .wm-header-info span { color: rgba(255,255,255,0.8); font-size: 0.85em; }
+    .wm-close {
+      position: absolute; top: 14px; right: 18px;
+      color: rgba(255,255,255,0.8); font-size: 1.6rem; cursor: pointer;
+      background: none; border: none; line-height: 1;
+    }
+    .wm-close:hover { color: #fff; }
+    .wm-body { padding: 20px 24px; }
+    .wm-section { margin-bottom: 18px; }
+    .wm-section-title {
+      font-size: 0.75em; font-weight: 700; color: #6c63ff;
+      text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px;
+    }
+    .wm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .wm-field {
+      background: #f8f7ff; border-radius: 10px; padding: 10px 14px;
+    }
+    .wm-field label { display: block; font-size: 0.75em; color: #888; margin-bottom: 3px; }
+    .wm-field span { color: #1F2937; font-weight: 600; font-size: 0.92em; word-break: break-all; }
+    .wm-images { display: flex; gap: 12px; }
+    .wm-img-box { flex: 1; text-align: center; }
+    .wm-img-box p { font-size: 0.75em; color: #888; margin-bottom: 6px; font-weight: 600; text-transform: uppercase; }
+    .wm-img-box img {
+      width: 100%; max-height: 130px; object-fit: cover;
+      border-radius: 10px; cursor: pointer; border: 1px solid #e5e7eb;
+    }
+    .wm-img-box .no-img { color: #ddd; font-size: 2.5rem; padding: 20px 0; }
+    .wm-avail-badge {
+      display: inline-block; padding: 5px 14px; border-radius: 20px;
+      font-size: 0.85em; font-weight: 700;
+    }
+    .wm-footer {
+      padding: 14px 24px 20px; display: flex; gap: 10px; justify-content: flex-end;
+    }
+    .wm-del-btn {
+      padding: 9px 20px; border-radius: 8px; border: none;
+      background: #fee2e2; color: #dc2626; font-weight: 700; cursor: pointer;
+    }
+    .wm-del-btn:hover { background: #fca5a5; }
+    .wm-close-btn {
+      padding: 9px 20px; border-radius: 8px; border: none;
+      background: #ede9fe; color: #6c63ff; font-weight: 700; cursor: pointer;
+    }
+
+    /* clickable row */
+    tbody tr { cursor: pointer; }
+
     @media(max-width:600px) {
       .admin-body { padding: 12px; }
       th, td { padding: 8px 8px; }
+      .wm-grid { grid-template-columns: 1fr; }
+      .wm-images { flex-direction: column; }
     }
   </style>
 </head>
@@ -160,6 +234,10 @@
         <div class="stat-num" id="statPending">0</div>
         <div class="stat-label">Doc Pending</div>
       </div>
+      <div class="stat-card" style="background:linear-gradient(135deg,#fffbeb,#fef3c7);border:2px solid #f59e0b;">
+        <div class="stat-num" id="statPendingVerification" style="color:#d97706;">0</div>
+        <div class="stat-label" style="color:#92400e;font-weight:700;">🔍 Pending Verification</div>
+      </div>
       <div class="stat-card">
         <div class="stat-num" id="statVerified">0</div>
         <div class="stat-label">Doc Verified</div>
@@ -167,6 +245,18 @@
       <div class="stat-card">
         <div class="stat-num" id="statMessages">0</div>
         <div class="stat-label">Contact Messages</div>
+      </div>
+      <div class="stat-card" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:2px solid #22c55e;">
+        <div class="stat-num" id="statNewReg" style="color:#16a34a;">0</div>
+        <div class="stat-label" style="color:#166534;font-weight:700;">🆕 New Registrations</div>
+      </div>
+      <div class="stat-card" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border:2px solid #3b82f6;">
+        <div class="stat-num" id="statBookings" style="color:#1d4ed8;">0</div>
+        <div class="stat-label" style="color:#1e40af;font-weight:700;">📦 Total Bookings</div>
+      </div>
+      <div class="stat-card" style="background:linear-gradient(135deg,#fff7ed,#ffedd5);border:2px solid #f97316;">
+        <div class="stat-num" id="statPendingReviews" style="color:#ea580c;">0</div>
+        <div class="stat-label" style="color:#9a3412;font-weight:700;">⭐ Pending Reviews</div>
       </div>
     </div>
 
@@ -176,11 +266,40 @@
       <button class="tab-btn" onclick="switchTab('worker', this)">Workers</button>
       <button class="tab-btn" onclick="switchTab('member', this)">Members</button>
       <button class="tab-btn" onclick="switchTab('pending', this)">Doc Pending</button>
+      <button class="tab-btn" onclick="switchTab('verification', this)" style="background:linear-gradient(135deg,#fef3c7,#fed7aa);color:#92400e;font-weight:700;border-color:#f59e0b;">🔍 Pending Verification</button>
       <button class="tab-btn" onclick="switchTab('messages', this)">📩 Contact Messages</button>
+      <button class="tab-btn" onclick="switchTab('reviews', this)">⭐ Customer Reviews</button>
+      <button class="tab-btn" onclick="switchTab('workerreviews', this)" style="background:linear-gradient(135deg,#fffbeb,#fef3c7);color:#92400e;font-weight:700;border-color:#f59e0b;">👷 Worker Reviews</button>
+      <button class="tab-btn" onclick="switchTab('newreg', this)" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);color:#166534;font-weight:700;border-color:#22c55e;">🆕 New Registrations</button>
+      <button class="tab-btn" onclick="switchTab('pricing', this)" style="background:linear-gradient(135deg,#fdf4ff,#f3e8ff);color:#7e22ce;font-weight:700;border-color:#a855f7;">💰 Labor Pricing</button>
+      <button class="tab-btn" onclick="switchTab('bookings', this)" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);color:#1d4ed8;font-weight:700;border-color:#3b82f6;">📦 Bookings</button>
     </div>
 
     <!-- Search -->
     <input class="search-bar" id="searchInput" placeholder="🔍 Name, email, phone se search karo..." oninput="renderTable()">
+
+    <!-- Category Filter (for Workers tab) -->
+    <div id="categoryFilterWrap" style="display:none;margin-bottom:16px;">
+      <label style="font-size:0.9em;color:#4b3fa0;font-weight:600;margin-right:10px;">📂 Filter by Category:</label>
+      <select id="categoryFilter" onchange="renderTable()" style="padding:8px 14px;border-radius:10px;border:1.5px solid #d1c9f5;font-size:0.9em;outline:none;background:#fff;cursor:pointer;min-width:200px;">
+        <option value="">All Categories</option>
+        <option value="labor">👷 Labor</option>
+        <option value="plumber">🔧 Plumber</option>
+        <option value="electrician">⚡ Electrician</option>
+        <option value="carpenter">🪚 Carpenter</option>
+        <option value="painter">🎨 Painter</option>
+        <option value="contractor">🏗️ Contractor</option>
+        <option value="welder">🔥 Welder</option>
+        <option value="driver">🚗 Driver</option>
+        <option value="cleaner">🧹 Cleaner</option>
+        <option value="gardener">🌱 Gardener</option>
+        <option value="security">🛡️ Security Guard</option>
+        <option value="cook">👨‍🍳 Cook</option>
+        <option value="helper">🤝 Helper</option>
+        <option value="other">📋 Other</option>
+      </select>
+      <span id="categoryCount" style="margin-left:12px;font-size:0.85em;color:#6c63ff;font-weight:600;"></span>
+    </div>
 
     <!-- User Table -->
     <div class="table-wrap" id="userTableWrap">
@@ -194,16 +313,143 @@
             <th>Type</th>
             <th>Location</th>
             <th>Worker Category</th>
+            <th>Age</th>
             <th>Availability</th>
             <th>Doc Type</th>
             <th>Doc Number</th>
             <th>Doc Status</th>
+            <th>Profile Image</th>
             <th>Doc Image</th>
             <th>Action</th>
           </tr>
         </thead>
         <tbody id="userTableBody"></tbody>
       </table>
+    </div>
+
+    <!-- Worker Reviews Table -->
+    <div class="table-wrap" id="workerreviewsTableWrap" style="display:none;">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Worker Name</th>
+            <th>Reviewer</th>
+            <th>Rating</th>
+            <th>Review</th>
+            <th>Status</th>
+            <th>Time</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="workerreviewsTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- New Registrations Table -->
+    <div class="table-wrap" id="newregTableWrap" style="display:none;">
+      <div style="padding:14px 18px;background:#f0fdf4;border-bottom:1px solid #dcfce7;display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-size:0.9em;color:#166534;font-weight:600;">🆕 Last 7 days ke naye registrations</span>
+        <select id="newregFilter" onchange="renderNewReg()" style="padding:6px 12px;border-radius:8px;border:1.5px solid #d1c9f5;font-size:0.85em;outline:none;">
+          <option value="1">Last 1 Day</option>
+          <option value="7">Last 7 Days</option>
+          <option value="30">Last 30 Days</option>
+          <option value="all">All Time</option>
+        </select>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Type</th>
+            <th>Location</th>
+            <th>Category</th>
+            <th>Registered On</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="newregTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Bookings Panel -->
+    <div id="bookingsPanel" style="display:none;">
+      <div style="background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(108,99,255,0.08);overflow:hidden;">
+        <div style="padding:14px 18px;background:linear-gradient(90deg,#1d4ed8,#3b82f6);color:#fff;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <div>
+            <h3 style="font-size:1rem;margin-bottom:2px;">📦 All Bookings</h3>
+            <p style="font-size:0.78em;opacity:0.85;">Saari hirings aur bookings ki details</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select id="bookingStatusFilter" onchange="renderBookings()" style="padding:6px 10px;border-radius:8px;border:none;font-size:0.85em;outline:none;">
+              <option value="">All Status</option>
+              <option value="pending">⏳ Pending</option>
+              <option value="accepted">✅ Accepted</option>
+              <option value="rejected">❌ Rejected</option>
+            </select>
+            <span id="bookingCount" style="background:rgba(255,255,255,0.2);padding:3px 12px;border-radius:20px;font-size:0.82em;font-weight:700;"></span>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:0.85em;">
+            <thead style="background:#eff6ff;">
+              <tr>
+                <th style="padding:10px 14px;text-align:left;color:#1d4ed8;font-weight:700;">#</th>
+                <th style="padding:10px 14px;text-align:left;color:#1d4ed8;">Booking ID</th>
+                <th style="padding:10px 14px;text-align:left;color:#1d4ed8;">Employer</th>
+                <th style="padding:10px 14px;text-align:left;color:#1d4ed8;">Worker</th>
+                <th style="padding:10px 14px;text-align:left;color:#1d4ed8;">Kaam Ki Date</th>
+                <th style="padding:10px 14px;text-align:left;color:#1d4ed8;">Duration</th>
+                <th style="padding:10px 14px;text-align:left;color:#1d4ed8;">Payment</th>
+                <th style="padding:10px 14px;text-align:left;color:#1d4ed8;">Problem</th>
+                <th style="padding:10px 14px;text-align:left;color:#1d4ed8;">Status</th>
+                <th style="padding:10px 14px;text-align:left;color:#1d4ed8;">Booked On</th>
+                <th style="padding:10px 14px;text-align:left;color:#1d4ed8;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="bookingsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reviews Table -->
+    <div class="table-wrap" id="reviewsTableWrap" style="display:none;">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Location</th>
+            <th>Rating</th>
+            <th>Review</th>
+            <th>Status</th>
+            <th>Time</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="reviewsTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Pricing Panel -->
+    <div id="pricingPanel" style="display:none;">
+      <div style="background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(108,99,255,0.08);overflow:hidden;">
+        <div style="padding:18px 24px;background:linear-gradient(90deg,#7e22ce,#a855f7);color:#fff;display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <h3 style="font-size:1.1rem;margin-bottom:2px;">💰 Labor Category Pricing</h3>
+            <p style="font-size:0.82em;opacity:0.85;">Har category ki daily rate set karein — ye worker search cards mein show hogi</p>
+          </div>
+          <button onclick="savePricing()" style="background:rgba(255,255,255,0.2);border:2px solid rgba(255,255,255,0.5);color:#fff;padding:8px 20px;border-radius:10px;cursor:pointer;font-weight:700;font-size:0.9em;">💾 Save All</button>
+        </div>
+        <div style="padding:20px 24px;">
+          <div id="pricingGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;"></div>
+          <div id="pricingMsg" style="margin-top:14px;font-size:0.88em;text-align:center;"></div>
+        </div>
+      </div>
     </div>
 
     <!-- Contact Messages Table -->
@@ -233,6 +479,75 @@
 <div id="imgModal">
   <span onclick="closeModal()">✕</span>
   <img id="modalImg" src="" alt="Document">
+</div>
+
+<!-- Worker Detail Modal -->
+<div id="workerModal">
+  <div class="wm-box">
+    <button class="wm-close" onclick="closeWorkerModal()">✕</button>
+
+    <!-- Header -->
+    <div class="wm-header">
+      <div class="wm-avatar" id="wmAvatar">?</div>
+      <div class="wm-header-info">
+        <h2 id="wmName">—</h2>
+        <span id="wmCategory">—</span>
+      </div>
+    </div>
+
+    <div class="wm-body">
+
+      <!-- Basic Info -->
+      <div class="wm-section">
+        <div class="wm-section-title">📋 Basic Information</div>
+        <div class="wm-grid">
+          <div class="wm-field"><label>Email</label><span id="wmEmail">—</span></div>
+          <div class="wm-field"><label>Phone</label><span id="wmPhone">—</span></div>
+          <div class="wm-field"><label>Location</label><span id="wmLocation">—</span></div>
+          <div class="wm-field"><label>Age</label><span id="wmAge">—</span></div>
+          <div class="wm-field"><label>User Type</label><span id="wmType">—</span></div>
+          <div class="wm-field"><label>Pincode</label><span id="wmPincode">—</span></div>
+          <div class="wm-field"><label>Registered On</label><span id="wmCreated">—</span></div>
+        </div>
+      </div>
+
+      <!-- Worker Info -->
+      <div class="wm-section" id="wmWorkerSection">
+        <div class="wm-section-title">👷 Worker Details</div>
+        <div class="wm-grid">
+          <div class="wm-field"><label>Worker Category</label><span id="wmWorkerCat">—</span></div>
+          <div class="wm-field"><label>Availability</label><span id="wmAvail">—</span></div>
+          <div class="wm-field"><label>Aadhaar Number</label><span id="wmAadhaar">—</span></div>
+          <div class="wm-field"><label>Document Type</label><span id="wmDocType">—</span></div>
+          <div class="wm-field"><label>Document Number</label><span id="wmDocNum">—</span></div>
+          <div class="wm-field"><label>Doc Status</label><span id="wmDocStatus">—</span></div>
+        </div>
+      </div>
+
+      <!-- Images -->
+      <div class="wm-section">
+        <div class="wm-section-title">🖼️ Images</div>
+        <div class="wm-images">
+          <div class="wm-img-box">
+            <p>Profile Image</p>
+            <div id="wmProfileImg"></div>
+          </div>
+          <div class="wm-img-box">
+            <p>Document Image</p>
+            <div id="wmDocImg"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="wm-footer">
+      <button class="wm-del-btn" id="wmDeleteBtn">🗑 Delete Worker</button>
+      <button class="wm-verify-btn" id="wmVerifyBtn" onclick="verifyWorker()" style="padding:9px 20px;border-radius:8px;border:none;background:#dcfce7;color:#166534;font-weight:700;cursor:pointer;">✅ Verify</button>
+      <button class="wm-reject-btn" id="wmRejectBtn" onclick="rejectWorker()" style="padding:9px 20px;border-radius:8px;border:none;background:#fef3c7;color:#d97706;font-weight:700;cursor:pointer;">❌ Reject</button>
+      <button class="wm-close-btn" onclick="closeWorkerModal()">Close</button>
+    </div>
+  </div>
 </div>
 
 <!-- Settings Modal -->
@@ -316,16 +631,35 @@
     var users = getUsers();
     var workers = users.filter(function(u) { return u.userType === 'worker'; });
     var members = users.filter(function(u) { return u.userType !== 'worker'; });
-    var verified = workers.filter(function(u) { return u.documentNumber && u.documentImage; });
-    var pending = workers.filter(function(u) { return !u.documentNumber || !u.documentImage; });
+    var verified = workers.filter(function(u) { return u.verificationStatus === 'verified'; });
+    var pending  = workers.filter(function(u) { return u.verificationStatus !== 'verified'; });
+    var pendingVerification = workers.filter(function(u) {
+      return u.profileImage && u.documentImage && u.verificationStatus !== 'verified';
+    });
     var messages = JSON.parse(localStorage.getItem('bharlabContactMessages') || '[]');
 
     document.getElementById('statTotal').textContent = users.length;
     document.getElementById('statWorkers').textContent = workers.length;
     document.getElementById('statMembers').textContent = members.length;
     document.getElementById('statPending').textContent = pending.length;
+    document.getElementById('statPendingVerification').textContent = pendingVerification.length;
     document.getElementById('statVerified').textContent = verified.length;
     document.getElementById('statMessages').textContent = messages.length;
+
+    var allBookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+    document.getElementById('statBookings').textContent = allBookings.length;
+
+    // Fetch pending reviews count from localStorage
+    var allReviews = JSON.parse(localStorage.getItem('bharlabReviews') || '[]');
+    var pendingReviewCount = allReviews.filter(function(r){ return r.status === 'pending'; }).length;
+    document.getElementById('statPendingReviews').textContent = pendingReviewCount;
+
+    // New registrations (last 7 days)
+    var sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    var newRegCount = users.filter(function(u) {
+      return u.createdAt && new Date(u.createdAt) >= sevenDaysAgo;
+    }).length;
+    document.getElementById('statNewReg').textContent = newRegCount;
   }
 
   function switchTab(tab, btn) {
@@ -333,15 +667,85 @@
     document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
     btn.classList.add('active');
     
+    // Show/hide category filter based on tab
+    var categoryWrap = document.getElementById('categoryFilterWrap');
+    var isWorkerTab = (tab === 'worker' || tab === 'pending' || tab === 'verification');
+    categoryWrap.style.display = isWorkerTab ? 'block' : 'none';
+    
+    // Reset category filter when switching tabs
+    if (!isWorkerTab) {
+      document.getElementById('categoryFilter').value = '';
+    }
+    
     if (tab === 'messages') {
       document.getElementById('searchInput').style.display = 'none';
       document.getElementById('userTableWrap').style.display = 'none';
       document.getElementById('messagesTableWrap').style.display = 'block';
+      document.getElementById('reviewsTableWrap').style.display = 'none';
+      document.getElementById('workerreviewsTableWrap').style.display = 'none';
+      document.getElementById('newregTableWrap').style.display = 'none';
+      document.getElementById('pricingPanel').style.display = 'none';
+      document.getElementById('bookingsPanel').style.display = 'none';
       renderMessages();
+    } else if (tab === 'reviews') {
+      document.getElementById('searchInput').style.display = 'none';
+      document.getElementById('userTableWrap').style.display = 'none';
+      document.getElementById('messagesTableWrap').style.display = 'none';
+      document.getElementById('reviewsTableWrap').style.display = 'block';
+      document.getElementById('workerreviewsTableWrap').style.display = 'none';
+      document.getElementById('newregTableWrap').style.display = 'none';
+      document.getElementById('pricingPanel').style.display = 'none';
+      document.getElementById('bookingsPanel').style.display = 'none';
+      renderReviews();
+    } else if (tab === 'workerreviews') {
+      document.getElementById('searchInput').style.display = 'none';
+      document.getElementById('userTableWrap').style.display = 'none';
+      document.getElementById('messagesTableWrap').style.display = 'none';
+      document.getElementById('reviewsTableWrap').style.display = 'none';
+      document.getElementById('workerreviewsTableWrap').style.display = 'block';
+      document.getElementById('newregTableWrap').style.display = 'none';
+      document.getElementById('pricingPanel').style.display = 'none';
+      document.getElementById('bookingsPanel').style.display = 'none';
+      renderWorkerReviews();
+    } else if (tab === 'newreg') {
+      document.getElementById('searchInput').style.display = 'none';
+      document.getElementById('userTableWrap').style.display = 'none';
+      document.getElementById('messagesTableWrap').style.display = 'none';
+      document.getElementById('reviewsTableWrap').style.display = 'none';
+      document.getElementById('workerreviewsTableWrap').style.display = 'none';
+      document.getElementById('newregTableWrap').style.display = 'block';
+      document.getElementById('pricingPanel').style.display = 'none';
+      document.getElementById('bookingsPanel').style.display = 'none';
+      renderNewReg();
+    } else if (tab === 'pricing') {
+      document.getElementById('searchInput').style.display = 'none';
+      document.getElementById('userTableWrap').style.display = 'none';
+      document.getElementById('messagesTableWrap').style.display = 'none';
+      document.getElementById('reviewsTableWrap').style.display = 'none';
+      document.getElementById('workerreviewsTableWrap').style.display = 'none';
+      document.getElementById('newregTableWrap').style.display = 'none';
+      document.getElementById('pricingPanel').style.display = 'block';
+      document.getElementById('bookingsPanel').style.display = 'none';
+      renderPricing();
+    } else if (tab === 'bookings') {
+      document.getElementById('searchInput').style.display = 'none';
+      document.getElementById('userTableWrap').style.display = 'none';
+      document.getElementById('messagesTableWrap').style.display = 'none';
+      document.getElementById('reviewsTableWrap').style.display = 'none';
+      document.getElementById('workerreviewsTableWrap').style.display = 'none';
+      document.getElementById('newregTableWrap').style.display = 'none';
+      document.getElementById('pricingPanel').style.display = 'none';
+      document.getElementById('bookingsPanel').style.display = 'block';
+      renderBookings();
     } else {
       document.getElementById('searchInput').style.display = 'block';
       document.getElementById('userTableWrap').style.display = 'block';
       document.getElementById('messagesTableWrap').style.display = 'none';
+      document.getElementById('reviewsTableWrap').style.display = 'none';
+      document.getElementById('workerreviewsTableWrap').style.display = 'none';
+      document.getElementById('newregTableWrap').style.display = 'none';
+      document.getElementById('pricingPanel').style.display = 'none';
+      document.getElementById('bookingsPanel').style.display = 'none';
       renderTable();
     }
   }
@@ -349,11 +753,26 @@
   function renderTable() {
     var users = getUsers();
     var query = document.getElementById('searchInput').value.toLowerCase();
+    var categoryFilter = document.getElementById('categoryFilter').value.toLowerCase();
 
     // Filter by tab
     if (currentTab === 'worker') users = users.filter(function(u) { return u.userType === 'worker'; });
     else if (currentTab === 'member') users = users.filter(function(u) { return u.userType !== 'worker'; });
     else if (currentTab === 'pending') users = users.filter(function(u) { return u.userType === 'worker' && (!u.documentNumber || !u.documentImage); });
+    else if (currentTab === 'verification') {
+      // Pending verification: workers jinke documents upload ho gaye hain lekin verify nahi hue
+      users = users.filter(function(u) {
+        return u.userType === 'worker' && u.profileImage && u.documentImage && u.verificationStatus !== 'verified';
+      });
+    }
+
+    // Filter by category (for worker tabs)
+    if (categoryFilter && (currentTab === 'worker' || currentTab === 'pending' || currentTab === 'verification')) {
+      users = users.filter(function(u) {
+        var workerCat = (u.workerCategory || '').toLowerCase();
+        return workerCat.includes(categoryFilter);
+      });
+    }
 
     // Filter by search
     if (query) {
@@ -366,14 +785,46 @@
 
     var tbody = document.getElementById('userTableBody');
     if (users.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;color:#aaa;padding:24px;">Koi user nahi mila.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="15" style="text-align:center;color:#aaa;padding:24px;">Koi user nahi mila.</td></tr>';
+      // Update category count
+      var countEl = document.getElementById('categoryCount');
+      if (countEl) countEl.textContent = '';
       return;
+    }
+
+    // Update category count
+    var countEl = document.getElementById('categoryCount');
+    if (countEl && categoryFilter) {
+      countEl.textContent = '(' + users.length + ' worker' + (users.length > 1 ? 's' : '') + ' found)';
+    } else if (countEl) {
+      countEl.textContent = '';
     }
 
     tbody.innerHTML = users.map(function(u, i) {
       var isWorker = u.userType === 'worker';
-      var docVerified = isWorker && u.documentNumber && u.documentImage;
-      var docPending = isWorker && (!u.documentNumber || !u.documentImage);
+      var docVerified = isWorker && u.verificationStatus === 'verified';
+      var vs = u.verificationStatus || 'pending';
+      var docStatusHtml = '—';
+      if (isWorker) {
+        if (vs === 'verified') {
+          docStatusHtml = '<span class="badge badge-verified">✅ Verified</span>';
+        } else if (vs === 'pending_review') {
+          docStatusHtml = '<span class="badge" style="background:#eff6ff;color:#1d4ed8;">🔍 Under Review</span>'
+            + '<br><button style="background:#dcfce7;color:#166534;border:none;padding:3px 10px;border-radius:6px;cursor:pointer;font-size:0.75em;font-weight:600;margin-top:4px;margin-right:4px;" onclick="event.stopPropagation();approveWorkerDoc(\'' + esc(u.phone) + '\')">✅ Approve</button>'
+            + '<button style="background:#fef3c7;color:#d97706;border:none;padding:3px 10px;border-radius:6px;cursor:pointer;font-size:0.75em;font-weight:600;margin-top:4px;" onclick="event.stopPropagation();rejectWorkerDoc(\'' + esc(u.phone) + '\')">❌ Reject</button>';
+        } else if (vs === 'rejected') {
+          docStatusHtml = '<span class="badge" style="background:#fee2e2;color:#dc2626;">❌ Rejected</span>'
+            + '<br><button style="background:#dcfce7;color:#166534;border:none;padding:3px 10px;border-radius:6px;cursor:pointer;font-size:0.75em;font-weight:600;margin-top:4px;" onclick="event.stopPropagation();approveWorkerDoc(\'' + esc(u.phone) + '\')">✅ Approve</button>';
+        } else {
+          // pending status - documents upload nahi hue ya incomplete
+          docStatusHtml = '<span class="badge badge-pending">⚠️ Pending</span>';
+          // Agar profile aur document dono images hain to approve/reject buttons dikha do
+          if (u.profileImage && u.documentImage) {
+            docStatusHtml += '<br><button style="background:#dcfce7;color:#166534;border:none;padding:3px 10px;border-radius:6px;cursor:pointer;font-size:0.75em;font-weight:600;margin-top:4px;margin-right:4px;" onclick="event.stopPropagation();approveWorkerDoc(\'' + esc(u.phone) + '\')">✅ Approve</button>'
+              + '<button style="background:#fef3c7;color:#d97706;border:none;padding:3px 10px;border-radius:6px;cursor:pointer;font-size:0.75em;font-weight:600;margin-top:4px;" onclick="event.stopPropagation();rejectWorkerDoc(\'' + esc(u.phone) + '\')">❌ Reject</button>';
+          }
+        }
+      }
       
       // Availability status (default: available)
       var availability = u.availability || 'available';
@@ -390,7 +841,10 @@
         availBadge = '—';
       }
 
-      return '<tr>'
+      // Action buttons - Only Delete button
+      var actionButtons = '<button class="del-btn" onclick="event.stopPropagation();deleteUser(\'' + esc(u.phone) + '\')">🗑 Delete</button>';
+
+      return '<tr onclick="openWorkerModal(\'' + esc(u.phone) + '\')" style="cursor:pointer;">'
         + '<td>' + (i + 1) + '</td>'
         + '<td><strong>' + esc(u.fullName) + '</strong></td>'
         + '<td>' + esc(u.email || '—') + '</td>'
@@ -398,12 +852,14 @@
         + '<td><span class="badge ' + (isWorker ? 'badge-worker' : 'badge-member') + '">' + (isWorker ? '👷 Worker' : '🏢 Member') + '</span></td>'
         + '<td>' + esc(u.location || '—') + '</td>'
         + '<td>' + esc(u.workerCategory || '—') + '</td>'
-        + '<td>' + (isWorker ? availBadge + '<br><select onchange="changeAvailability(\'' + esc(u.phone) + '\', this.value)" style="margin-top:6px;padding:4px 8px;border-radius:6px;border:1px solid #d1c9f5;font-size:0.8em;"><option value="available"' + (availability === 'available' ? ' selected' : '') + '>Available</option><option value="working"' + (availability === 'working' ? ' selected' : '') + '>Working</option><option value="not_available"' + (availability === 'not_available' ? ' selected' : '') + '>Not Available</option></select>' : '—') + '</td>'
+        + '<td>' + (u.age ? u.age + ' yr' : '—') + '</td>'
+        + '<td>' + (isWorker ? availBadge + '<br><select onchange="event.stopPropagation();changeAvailability(\'' + esc(u.phone) + '\', this.value)" onclick="event.stopPropagation()" style="margin-top:6px;padding:4px 8px;border-radius:6px;border:1px solid #d1c9f5;font-size:0.8em;"><option value="available"' + (availability === 'available' ? ' selected' : '') + '>Available</option><option value="working"' + (availability === 'working' ? ' selected' : '') + '>Working</option><option value="not_available"' + (availability === 'not_available' ? ' selected' : '') + '>Not Available</option></select>' : '—') + '</td>'
         + '<td>' + esc(u.documentType || '—') + '</td>'
         + '<td>' + esc(u.documentNumber || '—') + '</td>'
-        + '<td>' + (isWorker ? (docVerified ? '<span class="badge badge-verified">✅ Verified</span>' : '<span class="badge badge-pending">⚠️ Pending</span>') : '—') + '</td>'
-        + '<td>' + (u.documentImage ? '<img class="doc-thumb" src="' + u.documentImage + '" onclick="openModal(\'' + u.documentImage + '\')" title="Click to view">' : '—') + '</td>'
-        + '<td><button class="del-btn" onclick="deleteUser(\'' + esc(u.phone) + '\')">🗑 Delete</button></td>'
+        + '<td>' + docStatusHtml + '</td>'
+        + '<td>' + (u.profileImage ? '<img class="doc-thumb" src="' + u.profileImage + '" onclick="event.stopPropagation();openModal(\'' + u.profileImage + '\')" title="Profile image">' : '<span style="color:#ccc;font-size:1.2em;">🖼️</span>') + '</td>'
+        + '<td>' + (u.documentImage ? '<img class="doc-thumb" src="' + u.documentImage + '" onclick="event.stopPropagation();openModal(\'' + u.documentImage + '\')" title="Click to view">' : '<span style="color:#ccc;font-size:1.2em;">📄</span>') + '</td>'
+        + '<td>' + actionButtons + '</td>'
         + '</tr>';
     }).join('');
   }
@@ -414,6 +870,39 @@
     localStorage.setItem('bharlabUsers', JSON.stringify(users));
     renderStats();
     renderTable();
+  }
+
+  function approveWorkerDoc(phone) {
+    if (!confirm('Kya aap is worker ke documents approve karna chahte hain?')) return;
+    var users = getUsers();
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].phone === phone) {
+        users[i].verificationStatus = 'verified';
+        users[i].rejectionReason = ''; // Clear any previous rejection reason
+        break;
+      }
+    }
+    localStorage.setItem('bharlabUsers', JSON.stringify(users));
+    renderStats();
+    renderTable();
+    alert('✅ Worker documents successfully verify ho gaye!');
+  }
+
+  function rejectWorkerDoc(phone) {
+    var reason = prompt('Rejection reason likhein (optional):') || 'Documents incomplete ya incorrect hain';
+    if (!reason) return;
+    var users = getUsers();
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].phone === phone) {
+        users[i].verificationStatus = 'rejected';
+        users[i].rejectionReason = reason;
+        break;
+      }
+    }
+    localStorage.setItem('bharlabUsers', JSON.stringify(users));
+    renderStats();
+    renderTable();
+    alert('❌ Worker documents reject kar diye gaye. Reason: ' + reason);
   }
 
   function renderMessages() {
@@ -452,6 +941,528 @@
     localStorage.setItem('bharlabContactMessages', JSON.stringify(messages));
     renderStats();
     renderMessages();
+  }
+
+  function renderReviews() {
+    var tbody = document.getElementById('reviewsTableBody');
+    var reviews = JSON.parse(localStorage.getItem('bharlabReviews') || '[]');
+
+    if (reviews.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#aaa;padding:24px;">Koi review nahi mila.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = reviews.map(function(rv, i) {
+      var stars = '★'.repeat(rv.rating) + '☆'.repeat(5 - rv.rating);
+      var time = new Date(rv.created_at).toLocaleString('en-IN');
+      var statusBadge = rv.status === 'approved'
+        ? '<span class="badge badge-verified">✅ Approved</span>'
+        : '<span class="badge badge-pending">⏳ Pending</span>';
+      var approveBtn = rv.status !== 'approved'
+        ? '<button onclick="approveReview(' + rv.id + ')" style="background:#dcfce7;color:#166534;border:none;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.82em;font-weight:600;margin-right:4px;">✅ Accept</button>'
+        : '';
+      return '<tr>'
+        + '<td>' + (i + 1) + '</td>'
+        + '<td><strong>' + esc(rv.name) + '</strong></td>'
+        + '<td>' + esc(rv.location || '—') + '</td>'
+        + '<td style="color:#f59e0b;font-size:1.1em;">' + stars + '</td>'
+        + '<td style="max-width:280px;white-space:pre-wrap;font-size:0.85em;">' + esc(rv.review_text) + '</td>'
+        + '<td>' + statusBadge + '</td>'
+        + '<td style="font-size:0.8em;color:#666;">' + time + '</td>'
+        + '<td>' + approveBtn + '<button onclick="deleteReview(' + rv.id + ')" class="del-btn">🗑 Delete</button></td>'
+        + '</tr>';
+    }).join('');
+  }
+
+  function approveReview(id) {
+    if (!confirm('Kya aap is review ko approve karna chahte hain? Ye website par show hoga.')) return;
+    var reviews = JSON.parse(localStorage.getItem('bharlabReviews') || '[]');
+    for (var i = 0; i < reviews.length; i++) {
+      if (String(reviews[i].id) === String(id)) { reviews[i].status = 'approved'; break; }
+    }
+    localStorage.setItem('bharlabReviews', JSON.stringify(reviews));
+    renderReviews();
+    renderStats();
+    alert('✅ Review approve ho gaya! Ab website par show hoga.');
+  }
+
+  function deleteReview(id) {
+    if (!confirm('Kya aap sure hain? Ye review permanently delete ho jayega.')) return;
+    var reviews = JSON.parse(localStorage.getItem('bharlabReviews') || '[]');
+    reviews = reviews.filter(function(r){ return String(r.id) !== String(id); });
+    localStorage.setItem('bharlabReviews', JSON.stringify(reviews));
+    renderReviews();
+    renderStats();
+  }
+
+  function renderNewReg() {
+    var tbody = document.getElementById('newregTableBody');
+    var filterVal = document.getElementById('newregFilter').value;
+    var users = getUsers();
+
+    // Filter by date
+    if (filterVal !== 'all') {
+      var days = parseInt(filterVal);
+      var cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+      users = users.filter(function(u) {
+        return u.createdAt && new Date(u.createdAt) >= cutoff;
+      });
+    }
+
+    // Sort newest first
+    users = users.slice().sort(function(a, b) {
+      return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+    });
+
+    if (users.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#aaa;padding:24px;">Is period mein koi naya registration nahi hua.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = users.map(function(u, i) {
+      var isWorker = u.userType === 'worker';
+      var regDate = u.createdAt
+        ? new Date(u.createdAt).toLocaleString('en-IN', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' })
+        : '—';
+      var typeBadge = isWorker
+        ? '<span class="badge badge-worker">👷 Worker</span>'
+        : '<span class="badge badge-member">🏢 Member</span>';
+      return '<tr onclick="openWorkerModal(\'' + esc(u.phone) + '\')" style="cursor:pointer;">'
+        + '<td>' + (i + 1) + '</td>'
+        + '<td><strong>' + esc(u.fullName) + '</strong></td>'
+        + '<td>' + esc(u.email || '—') + '</td>'
+        + '<td>' + esc(u.phone || '—') + '</td>'
+        + '<td>' + typeBadge + '</td>'
+        + '<td>' + esc(u.location || '—') + '</td>'
+        + '<td>' + esc(u.workerCategory || '—') + '</td>'
+        + '<td><span style="background:#dcfce7;color:#166534;padding:3px 10px;border-radius:12px;font-size:0.8em;font-weight:600;">' + regDate + '</span></td>'
+        + '<td><button class="del-btn" onclick="event.stopPropagation();deleteUser(\'' + esc(u.phone) + '\')">🗑 Delete</button></td>'
+        + '</tr>';
+    }).join('');
+  }
+
+  var PRICING_CATEGORIES = [
+    { key: 'labor',       label: '👷 Labor',         defaultDay: 800,  defaultMonth: 18000 },
+    { key: 'helper',      label: '🙋 Helper',         defaultDay: 700,  defaultMonth: 16000 },
+    { key: 'contractor',  label: '🏗️ Contractor',      defaultDay: 1000, defaultMonth: 22000 },
+    { key: 'carpenter',   label: '🪚 Carpenter',      defaultDay: 1200, defaultMonth: 26000 },
+    { key: 'electrician', label: '⚡ Electrician',    defaultDay: 1400, defaultMonth: 30000 },
+    { key: 'plumber',     label: '🔧 Plumber',        defaultDay: 1200, defaultMonth: 26000 },
+    { key: 'painter',     label: '🎨 Painter',        defaultDay: 1000, defaultMonth: 22000 },
+    { key: 'welder',      label: '🔥 Welder',         defaultDay: 1300, defaultMonth: 28000 },
+    { key: 'driver',      label: '🚗 Driver',         defaultDay: 1100, defaultMonth: 24000 },
+    { key: 'security',    label: '🛡️ Security Guard', defaultDay: 900,  defaultMonth: 20000 },
+    { key: 'housekeeping',label: '🧹 Housekeeping',   defaultDay: 750,  defaultMonth: 17000 },
+    { key: 'cook',        label: '👨‍🍳 Cook',           defaultDay: 1000, defaultMonth: 22000 },
+    { key: 'gardener',    label: '🌱 Gardener',       defaultDay: 800,  defaultMonth: 18000 },
+    { key: 'other',       label: '📋 Other',          defaultDay: 800,  defaultMonth: 18000 }
+  ];
+
+  function getPricing() {
+    return JSON.parse(localStorage.getItem('bharlabPricing') || '{}');
+  }
+
+  function renderPricing() {
+    var saved = getPricing();
+    var grid = document.getElementById('pricingGrid');
+
+    // Sub-tasks data (same as auth.js)
+    var SUBTASKS = {
+      electrician: [
+        { key:'basic_electrical',  label:'⚡ Basic Electrical Work',    defDay:300,
+          examples:['Switch/socket repair','Plug replacement','Bulb/holder fitting','Fan installation','Tube light/LED install'] },
+        { key:'home_wiring',       label:'🏠 Home Wiring & Setup',      defDay:1500,
+          examples:['New house wiring','Old wiring repair','Switchboard setup','Room wiring'] },
+        { key:'appliance_install', label:'🔧 Appliance Installation',   defDay:800,
+          examples:['AC wiring','Geyser installation','Washing machine connection','Water motor connection'] },
+        { key:'fault_repair',      label:'⚡ Fault & Repair Work',      defDay:500,
+          examples:['Short circuit repair','Light nahi aa rahi','Fuse/MCB repair','Power fluctuation'] },
+        { key:'commercial_elec',   label:'🏢 Commercial Work',          defDay:2500,
+          examples:['Shop/office wiring','Lighting setup','CCTV wiring','Maintenance'] },
+        { key:'advanced_elec',     label:'🔋 Advanced/Premium Work',    defDay:5000,
+          examples:['Inverter/battery setup','Solar panel wiring','Smart home setup','Earthing work'] }
+      ],
+      plumber: [
+        { key:'basic_plumbing',    label:'🚿 Basic Plumbing',           defDay:300,
+          examples:['Tap repair/replacement','Pipe leakage fix','Flush tank repair','Washbasin fitting'] },
+        { key:'bathroom_setup',    label:'🏠 Bathroom Setup',           defDay:1500,
+          examples:['New bathroom fitting','Shower installation','Geyser pipe connection','Commode fitting'] },
+        { key:'pipeline_work',     label:'🔧 Pipeline Work',            defDay:2500,
+          examples:['New pipeline laying','Old pipe replacement','Underground pipe repair','Water tank connection'] },
+        { key:'motor_pump',        label:'🚰 Motor & Pump Work',        defDay:1000,
+          examples:['Water motor installation','Pump repair','Borewell connection','Overhead tank fitting'] },
+        { key:'commercial_plumb',  label:'🏢 Commercial Plumbing',      defDay:5000,
+          examples:['Office/shop plumbing','Drainage setup','Multiple bathroom fitting'] }
+      ],
+      carpenter: [
+        { key:'furniture_repair',  label:'🪚 Furniture Repair',         defDay:300,
+          examples:['Chair/table repair','Almirah repair','Bed repair','Drawer fix'] },
+        { key:'door_window',       label:'🚪 Door & Window Work',       defDay:800,
+          examples:['Door fitting','Window frame repair','Lock fitting','Hinge replacement'] },
+        { key:'new_furniture',     label:'🛋️ New Furniture Making',     defDay:5000,
+          examples:['Sofa frame','Bed making','Wardrobe','Study table'] },
+        { key:'interior_wood',     label:'🏠 Interior Woodwork',        defDay:10000,
+          examples:['False ceiling frame','Partition wall','Kitchen cabinet','Modular furniture'] },
+        { key:'construction_carp', label:'🏗️ Construction Carpentry',   defDay:2000,
+          examples:['Shuttering work','Roof truss','Door/window frame installation'] }
+      ],
+      painter: [
+        { key:'interior_paint',    label:'🎨 Interior Painting',        defDay:2000,
+          examples:['Room painting','Hall painting','Ceiling painting','Putty work'] },
+        { key:'exterior_paint',    label:'🏠 Exterior Painting',        defDay:5000,
+          examples:['Outside wall painting','Boundary wall','Waterproofing paint'] },
+        { key:'polish_texture',    label:'🖌️ Polish & Texture',         defDay:1500,
+          examples:['Wood polish','Wall texture','Designer paint','Stencil work'] },
+        { key:'commercial_paint',  label:'🏢 Commercial Painting',      defDay:8000,
+          examples:['Office/shop painting','Industrial painting','Large area painting'] }
+      ],
+      labor: [
+        { key:'construction_labor',label:'🧱 Construction Labor',       defDay:700,
+          examples:['Eent lagana','Cement banana','Reti/bajri uthana','Site saaf karna'] },
+        { key:'demolition_work',   label:'🏗️ Demolition Work',          defDay:900,
+          examples:['Deewar todna','Purana floor hatana','Purana structure todna'] },
+        { key:'loading_unloading', label:'🚛 Loading/Unloading',        defDay:600,
+          examples:['Truck mein saman bharna','Truck se utarna','Godown kaam'] },
+        { key:'general_labor',     label:'🌾 General Labor',            defDay:500,
+          examples:['Khudai karna','Nali banana','Zameen samtal karna','Safai karna'] }
+      ],
+      contractor: [
+        { key:'home_construction', label:'🏠 Home Construction',        defDay:15000,
+          examples:['Naya ghar banana','Kamra add karna','Neev ka kaam','Chhath dalna'] },
+        { key:'renovation_work',   label:'🔧 Renovation Work',          defDay:10000,
+          examples:['Kitchen todke banana','Bathroom renovation','Poora ghar naya karna'] },
+        { key:'commercial_const',  label:'🏢 Commercial Construction',  defDay:20000,
+          examples:['Dukan banana','Office construction','Godown/shed banana'] },
+        { key:'civil_work',        label:'🛣️ Civil Work',               defDay:8000,
+          examples:['Rasta banana','Nali/drainage','Compound wall','Boundary fence'] }
+      ],
+      welder: [
+        { key:'gate_grill',        label:'🔥 Gate & Grill Work',        defDay:1500,
+          examples:['Main gate banana','Khidki ki grill','Seedi ki railing','Balcony grill'] },
+        { key:'structural_weld',   label:'🏗️ Structural Welding',       defDay:3000,
+          examples:['Steel structure','Shed banana','Truss welding','Column ka kaam'] },
+        { key:'repair_weld',       label:'🔧 Repair Welding',           defDay:800,
+          examples:['Gate toot gaya','Furniture welding','Pipe joint','Tanki repair'] }
+      ],
+      driver: [
+        { key:'personal_driver',   label:'🚗 Personal Driver',          defDay:1000,
+          examples:['Roz office jaana','Airport drop','Bahar sheher jaana'] },
+        { key:'commercial_driver', label:'🚛 Commercial Driver',        defDay:1500,
+          examples:['Truck chalana','Tempo se saman','Material delivery'] },
+        { key:'school_driver',     label:'🏫 School/Office Driver',     defDay:800,
+          examples:['Bachon ko school','Office cab','Regular route'] }
+      ],
+      cook: [
+        { key:'home_cook',         label:'🍳 Home Cook',                defDay:400,
+          examples:['Roz khana banana','Subah/dopahar/raat','Tiffin service'] },
+        { key:'event_cook',        label:'🎉 Event Cooking',            defDay:2000,
+          examples:['Party ka khana','Shaadi ka khana','Function catering'] },
+        { key:'commercial_cook',   label:'🏢 Commercial Cook',          defDay:700,
+          examples:['Restaurant mein kaam','Dhaba cook','Canteen/mess'] }
+      ],
+      helper: [
+        { key:'home_helper',       label:'🏠 Home Helper',              defDay:300,
+          examples:['Ghar saaf karna','Kapde dhona','Khana banana mein help','Sabzi lana'] },
+        { key:'site_helper',       label:'🏗️ Site Helper',              defDay:500,
+          examples:['Saman uthana','Cement mix karna','Site saaf','Worker ki help'] },
+        { key:'office_helper',     label:'🏢 Office Helper',            defDay:400,
+          examples:['Peon kaam','Documents delivery','Office saaf','Chai banana'] }
+      ],
+      security: [
+        { key:'residential_sec',   label:'🏠 Residential Security',     defDay:600,
+          examples:['Society guard','Bungalow security','Raat ka chowkidar'] },
+        { key:'commercial_sec',    label:'🏢 Commercial Security',      defDay:800,
+          examples:['Dukan/office guard','Mall security','Bank guard'] },
+        { key:'event_sec',         label:'🎉 Event Security',           defDay:1000,
+          examples:['Party security','Event mein crowd control'] }
+      ],
+      housekeeping: [
+        { key:'daily_cleaning',    label:'🧹 Daily Cleaning',           defDay:300,
+          examples:['Pocha lagana','Dusting','Bathroom saaf','Kitchen saaf'] },
+        { key:'office_housekeep',  label:'🏢 Office Housekeeping',      defDay:600,
+          examples:['Office saaf karna','Washroom clean','Pantry/kitchen'] },
+        { key:'deep_cleaning',     label:'🧽 Deep Cleaning',            defDay:2000,
+          examples:['Poora ghar deep clean','Sofa/carpet wash','AC servicing'] }
+      ],
+      gardener: [
+        { key:'garden_maint',      label:'🌱 Garden Maintenance',       defDay:400,
+          examples:['Paudhe paani dena','Cutting/trimming','Kharpatwar hatana','Khad dalna'] },
+        { key:'landscaping',       label:'🌳 Landscaping',              defDay:3000,
+          examples:['Naya garden banana','Ped lagana','Lawn banana','Rasta banana'] }
+      ]
+    };
+
+    grid.innerHTML = PRICING_CATEGORIES.map(function(cat) {
+      var dayVal   = saved[cat.key]            !== undefined ? saved[cat.key]            : cat.defaultDay;
+      var monthVal = saved[cat.key + '_month'] !== undefined ? saved[cat.key + '_month'] : cat.defaultMonth;
+
+      var subtaskHtml = '';
+      if (SUBTASKS[cat.key]) {
+        subtaskHtml = '<div style="margin-top:12px;border-top:1px solid #e9d5ff;padding-top:10px;">'
+          + '<div style="font-size:0.72em;color:#7e22ce;font-weight:700;margin-bottom:8px;text-transform:uppercase;">📋 Sub-task Price Range</div>'
+          + SUBTASKS[cat.key].map(function(sub) {
+              var sMin = saved['sub_' + sub.key + '_min'] !== undefined ? saved['sub_' + sub.key + '_min'] : Math.round(sub.defDay * 0.7);
+              var sMax = saved['sub_' + sub.key + '_max'] !== undefined ? saved['sub_' + sub.key + '_max'] : Math.round(sub.defDay * 1.3);
+
+              // Examples pricing
+              var exHtml = '';
+              if (sub.examples && sub.examples.length) {
+                exHtml = '<div style="margin-top:8px;padding:8px 10px;background:#faf5ff;border-radius:8px;border:1px solid #e9d5ff;">'
+                  + '<div style="font-size:0.68em;color:#7e22ce;font-weight:700;margin-bottom:6px;text-transform:uppercase;">💡 Per Item Pricing</div>'
+                  + sub.examples.map(function(ex) {
+                      var exKey = 'ex_' + sub.key + '_' + ex.replace(/[^a-zA-Z0-9]/g,'_').toLowerCase();
+                      var exVal = saved[exKey] !== undefined ? saved[exKey] : sMin;
+                      return '<div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;">'
+                        + '<span style="flex:1;font-size:0.72em;color:#555;">' + ex + '</span>'
+                        + '<span style="font-size:0.72em;color:#888;">₹</span>'
+                        + '<input type="number" id="price_' + exKey + '" value="' + exVal + '" min="0" step="10"'
+                        + ' style="width:70px;padding:3px 6px;border-radius:6px;border:1.5px solid #d8b4fe;font-size:0.8em;font-weight:700;color:#1F2937;outline:none;">'
+                        + '</div>';
+                    }).join('')
+                  + '</div>';
+              }
+
+              return '<div style="margin-bottom:12px;">'
+                + '<div style="font-size:0.75em;color:#555;font-weight:600;margin-bottom:4px;">' + sub.label + '</div>'
+                + '<div style="display:flex;align-items:center;gap:4px;">'
+                + '<span style="font-size:0.75em;color:#888;">₹</span>'
+                + '<input type="number" id="price_sub_' + sub.key + '_min" value="' + sMin + '" min="0" step="50" placeholder="Min"'
+                + ' style="width:75px;padding:5px 6px;border-radius:6px;border:1.5px solid #d8b4fe;font-size:0.85em;font-weight:700;color:#1F2937;outline:none;">'
+                + '<span style="font-size:0.8em;color:#aaa;padding:0 2px;">–</span>'
+                + '<span style="font-size:0.75em;color:#888;">₹</span>'
+                + '<input type="number" id="price_sub_' + sub.key + '_max" value="' + sMax + '" min="0" step="50" placeholder="Max"'
+                + ' style="width:75px;padding:5px 6px;border-radius:6px;border:1.5px solid #d8b4fe;font-size:0.85em;font-weight:700;color:#1F2937;outline:none;">'
+                + '<span style="font-size:0.72em;color:#888;white-space:nowrap;margin-left:2px;">/job</span>'
+                + '</div>'
+                + exHtml
+                + '</div>';
+            }).join('')
+          + '</div>';
+      }
+
+      return '<div style="background:#fdf4ff;border:1.5px solid #e9d5ff;border-radius:12px;padding:16px 18px;">'
+        + '<div style="font-size:0.95em;font-weight:700;color:#7e22ce;margin-bottom:12px;">' + cat.label + '</div>'
+        + subtaskHtml
+        + '</div>';
+    }).join('');
+  }
+
+  function savePricing() {
+    var pricing = {};
+    PRICING_CATEGORIES.forEach(function(cat) {
+      var dayEl   = document.getElementById('price_' + cat.key);
+      var monthEl = document.getElementById('price_' + cat.key + '_month');
+      if (dayEl)   pricing[cat.key]            = parseInt(dayEl.value)   || cat.defaultDay;
+      if (monthEl) pricing[cat.key + '_month'] = parseInt(monthEl.value) || cat.defaultMonth;
+    });
+    // Save all sub-task and per-item prices (outside the loop)
+    document.querySelectorAll('[id^="price_sub_"],[id^="price_ex_"]').forEach(function(el) {
+      var subKey = el.id.replace('price_', '');
+      pricing[subKey] = parseInt(el.value) || 0;
+    });
+    localStorage.setItem('bharlabPricing', JSON.stringify(pricing));
+    var msg = document.getElementById('pricingMsg');
+    msg.textContent = '✅ Pricing save ho gayi! Ab worker search cards mein show hogi.';
+    msg.style.color = '#16a34a';
+    setTimeout(function(){ msg.textContent = ''; }, 3000);
+  }
+
+  function renderBookings() {
+    var tbody = document.getElementById('bookingsTableBody');
+    var all = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+    var statusFilter = document.getElementById('bookingStatusFilter').value;
+    if (statusFilter) all = all.filter(function(b){ return (b.status||'pending') === statusFilter; });
+    all = all.slice().sort(function(a,b){ return new Date(b.createdAt||0) - new Date(a.createdAt||0); });
+
+    document.getElementById('bookingCount').textContent = all.length + ' booking' + (all.length !== 1 ? 's' : '');
+
+    if (all.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;color:#aaa;padding:24px;">Koi booking nahi mili.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = all.map(function(b, i) {
+      var date    = b.workDate ? new Date(b.workDate).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) : '—';
+      var created = b.createdAt ? new Date(b.createdAt).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) : '—';
+      var dur     = b.duration == 1 ? '1 Din' : b.duration == 7 ? '1 Hafta' : b.duration == 30 ? '1 Mahina' : (b.duration||'—') + ' Din';
+      var bStatus = b.status || 'pending';
+      var sBadge  = bStatus === 'accepted'
+        ? '<span class="badge badge-verified">✅ Accepted</span>'
+        : bStatus === 'rejected'
+        ? '<span class="badge" style="background:#fee2e2;color:#dc2626;">❌ Rejected</span>'
+        : '<span class="badge badge-pending">⏳ Pending</span>';
+      var payBadge = b.paymentMethod === 'online'
+        ? '<span class="badge" style="background:#ede9fe;color:#6c63ff;">📱 ₹' + (b.advanceAmt||0) + '</span>'
+        : '<span class="badge badge-pending">💵 Cash</span>';
+      return '<tr onclick="showBookingDetail(\'' + b.id + '\')" style="cursor:pointer;">'
+        + '<td>' + (i+1) + '</td>'
+        + '<td style="font-size:0.78em;color:#6c63ff;font-weight:700;">#' + String(b.id).slice(-6) + '</td>'
+        + '<td><strong>' + esc(b.employerName||'—') + '</strong><br><span style="font-size:0.75em;color:#888;">' + esc(b.employerPhone||'') + '</span></td>'
+        + '<td><strong>' + esc(b.workerName||'—') + '</strong><br><span style="font-size:0.75em;color:#888;">' + esc(b.workerPhone||'') + '</span></td>'
+        + '<td>' + date + '</td>'
+        + '<td>' + dur + '</td>'
+        + '<td>' + payBadge + '</td>'
+        + '<td style="max-width:150px;font-size:0.78em;color:#555;">' + esc(b.problemDetails||'—') + '</td>'
+        + '<td>' + sBadge + '</td>'
+        + '<td style="font-size:0.78em;color:#888;">' + created + '</td>'
+        + '<td><button class="del-btn" onclick="event.stopPropagation();deleteBooking(\'' + b.id + '\')">🗑 Delete</button></td>'
+        + '</tr>';
+    }).join('');
+  }
+
+  function deleteBooking(id) {
+    if (!confirm('Ye booking delete karein?')) return;
+    var bookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+    bookings = bookings.filter(function(b){ return String(b.id) !== String(id); });
+    localStorage.setItem('bharlabBookings', JSON.stringify(bookings));
+    renderBookings();
+    renderStats();
+  }
+
+  function showBookingDetail(id) {
+    var bookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+    var b = bookings.find(function(x){ return String(x.id) === String(id); });
+    if (!b) return;
+
+    var date    = b.workDate ? new Date(b.workDate).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) : '—';
+    var created = b.createdAt ? new Date(b.createdAt).toLocaleString('en-IN', {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
+    var dur     = b.duration == 1 ? '1 Din' : b.duration == 7 ? '1 Hafta' : b.duration == 30 ? '1 Mahina' : (b.duration||'—') + ' Din';
+    var bStatus = b.status || 'pending';
+    var sBadge  = bStatus === 'accepted' ? '<span class="badge badge-verified">✅ Accepted</span>'
+      : bStatus === 'rejected' ? '<span class="badge" style="background:#fee2e2;color:#dc2626;">❌ Rejected</span>'
+      : '<span class="badge badge-pending">⏳ Pending</span>';
+
+    // Try to find employer phone from users if not in booking
+    var empPhone = b.employerPhone || '';
+    if (!empPhone && b.employerName) {
+      var users = getUsers();
+      var empUser = users.find(function(u){ return u.fullName === b.employerName; });
+      if (empUser) empPhone = empUser.phone || '';
+    }
+
+    var existing = document.getElementById('bookingDetailModal');
+    if (existing) existing.remove();
+
+    var modal = document.createElement('div');
+    modal.id = 'bookingDetailModal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+    modal.innerHTML = '<div style="background:#fff;border-radius:20px;max-width:500px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.25);">'
+      + '<div style="background:linear-gradient(90deg,#1d4ed8,#3b82f6);padding:20px 24px;border-radius:20px 20px 0 0;position:relative;">'
+      + '<button onclick="document.getElementById(\'bookingDetailModal\').remove()" style="position:absolute;top:12px;right:16px;background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:1rem;">✕</button>'
+      + '<div style="color:rgba(255,255,255,0.8);font-size:0.78em;font-weight:600;margin-bottom:4px;">BOOKING ID</div>'
+      + '<div style="color:#fff;font-size:1.3rem;font-weight:800;margin-bottom:8px;">#' + String(b.id).slice(-6) + '</div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap;">' + sBadge
+      + (b.paymentMethod === 'online' ? '<span class="badge" style="background:rgba(255,255,255,0.2);color:#fff;">📱 Online ₹' + (b.advanceAmt||0) + '</span>' : '<span class="badge" style="background:rgba(255,255,255,0.2);color:#fff;">💵 Cash</span>')
+      + '</div>'
+      + '</div>'
+      + '<div style="padding:20px 24px;">'
+
+      + '<div style="font-size:0.72em;color:#6c63ff;font-weight:700;text-transform:uppercase;margin-bottom:8px;">👤 Employer</div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">'
+      + bField('Name', b.employerName||'—')
+      + bField('Phone', empPhone||'—')
+      + '</div>'
+
+      + '<div style="font-size:0.72em;color:#6c63ff;font-weight:700;text-transform:uppercase;margin-bottom:8px;">👷 Worker</div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">'
+      + bField('Name', b.workerName||'—')
+      + bField('Phone', b.workerPhone||'—')
+      + '</div>'
+
+      + '<div style="font-size:0.72em;color:#6c63ff;font-weight:700;text-transform:uppercase;margin-bottom:8px;">📋 Booking Details</div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">'
+      + bField('Kaam Ki Date', date)
+      + bField('Duration', dur)
+      + bField('Payment Method', b.paymentMethod === 'online' ? 'Online ₹' + (b.advanceAmt||0) : 'Cash on Hand')
+      + bField('Booked On', created)
+      + '</div>'
+
+      + (b.problemDetails ? '<div style="background:#f8f7ff;border-radius:10px;padding:12px 14px;margin-bottom:12px;">'
+        + '<div style="font-size:0.72em;color:#6c63ff;font-weight:700;margin-bottom:4px;">📝 PROBLEM / KAAM KI ZAROORAT</div>'
+        + '<div style="font-size:0.88em;color:#1F2937;">' + esc(b.problemDetails) + '</div>'
+        + '</div>' : '')
+
+      + (b.workDetails ? '<div style="background:#f0fdf4;border-radius:10px;padding:12px 14px;margin-bottom:12px;">'
+        + '<div style="font-size:0.72em;color:#166534;font-weight:700;margin-bottom:4px;">🔧 KAAM KI DETAILS</div>'
+        + '<div style="font-size:0.88em;color:#1F2937;">' + esc(b.workDetails) + '</div>'
+        + '</div>' : '')
+
+      + (b.paymentMethod === 'online' ? '<div style="background:#eff6ff;border-radius:10px;padding:12px 14px;margin-bottom:12px;">'
+        + '<div style="font-size:0.72em;color:#1d4ed8;font-weight:700;margin-bottom:8px;">💳 PAYMENT DETAILS</div>'
+        + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">'
+        + bField('Amount Paid', '₹' + (b.advanceAmt||0))
+        + bField('UTR / Ref No.', b.utr || '—')
+        + bField('Transaction ID', b.txnId || '—')
+        + bField('Payment Method', 'Online UPI')
+        + '</div>'
+        + (b.payImg ? '<div style="margin-top:8px;"><div style="font-size:0.72em;color:#888;font-weight:600;margin-bottom:6px;">📸 PAYMENT SCREENSHOT</div>'
+          + '<img src="' + b.payImg + '" onclick="openModal(\'' + b.payImg + '\')" style="max-width:100%;border-radius:10px;cursor:pointer;border:1px solid #e5e7eb;" alt="Payment Screenshot"></div>' : '')
+        + '</div>' : '')
+
+      + '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">'
+      + '<a href="tel:' + esc(empPhone||'') + '" style="flex:1;padding:10px;background:#eff6ff;color:#1d4ed8;border-radius:10px;font-weight:700;text-align:center;text-decoration:none;font-size:0.88em;">📞 Call Employer</a>'
+      + '<a href="tel:' + esc(b.workerPhone||'') + '" style="flex:1;padding:10px;background:#f0fdf4;color:#166534;border-radius:10px;font-weight:700;text-align:center;text-decoration:none;font-size:0.88em;">📞 Call Worker</a>'
+      + '<button onclick="document.getElementById(\'bookingDetailModal\').remove();deleteBooking(\'' + b.id + '\')" style="flex:1;padding:10px;background:#fee2e2;color:#dc2626;border:none;border-radius:10px;font-weight:700;cursor:pointer;font-size:0.88em;">🗑 Delete</button>'
+      + '</div>'
+      + '</div>'
+      + '</div>';
+    document.body.appendChild(modal);
+    modal.addEventListener('click', function(e){ if(e.target===modal) modal.remove(); });
+  }
+
+  function bField(label, val) {
+    return '<div style="background:#f8f7ff;border-radius:8px;padding:10px 12px;">'
+      + '<div style="font-size:0.68em;color:#888;font-weight:600;text-transform:uppercase;margin-bottom:3px;">' + label + '</div>'
+      + '<div style="font-size:0.88em;font-weight:700;color:#1F2937;">' + esc(val) + '</div>'
+      + '</div>';
+  }
+
+  function renderWorkerReviews() {
+    var tbody = document.getElementById('workerreviewsTableBody');
+    var reviews = JSON.parse(localStorage.getItem('bharlabWorkerReviews') || '[]');
+
+    if (reviews.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#aaa;padding:24px;">Koi worker review nahi mila.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = reviews.map(function(rv, i) {
+      var stars = '★'.repeat(rv.rating) + '☆'.repeat(5 - rv.rating);
+      var time = new Date(rv.created_at).toLocaleString('en-IN');
+      var statusBadge = rv.status === 'approved'
+        ? '<span class="badge badge-verified">✅ Approved</span>'
+        : '<span class="badge badge-pending">⏳ Pending</span>';
+      var approveBtn = rv.status !== 'approved'
+        ? '<button onclick="approveWorkerReview(' + rv.id + ')" style="background:#dcfce7;color:#166534;border:none;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:0.82em;font-weight:600;margin-right:4px;">✅ Accept</button>'
+        : '';
+      return '<tr>'
+        + '<td>' + (i + 1) + '</td>'
+        + '<td><strong>' + esc(rv.workerName) + '</strong></td>'
+        + '<td>' + esc(rv.reviewerName || '—') + '</td>'
+        + '<td style="color:#f59e0b;font-size:1.1em;">' + stars + '</td>'
+        + '<td style="max-width:280px;white-space:pre-wrap;font-size:0.85em;">' + esc(rv.review_text) + '</td>'
+        + '<td>' + statusBadge + '</td>'
+        + '<td style="font-size:0.8em;color:#666;">' + time + '</td>'
+        + '<td>' + approveBtn + '<button onclick="deleteWorkerReview(' + rv.id + ')" class="del-btn">🗑 Delete</button></td>'
+        + '</tr>';
+    }).join('');
+  }
+
+  function approveWorkerReview(id) {
+    if (!confirm('Kya aap is worker review ko approve karna chahte hain?')) return;
+    var reviews = JSON.parse(localStorage.getItem('bharlabWorkerReviews') || '[]');
+    for (var i = 0; i < reviews.length; i++) {
+      if (String(reviews[i].id) === String(id)) { reviews[i].status = 'approved'; break; }
+    }
+    localStorage.setItem('bharlabWorkerReviews', JSON.stringify(reviews));
+    renderWorkerReviews();
+    alert('✅ Worker review approve ho gaya!');
+  }
+
+  function deleteWorkerReview(id) {
+    if (!confirm('Kya aap sure hain? Ye review permanently delete ho jayega.')) return;
+    var reviews = JSON.parse(localStorage.getItem('bharlabWorkerReviews') || '[]');
+    reviews = reviews.filter(function(r){ return String(r.id) !== String(id); });
+    localStorage.setItem('bharlabWorkerReviews', JSON.stringify(reviews));
+    renderWorkerReviews();
   }
 
   function changeAvailability(phone, status) {
@@ -543,6 +1554,151 @@
   function esc(str) {
     return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
+
+  // ── WORKER DETAIL MODAL ──────────────────────────────
+  function openWorkerModal(phone) {
+    var users = getUsers();
+    var u = users.find(function(x) { return x.phone === phone; });
+    if (!u) return;
+
+    // Header
+    var avatarEl = document.getElementById('wmAvatar');
+    if (u.profileImage) {
+      avatarEl.innerHTML = '<img src="' + u.profileImage + '" alt="avatar">';
+    } else {
+      avatarEl.innerHTML = (u.fullName || 'W')[0].toUpperCase();
+      avatarEl.style.background = 'rgba(255,255,255,0.25)';
+    }
+    document.getElementById('wmName').textContent     = u.fullName || '—';
+    document.getElementById('wmCategory').textContent = u.workerCategory ? ('👷 ' + u.workerCategory) : (u.userType || '—');
+
+    // Basic info
+    document.getElementById('wmEmail').textContent    = u.email    || '—';
+    document.getElementById('wmPhone').textContent    = u.phone    || '—';
+    document.getElementById('wmLocation').textContent = u.location || '—';
+    document.getElementById('wmAge').textContent      = u.age ? u.age + ' saal' : '—';
+    document.getElementById('wmType').textContent     = u.userType ? u.userType.charAt(0).toUpperCase() + u.userType.slice(1) : '—';
+    document.getElementById('wmPincode').textContent  = u.pincode  || '—';
+    var created = u.createdAt ? new Date(u.createdAt).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' }) : '—';
+    document.getElementById('wmCreated').textContent  = created;
+
+    // Worker details
+    var workerSec = document.getElementById('wmWorkerSection');
+    if (u.userType === 'worker') {
+      workerSec.style.display = 'block';
+      document.getElementById('wmWorkerCat').textContent = u.workerCategory || '—';
+      var availMap = { available: '✅ Available', working: '⏳ Working', not_available: '❌ Not Available' };
+      document.getElementById('wmAvail').textContent    = availMap[u.availability] || u.availability || 'Available';
+      document.getElementById('wmAadhaar').textContent  = u.aadhaarNumber || '—';
+      document.getElementById('wmDocType').textContent  = u.documentType   || '—';
+      document.getElementById('wmDocNum').textContent   = u.documentNumber || '—';
+      var vs = u.verificationStatus || 'pending';
+      var vsHtml = '';
+      if (vs === 'verified')       vsHtml = '<span class="badge badge-verified">✅ Verified</span>';
+      else if (vs === 'pending_review') vsHtml = '<span class="badge" style="background:#eff6ff;color:#1d4ed8;">🔍 Under Review</span>';
+      else if (vs === 'rejected')  vsHtml = '<span class="badge" style="background:#fee2e2;color:#dc2626;">❌ Rejected</span>';
+      else                         vsHtml = '<span class="badge badge-pending">⚠️ Pending</span>';
+      document.getElementById('wmDocStatus').innerHTML = vsHtml;
+
+      // Show/hide verify & reject buttons
+      var canAct = (vs === 'pending_review') && u.profileImage && u.documentImage;
+      document.getElementById('wmVerifyBtn').style.display = canAct ? 'inline-block' : 'none';
+      document.getElementById('wmRejectBtn').style.display = canAct ? 'inline-block' : 'none';
+    } else {
+      workerSec.style.display = 'none';
+    }
+
+    // Images
+    var pWrap = document.getElementById('wmProfileImg');
+    pWrap.innerHTML = u.profileImage
+      ? '<img src="' + u.profileImage + '" onclick="openModal(\'' + u.profileImage + '\')" alt="Profile">'
+      : '<div class="no-img">🖼️</div>';
+
+    var dWrap = document.getElementById('wmDocImg');
+    dWrap.innerHTML = u.documentImage
+      ? '<img src="' + u.documentImage + '" onclick="openModal(\'' + u.documentImage + '\')" alt="Document">'
+      : '<div class="no-img">📄</div>';
+
+    // Worker Reviews
+    var wrSection = document.getElementById('wmReviewsSection');
+    if (!wrSection) {
+      wrSection = document.createElement('div');
+      wrSection.id = 'wmReviewsSection';
+      wrSection.className = 'wm-section';
+      document.querySelector('.wm-body').appendChild(wrSection);
+    }
+    var workerRevs = JSON.parse(localStorage.getItem('bharlabWorkerReviews') || '[]')
+      .filter(function(r){ return r.workerPhone === u.phone && r.status === 'approved'; });
+    if (workerRevs.length > 0) {
+      var avgR = (workerRevs.reduce(function(s,r){ return s+r.rating; },0)/workerRevs.length).toFixed(1);
+      wrSection.innerHTML = '<div class="wm-section-title">⭐ Worker Reviews (' + workerRevs.length + ') — Avg: ' + avgR + '</div>'
+        + workerRevs.map(function(r){
+          var stars = '★'.repeat(r.rating) + '☆'.repeat(5-r.rating);
+          return '<div style="background:#fffbeb;border-radius:10px;padding:10px 14px;margin-bottom:8px;font-size:0.85em;">'
+            + '<span style="color:#f59e0b;">' + stars + '</span>'
+            + ' <strong>' + esc(r.reviewerName||'User') + '</strong>'
+            + '<p style="margin:4px 0 0;color:#555;">' + esc(r.review_text) + '</p>'
+            + '</div>';
+        }).join('');
+    } else {
+      wrSection.innerHTML = '<div class="wm-section-title">⭐ Worker Reviews</div><p style="color:#aaa;font-size:0.85em;">Koi approved review nahi hai.</p>';
+    }
+
+    // Delete button
+    document.getElementById('wmDeleteBtn').onclick = function() {
+      closeWorkerModal();
+      deleteUser(phone);
+    };
+
+    // Store phone for verify/reject
+    document.getElementById('workerModal').dataset.phone = phone;
+
+    document.getElementById('workerModal').classList.add('open');
+  }
+
+  function verifyWorker() {
+    var phone = document.getElementById('workerModal').dataset.phone;
+    var users = getUsers();
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].phone === phone) {
+        users[i].verificationStatus = 'verified';
+        break;
+      }
+    }
+    localStorage.setItem('bharlabUsers', JSON.stringify(users));
+    closeWorkerModal();
+    renderStats();
+    renderTable();
+    alert('✅ Worker verified kar diya gaya!');
+  }
+
+  function rejectWorker() {
+    var reason = prompt('Rejection reason likhein (optional):') || '';
+    var phone = document.getElementById('workerModal').dataset.phone;
+    var users = getUsers();
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].phone === phone) {
+        users[i].verificationStatus = 'rejected';
+        users[i].rejectionReason = reason;
+        break;
+      }
+    }
+    localStorage.setItem('bharlabUsers', JSON.stringify(users));
+    closeWorkerModal();
+    renderStats();
+    renderTable();
+    alert('❌ Worker documents reject kar diye gaye.');
+  }
+
+  function closeWorkerModal() {
+    document.getElementById('workerModal').classList.remove('open');
+  }
+
+  // Close modal on backdrop click
+  document.getElementById('workerModal').addEventListener('click', function(e) {
+    if (e.target === this) closeWorkerModal();
+  });
+  // ─────────────────────────────────────────────────────
 
   // Auto-check session on load
   if (sessionStorage.getItem('adminAuth') === '1') {

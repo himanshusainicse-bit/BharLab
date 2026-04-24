@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head><title>Test Worker Login</title></head>
+<body>
+<h3>Worker Login Test</h3>
+<input type="text" id="wPhone" placeholder="Phone/Email" value="himanshusaini2380@gmail.com">
+<input type="password" id="wPass" placeholder="Password" value="test123">
+<button onclick="testLogin()">Test Login</button>
+<div id="result" style="margin-top:10px;padding:10px;background:#f0f0f0;"></div>
+
+<script>
+function getUsers() {
+  return JSON.parse(localStorage.getItem('bharlabUsers') || '[]');
+}
+
+function testLogin() {
+  var phone = document.getElementById('wPhone').value.trim();
+  var pass  = document.getElementById('wPass').value;
+  var result = document.getElementById('result');
+  
+  result.innerHTML = '<strong>Testing...</strong><br>';
+  
+  var users = getUsers();
+  result.innerHTML += 'Total users in localStorage: ' + users.length + '<br>';
+  
+  var workers = users.filter(function(u) { return u.userType === 'worker'; });
+  result.innerHTML += 'Total workers: ' + workers.length + '<br><br>';
+  
+  if (workers.length > 0) {
+    result.innerHTML += '<strong>Workers found:</strong><br>';
+    workers.forEach(function(w, i) {
+      result.innerHTML += (i+1) + '. ' + w.fullName + ' - ' + w.email + ' - ' + w.phone + '<br>';
+    });
+  }
+  
+  result.innerHTML += '<br><strong>Login attempt with:</strong><br>';
+  result.innerHTML += 'Input: ' + phone + '<br>';
+  result.innerHTML += 'Password: ' + pass + '<br><br>';
+  
+  var worker = users.find(function(u) {
+    return (u.phone === phone || u.email === phone) && u.userType === 'worker' && u.password === pass;
+  });
+  
+  if (worker) {
+    result.innerHTML += '<span style="color:green;">✅ Login SUCCESS!</span><br>';
+    result.innerHTML += 'Worker: ' + worker.fullName + '<br>';
+    result.innerHTML += 'Has profileImage: ' + (worker.profileImage ? 'Yes' : 'No') + '<br>';
+    result.innerHTML += 'Has profileImageBase64: ' + (worker.profileImageBase64 ? 'Yes' : 'No') + '<br>';
+  } else {
+    result.innerHTML += '<span style="color:red;">❌ Login FAILED</span><br>';
+    
+    var exists = users.find(function(u) { return (u.phone === phone || u.email === phone) && u.userType === 'worker'; });
+    if (exists) {
+      result.innerHTML += 'User exists but password wrong<br>';
+      result.innerHTML += 'Stored password: ' + exists.password + '<br>';
+    } else {
+      result.innerHTML += 'User not found<br>';
+    }
+  }
+}
+</script>
+</body>
+</html>

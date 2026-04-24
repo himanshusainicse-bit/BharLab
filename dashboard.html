@@ -3,192 +3,539 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Profile - BharLab</title>
-  <link rel="stylesheet" href="style/style.css">
+  <title>My Dashboard - BharLab</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f0eeff; min-height: 100vh; }
+
+    /* HEADER */
+    .db-header {
+      background: linear-gradient(90deg, #4b3fa0, #6c63ff);
+      padding: 14px 28px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 12px rgba(108,99,255,0.2);
+    }
+    .db-header-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .db-header-brand img { width: 36px; height: 36px; border-radius: 50%; }
+    .db-header-brand span { color: #fff; font-size: 1.1rem; font-weight: 700; }
+    .db-header-actions { display: flex; gap: 10px; }
+    .db-header-actions a, .db-header-actions button {
+      padding: 7px 18px; border-radius: 20px; font-size: 0.88em; font-weight: 600;
+      cursor: pointer; text-decoration: none; border: none;
+    }
+    .btn-home { background: rgba(255,255,255,0.18); color: #fff; }
+    .btn-logout { background: #fee2e2; color: #dc2626; }
+
+    /* BODY */
+    .db-body { max-width: 1100px; margin: 0 auto; padding: 28px 20px; }
+
+    /* HERO CARD */
+    .hero-card {
+      background: linear-gradient(135deg, #4b3fa0 0%, #6c63ff 60%, #a78bfa 100%);
+      border-radius: 20px; padding: 32px 36px;
+      display: flex; align-items: center; gap: 28px;
+      margin-bottom: 24px; flex-wrap: wrap;
+      box-shadow: 0 8px 32px rgba(108,99,255,0.25);
+      position: relative; overflow: hidden;
+    }
+    .hero-card::before {
+      content: ''; position: absolute; top: -40px; right: -40px;
+      width: 200px; height: 200px; border-radius: 50%;
+      background: rgba(255,255,255,0.07);
+    }
+    .hero-avatar {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: rgba(255,255,255,0.25);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; font-weight: 800; color: #fff;
+      border: 3px solid rgba(255,255,255,0.4); flex-shrink: 0;
+    }
+    .hero-info h2 { color: #fff; font-size: 1.6rem; margin-bottom: 6px; }
+    .hero-badge {
+      display: inline-block; background: rgba(255,255,255,0.2);
+      color: #fff; padding: 4px 14px; border-radius: 20px;
+      font-size: 0.82em; font-weight: 700; margin-bottom: 12px;
+    }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 10px; }
+    .hero-meta-item {
+      background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.9);
+      padding: 5px 12px; border-radius: 10px; font-size: 0.82em;
+      display: flex; align-items: center; gap: 5px;
+    }
+
+    /* STATS ROW */
+    .stats-row { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 24px; }
+    .stat-card {
+      background: #fff; border-radius: 14px; padding: 18px 22px;
+      flex: 1; min-width: 130px; text-align: center;
+      box-shadow: 0 2px 12px rgba(108,99,255,0.08);
+    }
+    .stat-num { font-size: 1.8rem; font-weight: 800; color: #6c63ff; }
+    .stat-label { font-size: 0.78em; color: #888; margin-top: 4px; }
+
+    /* GRID */
+    .db-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; }
+    @media(max-width:768px) { .db-grid { grid-template-columns: 1fr; } }
+
+    /* CARDS */
+    .db-card {
+      background: #fff; border-radius: 16px; padding: 22px 24px;
+      box-shadow: 0 2px 12px rgba(108,99,255,0.08);
+    }
+    .db-card h3 {
+      font-size: 0.95rem; font-weight: 700; color: #4b3fa0;
+      margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+    }
+    .info-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid #f0eeff;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-icon { font-size: 1.1em; width: 24px; text-align: center; }
+    .info-label { font-size: 0.75em; color: #888; font-weight: 600; display: block; }
+    .info-val { font-size: 0.9em; color: #1F2937; font-weight: 600; }
+
+    /* HIRING CARD */
+    .hiring-item {
+      border: 1.5px solid #e0d9ff; border-radius: 14px;
+      padding: 16px 18px; margin-bottom: 14px;
+      transition: box-shadow 0.2s;
+    }
+    .hiring-item:hover { box-shadow: 0 4px 16px rgba(108,99,255,0.12); }
+    .hiring-item:last-child { margin-bottom: 0; }
+    .hiring-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .hiring-worker { font-weight: 700; color: #1F2937; font-size: 1rem; }
+    .hiring-date { font-size: 0.75em; color: #aaa; margin-top: 2px; }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+    .badge { padding: 3px 10px; border-radius: 20px; font-size: 0.75em; font-weight: 700; }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-purple { background: #ede9fe; color: #6c63ff; }
+    .badge-yellow { background: #fef3c7; color: #d97706; }
+    .hiring-details { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .hiring-detail-box { background: #f8f7ff; border-radius: 8px; padding: 8px 12px; }
+    .hd-label { font-size: 0.7em; color: #888; font-weight: 600; text-transform: uppercase; }
+    .hd-val { font-size: 0.88em; font-weight: 700; color: #4b3fa0; margin-top: 2px; }
+    .hiring-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-call { background: #dcfce7; color: #166534; padding: 7px 16px; border-radius: 8px; font-size: 0.82em; font-weight: 700; text-decoration: none; }
+    .btn-cancel { background: #fee2e2; color: #dc2626; border: none; padding: 7px 16px; border-radius: 8px; font-size: 0.82em; font-weight: 700; cursor: pointer; }
+
+    .empty-state { text-align: center; padding: 32px 16px; color: #aaa; }
+    .empty-state .empty-icon { font-size: 2.5rem; margin-bottom: 10px; }
+    .empty-state p { font-size: 0.88em; margin-bottom: 12px; }
+    .empty-state a { color: #6c63ff; font-weight: 600; text-decoration: none; }
+
+    /* QUICK ACTIONS */
+    .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+    .qa-btn {
+      padding: 12px; border-radius: 12px; text-align: center;
+      text-decoration: none; font-weight: 700; font-size: 0.85em;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      transition: transform 0.15s;
+    }
+    .qa-btn:hover { transform: translateY(-2px); }
+    .qa-btn .qa-icon { font-size: 1.4rem; }
+    .qa-purple { background: #ede9fe; color: #6c63ff; }
+    .qa-green  { background: #dcfce7; color: #166534; }
+    .qa-orange { background: #fef3c7; color: #d97706; }
+    .qa-blue   { background: #eff6ff; color: #1d4ed8; }
+  </style>
 </head>
 <body>
-  <main class="auth-page">
-    <section class="profile-card">
 
-      <a class="auth-brand" href="index.html">
-        <img src="images/logo.png" alt="BharLab logo">
-        <span>BharLab</span>
-      </a>
+<!-- HEADER -->
+<header class="db-header">
+  <a class="db-header-brand" href="index.html">
+    <img src="images/logo.png" alt="BharLab">
+    <span>BharLab</span>
+  </a>
+  <div class="db-header-actions">
+    <a href="index.html" class="btn-home">🏠 Home</a>
+    <button class="btn-logout" id="logoutBtn">Logout</button>
+  </div>
+</header>
 
-      <div class="profile-avatar-row">
-        <div class="profile-avatar-circle" id="profileInitial">U</div>
-        <div>
-          <h2 id="profileName">User</h2>
-          <span class="profile-type-badge" id="profileType">Member</span>
+<div class="db-body">
+
+  <!-- HERO -->
+  <div class="hero-card">
+    <div class="hero-avatar" id="profileInitial">U</div>
+    <div class="hero-info">
+      <h2 id="profileName">User</h2>
+      <span class="hero-badge" id="profileType">Member</span>
+      <div class="hero-meta">
+        <span class="hero-meta-item">📧 <span id="profileEmail">—</span></span>
+        <span class="hero-meta-item">📞 <span id="profilePhone">—</span></span>
+        <span class="hero-meta-item" id="profileLocationItem">📍 <span id="profileLocation">—</span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num" id="statHirings">0</div>
+      <div class="stat-label">Total Hirings</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statOnline">0</div>
+      <div class="stat-label">Online Paid</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statCash">0</div>
+      <div class="stat-label">Cash Deals</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statSpent">₹0</div>
+      <div class="stat-label">Total Spent</div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="db-grid">
+
+    <!-- LEFT: Profile Info + Quick Actions -->
+    <div>
+      <div class="db-card" style="margin-bottom:16px;">
+        <h3>👤 Profile Info</h3>
+        <div class="info-row">
+          <span class="info-icon">📧</span>
+          <div><span class="info-label">Email</span><span class="info-val" id="infoEmail">—</span></div>
+        </div>
+        <div class="info-row">
+          <span class="info-icon">📞</span>
+          <div><span class="info-label">Phone</span><span class="info-val" id="infoPhone">—</span></div>
+        </div>
+        <div class="info-row" id="infoLocRow">
+          <span class="info-icon">📍</span>
+          <div><span class="info-label">Location</span><span class="info-val" id="infoLocation">—</span></div>
+        </div>
+        <div class="info-row" id="infoPincodeRow">
+          <span class="info-icon">📮</span>
+          <div><span class="info-label">Pincode</span><span class="info-val" id="infoPincode">—</span></div>
         </div>
       </div>
 
-      <div class="profile-info-grid">
-        <div class="profile-info-item">
-          <span class="pii-label">📧 Email</span>
-          <span class="pii-value" id="profileEmail">—</span>
-        </div>
-        <div class="profile-info-item">
-          <span class="pii-label">📞 Phone</span>
-          <span class="pii-value" id="profilePhone">—</span>
-        </div>
-        <div class="profile-info-item" id="profileLocationRow">
-          <span class="pii-label">📍 Location</span>
-          <span class="pii-value" id="profileLocation">—</span>
-        </div>
-        <div class="profile-info-item" id="profileCategoryRow">
-          <span class="pii-label">🔧 Worker Type</span>
-          <span class="pii-value" id="profileCategory">—</span>
-        </div>
-        <div class="profile-info-item" id="profileDocRow">
-          <span class="pii-label">🪪 Document</span>
-          <span class="pii-value" id="profileDocStatus">—</span>
+      <div class="db-card">
+        <h3>⚡ Quick Actions</h3>
+        <div class="quick-actions">
+          <a href="index.html#hire-worker" class="qa-btn qa-purple">
+            <span class="qa-icon">🔍</span>Worker Dhundho
+          </a>
+          <a href="index.html#reviews" class="qa-btn qa-orange">
+            <span class="qa-icon">⭐</span>Review Do
+          </a>
+          <a href="contact.html" class="qa-btn qa-blue">
+            <span class="qa-icon">📩</span>Contact Us
+          </a>
+          <a href="index.html" class="qa-btn qa-green">
+            <span class="qa-icon">🏠</span>Home
+          </a>
         </div>
       </div>
+    </div>
 
-      <!-- Inline Document Upload Form -->
-      <div id="docUploadSection" style="display:none; margin: 12px 0; padding: 14px; background:#f8f7ff; border-radius:12px; border:1.5px solid #e0d9ff;">
-        <p style="font-weight:600; margin-bottom:10px; color:#4b3fa0;">📄 Document Upload karo</p>
-        <select id="uploadDocType" style="width:100%;padding:8px 10px;border-radius:8px;border:1.5px solid #c4b8f5;margin-bottom:8px;font-size:0.95em;">
-          <option value="">-- Document Type chunein --</option>
-          <option value="Aadhar Card">Aadhar Card</option>
-          <option value="PAN Card">PAN Card</option>
-          <option value="Voter ID">Voter ID</option>
-          <option value="Driving License">Driving License</option>
-          <option value="Passport">Passport</option>
-        </select>
-        <input type="text" id="uploadDocNumber" placeholder="Document number daalo" style="width:100%;padding:8px 10px;border-radius:8px;border:1.5px solid #c4b8f5;margin-bottom:8px;font-size:0.95em;box-sizing:border-box;">
-        <input type="file" id="uploadDocImage" accept="image/*" style="width:100%;margin-bottom:10px;font-size:0.9em;">
-        <div id="uploadDocMsg" style="font-size:0.85em;margin-bottom:8px;"></div>
-        <button id="saveDocBtn" style="background:linear-gradient(90deg,#6c63ff,#a78bfa);color:#fff;border:none;padding:9px 22px;border-radius:8px;font-weight:600;cursor:pointer;width:100%;">Save karo</button>
-      </div>
+    <!-- RIGHT: Past Hirings -->
+    <div class="db-card">
+      <h3>
+        📋 Meri Past Hirings
+        <span id="hiringCount" style="background:#ede9fe;color:#6c63ff;padding:2px 10px;border-radius:20px;font-size:0.75em;font-weight:700;margin-left:4px;"></span>
+      </h3>
+      <div id="pastHiringsList"></div>
+    </div>
 
-      <div class="profile-actions">
-        <a href="index.html" class="profile-btn home-btn">🏠 Go to Home</a>
-        <button class="profile-btn logout-btn" id="logoutBtn">Logout</button>
-      </div>
+  </div>
+</div>
 
-    </section>
-  </main>
+<script>
+  (function () {
+    var session = JSON.parse(localStorage.getItem('bharlabSession') || 'null');
+    if (!session || !session.fullName) { window.location.href = 'login.html'; return; }
+    if (session.userType === 'worker') { window.location.href = 'worker-login.html'; return; }
 
-  <script>
-    (function () {
-      var session = JSON.parse(localStorage.getItem('bharlabSession') || 'null');
+    function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
-      if (!session || !session.fullName) {
-        window.location.href = 'login.html';
+    // Hero
+    document.getElementById('profileInitial').textContent = session.fullName.charAt(0).toUpperCase();
+    document.getElementById('profileName').textContent    = session.fullName;
+    document.getElementById('profileEmail').textContent   = session.email || '—';
+    document.getElementById('profilePhone').textContent   = session.phone || '—';
+    document.getElementById('profileType').textContent    = '🏢 Employer';
+    if (session.location) {
+      document.getElementById('profileLocation').textContent = session.location;
+    } else {
+      document.getElementById('profileLocationItem').style.display = 'none';
+    }
+
+    // Info
+    document.getElementById('infoEmail').textContent    = session.email    || '—';
+    document.getElementById('infoPhone').textContent    = session.phone    || '—';
+    document.getElementById('infoLocation').textContent = session.location || '—';
+    document.getElementById('infoPincode').textContent  = session.pincode  || '—';
+    if (!session.location) document.getElementById('infoLocRow').style.display = 'none';
+    if (!session.pincode)  document.getElementById('infoPincodeRow').style.display = 'none';
+
+    // Logout
+    document.getElementById('logoutBtn').addEventListener('click', function () {
+      localStorage.removeItem('bharlabSession');
+      window.location.href = 'index.html';
+    });
+
+    // Past Hirings
+    function loadPastHirings() {
+      var all = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+      var mine = all.filter(function(b) {
+        return b.employerPhone === session.phone || b.employerName === session.fullName;
+      });
+
+      // Stats
+      document.getElementById('statHirings').textContent = mine.length;
+      document.getElementById('statOnline').textContent  = mine.filter(function(b){ return b.paymentMethod === 'online'; }).length;
+      document.getElementById('statCash').textContent    = mine.filter(function(b){ return b.paymentMethod === 'cash'; }).length;
+      var spent = mine.filter(function(b){ return b.paymentMethod === 'online'; }).reduce(function(s,b){ return s + (+b.advanceAmt||0); }, 0);
+      document.getElementById('statSpent').textContent   = '₹' + spent.toLocaleString('en-IN');
+
+      var countEl = document.getElementById('hiringCount');
+      countEl.textContent = mine.length + ' booking' + (mine.length !== 1 ? 's' : '');
+
+      var container = document.getElementById('pastHiringsList');
+      if (mine.length === 0) {
+        container.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><p>Abhi tak koi hiring nahi ki.</p><a href="index.html#hire-worker">🔍 Worker Dhundho →</a></div>';
         return;
       }
 
-      document.getElementById('profileInitial').textContent = session.fullName.charAt(0).toUpperCase();
-      document.getElementById('profileName').textContent = session.fullName;
-      document.getElementById('profileEmail').textContent = session.email || '—';
-      document.getElementById('profilePhone').textContent = session.phone || '—';
-      document.getElementById('profileType').textContent = session.userType === 'worker' ? '👷 Worker' : '🏢 Employer';
+      container.innerHTML = mine.map(function(b) {
+        var date    = b.workDate ? new Date(b.workDate).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) : '—';
+        var created = b.createdAt ? new Date(b.createdAt).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) : '—';
+        var dur     = b.duration == 1 ? '1 Din' : b.duration == 7 ? '1 Hafta' : b.duration == 30 ? '1 Mahina' : (b.duration||'—') + ' Din';
+        var mBadge  = b.paymentMethod === 'online'
+          ? '<span class="badge badge-purple">📱 Online ₹' + (b.advanceAmt||0) + '</span>'
+          : '<span class="badge badge-yellow">💵 Cash</span>';
+        var bStatus = b.status || 'pending';
+        var statusBadge = bStatus === 'accepted'
+          ? '<span class="badge badge-green">✅ Accepted</span>'
+          : bStatus === 'rejected'
+          ? '<span class="badge" style="background:#fee2e2;color:#dc2626;">❌ Rejected</span>'
+          : '<span class="badge" style="background:#fef3c7;color:#d97706;">⏳ Pending</span>';
+        return '<div class="hiring-item" onclick="showHiringDetail(this)" data-id="' + b.id + '" style="cursor:pointer;">'
+          + '<div class="hiring-top">'
+          + '<div><div class="hiring-worker">👷 ' + esc(b.workerName||'—') + '</div><div class="hiring-date">Booked: ' + created + '</div></div>'
+          + '<div class="badges">' + statusBadge + ' ' + mBadge + '</div>'
+          + '</div>'
+          + '<div class="hiring-details">'
+          + '<div class="hiring-detail-box"><div class="hd-label">📅 Kaam Ki Date</div><div class="hd-val">' + date + '</div></div>'
+          + '<div class="hiring-detail-box"><div class="hd-label">⏱️ Duration</div><div class="hd-val">' + dur + '</div></div>'
+          + '</div>'
+          + '<div class="hiring-actions" onclick="event.stopPropagation()">'
+          + '<a href="tel:' + esc(b.workerPhone||'') + '" class="btn-call">📞 Call Worker</a>'
+          + '<button onclick="cancelBooking(' + b.id + ')" class="btn-cancel">🗑 Cancel</button>'
+          + '</div>'
+          + '</div>';
+      }).join('');
+    }
 
-      if (session.location) {
-        document.getElementById('profileLocation').textContent = session.location;
-      } else {
-        document.getElementById('profileLocationRow').style.display = 'none';
+    window.cancelBooking = function(id) {
+      var existing = document.getElementById('cancelChargeModal');
+      if (existing) existing.remove();
+      var modal = document.createElement('div');
+      modal.id = 'cancelChargeModal';
+      modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+      modal.innerHTML = '<div style="background:#fff;border-radius:20px;max-width:380px;width:100%;padding:28px 24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.2);">'
+        + '<div style="font-size:2.5rem;margin-bottom:10px;">⚠️</div>'
+        + '<h3 style="color:#1F2937;margin-bottom:8px;">Booking Cancel Karein?</h3>'
+        + '<p style="color:#888;font-size:0.88em;margin-bottom:16px;">Cancellation ke liye <strong style="color:#dc2626;">₹10 charge</strong> lagega.<br>Payment ke baad booking cancel ho jaayegi.</p>'
+        + '<div style="background:#fef3c7;border-radius:12px;padding:12px;margin-bottom:18px;">'
+        + '<div style="font-size:1.4rem;font-weight:800;color:#d97706;">₹10</div>'
+        + '<div style="font-size:0.78em;color:#92400e;font-weight:600;">Cancellation Charge</div>'
+        + '</div>'
+        + '<button onclick="proceedCancelPayment(' + id + ')" style="width:100%;padding:12px;background:linear-gradient(90deg,#dc2626,#ef4444);color:#fff;border:none;border-radius:10px;font-size:1em;font-weight:700;cursor:pointer;margin-bottom:10px;">💳 ₹10 Pay Karke Cancel Karo</button>'
+        + '<button onclick="document.getElementById(\'cancelChargeModal\').remove()" style="width:100%;padding:10px;background:#f3f4f6;color:#555;border:none;border-radius:10px;font-size:0.9em;font-weight:600;cursor:pointer;">Wapas Jaao</button>'
+        + '</div>';
+      document.body.appendChild(modal);
+      modal.addEventListener('click', function(e){ if(e.target===modal) modal.remove(); });
+    };
+
+    window.proceedCancelPayment = function(id) {
+      document.getElementById('cancelChargeModal').remove();
+      var upiUrl = 'upi://pay?pa=himanshusaini6002@barodampay&pn=BharLab&am=10&cu=INR&tn=BharLab+Cancellation';
+      var isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
+      var payModal = document.createElement('div');
+      payModal.id = 'cancelPayModal';
+      payModal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+      payModal.innerHTML = '<div style="background:#fff;border-radius:20px;max-width:380px;width:100%;padding:28px 24px;text-align:center;">'
+        + '<div style="font-size:2rem;margin-bottom:8px;">📱</div>'
+        + '<h3 style="margin-bottom:6px;">₹10 Pay Karein</h3>'
+        + '<p style="color:#888;font-size:0.85em;margin-bottom:14px;">UPI se ₹10 pay karein phir "Payment Ho Gayi" click karein</p>'
+        + '<div style="background:#f0fdf4;border-radius:10px;padding:10px;margin-bottom:12px;font-size:0.82em;color:#166534;font-weight:600;">UPI: himanshusaini6002@barodampay</div>'
+        + (isMobile ? '<a href="' + upiUrl + '" style="display:block;width:100%;padding:11px;background:linear-gradient(90deg,#6c63ff,#a78bfa);color:#fff;border-radius:10px;font-weight:700;text-decoration:none;margin-bottom:10px;box-sizing:border-box;">📱 UPI App Kholo</a>' : '')
+        + '<img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=' + encodeURIComponent(upiUrl) + '" style="width:130px;height:130px;border-radius:10px;margin-bottom:12px;border:1px solid #e5e7eb;display:block;margin-left:auto;margin-right:auto;">'
+        + '<button onclick="confirmCancelAfterPayment(' + id + ')" style="width:100%;padding:12px;background:#22c55e;color:#fff;border:none;border-radius:10px;font-size:1em;font-weight:700;cursor:pointer;margin-bottom:8px;">✅ Payment Ho Gayi - Cancel Karo</button>'
+        + '<button onclick="document.getElementById(\'cancelPayModal\').remove()" style="width:100%;padding:9px;background:#f3f4f6;color:#555;border:none;border-radius:10px;font-size:0.88em;cursor:pointer;">Wapas Jaao</button>'
+        + '</div>';
+      document.body.appendChild(payModal);
+      payModal.addEventListener('click', function(e){ if(e.target===payModal) payModal.remove(); });
+    };
+
+    window.confirmCancelAfterPayment = function(id) {
+      var m = document.getElementById('cancelPayModal');
+      if (m) m.remove();
+      var bookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+      bookings = bookings.filter(function(b){ return String(b.id) !== String(id); });
+      localStorage.setItem('bharlabBookings', JSON.stringify(bookings));
+      loadPastHirings();
+      if (window._allHirings !== undefined) {
+        window._allHirings = bookings.filter(function(b){ return b.employerPhone === session.phone || b.employerName === session.fullName; });
+        if (typeof renderHiringsList === 'function') renderHiringsList(window._allHirings);
       }
+      alert('✅ Booking cancel ho gayi!');
+    };
 
-      if (session.workerCategory) {
-        document.getElementById('profileCategory').textContent = session.workerCategory;
-      } else {
-        document.getElementById('profileCategoryRow').style.display = 'none';
-      }
+    window.showHiringDetail = function(el) {
+      var id = el.getAttribute('data-id');
+      var bookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+      var b = bookings.find(function(x){ return String(x.id) === String(id); });
+      if (!b) return;
 
-      // Document verification status
-      if (session.userType === 'worker') {
-        var docEl = document.getElementById('profileDocStatus');
+      var date    = b.workDate ? new Date(b.workDate).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) : '—';
+      var created = b.createdAt ? new Date(b.createdAt).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
+      var dur     = b.duration == 1 ? '1 Din' : b.duration == 7 ? '1 Hafta' : b.duration == 30 ? '1 Mahina' : (b.duration||'—') + ' Din';
+      var bStatus = b.status || 'pending';
+      var sBadge  = bStatus === 'accepted' ? '<span style="background:#dcfce7;color:#166534;padding:4px 12px;border-radius:20px;font-size:0.82em;font-weight:700;">✅ Accepted</span>'
+        : bStatus === 'rejected' ? '<span style="background:#fee2e2;color:#dc2626;padding:4px 12px;border-radius:20px;font-size:0.82em;font-weight:700;">❌ Rejected</span>'
+        : '<span style="background:#fef3c7;color:#d97706;padding:4px 12px;border-radius:20px;font-size:0.82em;font-weight:700;">⏳ Pending</span>';
+      var payBadge = b.paymentMethod === 'online'
+        ? '<span style="background:#ede9fe;color:#6c63ff;padding:4px 12px;border-radius:20px;font-size:0.82em;font-weight:700;">📱 Online ₹' + (b.advanceAmt||0) + '</span>'
+        : '<span style="background:#fef3c7;color:#d97706;padding:4px 12px;border-radius:20px;font-size:0.82em;font-weight:700;">💵 Cash on Hand</span>';
 
-        function renderDocStatus() {
-          if (session.documentNumber && session.documentImage) {
-            docEl.innerHTML = '<span style="color:#22c55e;font-weight:600;">✅ Verified</span>';
-            document.getElementById('docUploadSection').style.display = 'none';
-          } else {
-            docEl.innerHTML = '<span style="color:#f59e0b;font-weight:600;">⚠️ Pending</span> <a href="#" id="uploadKaroLink" style="font-size:0.82em;color:#6c63ff;margin-left:6px;">Upload karo</a>';
-            document.getElementById('uploadKaroLink').addEventListener('click', function(e) {
-              e.preventDefault();
-              var sec = document.getElementById('docUploadSection');
-              sec.style.display = sec.style.display === 'none' ? 'block' : 'none';
-            });
+      var existing = document.getElementById('hiringDetailModal');
+      if (existing) existing.remove();
+      var modal = document.createElement('div');
+      modal.id = 'hiringDetailModal';
+      modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+      modal.innerHTML = '<div style="background:#fff;border-radius:20px;max-width:440px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.2);">'
+        // Header
+        + '<div style="background:linear-gradient(90deg,#4b3fa0,#6c63ff);padding:20px 24px;border-radius:20px 20px 0 0;position:relative;">'
+        + '<button onclick="document.getElementById(\'hiringDetailModal\').remove()" style="position:absolute;top:12px;right:16px;background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:1rem;">✕</button>'
+        + '<div style="color:#fff;font-size:1.1rem;font-weight:700;margin-bottom:4px;">👷 ' + esc(b.workerName||'—') + '</div>'
+        + '<div style="display:flex;gap:8px;flex-wrap:wrap;">' + sBadge + ' ' + payBadge + '</div>'
+        + '</div>'
+        // Body
+        + '<div style="padding:20px 24px;">'
+        + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">'
+        + field('📅 Kaam Ki Date', date)
+        + field('⏱️ Duration', dur)
+        + field('📞 Worker Phone', b.workerPhone || '—')
+        + field('🕐 Booked On', created)
+        + field('💳 Payment', b.paymentMethod === 'online' ? 'Online ₹' + (b.advanceAmt||0) : 'Cash on Hand')
+        + field('🆔 Booking ID', '#' + String(b.id).slice(-6))
+        + '</div>'
+        + (b.problemDetails ? '<div style="background:#f8f7ff;border-radius:10px;padding:12px 14px;margin-bottom:14px;">'
+          + '<div style="font-size:0.72em;color:#6c63ff;font-weight:700;margin-bottom:4px;">📝 PROBLEM / KAAM KI ZAROORAT</div>'
+          + '<div style="font-size:0.88em;color:#1F2937;">' + esc(b.problemDetails) + '</div>'
+          + '</div>' : '')
+        + (b.workDetails ? '<div style="background:#f0fdf4;border-radius:10px;padding:12px 14px;margin-bottom:14px;">'
+          + '<div style="font-size:0.72em;color:#166534;font-weight:700;margin-bottom:4px;">🔧 KAAM KI DETAILS</div>'
+          + '<div style="font-size:0.88em;color:#1F2937;">' + esc(b.workDetails) + '</div>'
+          + '</div>' : '')
+        + '<div style="display:flex;gap:10px;flex-wrap:wrap;">'
+        + '<a href="tel:' + esc(b.workerPhone||'') + '" style="flex:1;padding:11px;background:linear-gradient(90deg,#22c55e,#16a34a);color:#fff;border-radius:10px;font-weight:700;text-align:center;text-decoration:none;font-size:0.9em;">📞 Call Worker</a>'
+        + '<button onclick="document.getElementById(\'hiringDetailModal\').remove();cancelBooking(' + b.id + ')" style="flex:1;padding:11px;background:#fee2e2;color:#dc2626;border:none;border-radius:10px;font-weight:700;cursor:pointer;font-size:0.9em;">🗑 Cancel</button>'
+        + '</div>'
+        + '</div>'
+        + '</div>';
+      document.body.appendChild(modal);
+      modal.addEventListener('click', function(e){ if(e.target===modal) modal.remove(); });
+    };
+
+    function field(label, val) {
+      return '<div style="background:#f8f7ff;border-radius:8px;padding:10px 12px;">'
+        + '<div style="font-size:0.68em;color:#888;font-weight:600;text-transform:uppercase;margin-bottom:3px;">' + label + '</div>'
+        + '<div style="font-size:0.88em;font-weight:700;color:#1F2937;">' + val + '</div>'
+        + '</div>';
+    }
+
+    // If #hirings hash - show only hirings view
+    if (window.location.hash === '#hirings') {
+        document.querySelector('.hero-card').style.display = 'none';
+        document.querySelector('.stats-row').style.display = 'none';
+        document.querySelector('.db-grid').style.display = 'none';
+
+        // Create full hirings page
+        var hiringPage = document.createElement('div');
+        hiringPage.innerHTML = '<div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">'
+          + '<a href="index.html" style="background:#ede9fe;color:#6c63ff;padding:7px 16px;border-radius:10px;text-decoration:none;font-weight:700;font-size:0.88em;">← Back</a>'
+          + '<h2 style="color:#4b3fa0;font-size:1.2rem;">📋 My Hirings</h2>'
+          + '<span id="hiringCount2" style="background:#ede9fe;color:#6c63ff;padding:2px 10px;border-radius:20px;font-size:0.78em;font-weight:700;"></span>'
+          + '</div>'
+          + '<div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">'
+          + '<button onclick="filterHirings(\'all\',this)" class="h-tab active-tab" style="padding:7px 18px;border-radius:20px;border:2px solid #6c63ff;background:#6c63ff;color:#fff;font-weight:700;cursor:pointer;font-size:0.85em;">📂 All</button>'
+          + '<button onclick="filterHirings(\'present\',this)" class="h-tab" style="padding:7px 18px;border-radius:20px;border:2px solid #d1c9f5;background:#fff;color:#555;font-weight:700;cursor:pointer;font-size:0.85em;">⚡ Present</button>'
+          + '<button onclick="filterHirings(\'past\',this)" class="h-tab" style="padding:7px 18px;border-radius:20px;border:2px solid #d1c9f5;background:#fff;color:#555;font-weight:700;cursor:pointer;font-size:0.85em;">📋 Past</button>'
+          + '</div>'
+          + '<div id="hiringsFullList"></div>';
+        document.querySelector('.db-body').appendChild(hiringPage);
+
+        // Render hirings
+        window._allHirings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]')
+          .filter(function(b){ return b.employerPhone === session.phone || b.employerName === session.fullName; })
+          .sort(function(a,b){ return new Date(b.createdAt||0) - new Date(a.createdAt||0); });
+
+        document.getElementById('hiringCount2').textContent = window._allHirings.length + ' booking' + (window._allHirings.length !== 1 ? 's' : '');
+
+        window.filterHirings = function(type, btn) {
+          document.querySelectorAll('.h-tab').forEach(function(b){
+            b.style.background = '#fff'; b.style.color = '#555'; b.style.borderColor = '#d1c9f5';
+          });
+          btn.style.background = '#6c63ff'; btn.style.color = '#fff'; btn.style.borderColor = '#6c63ff';
+
+          var today = new Date().toISOString().split('T')[0];
+          var list = window._allHirings;
+          if (type === 'present') list = list.filter(function(b){ return b.workDate >= today; });
+          if (type === 'past')    list = list.filter(function(b){ return b.workDate < today; });
+          renderHiringsList(list);
+        };
+
+        function renderHiringsList(list) {
+          var container = document.getElementById('hiringsFullList');
+          if (!list.length) {
+            container.innerHTML = '<div style="text-align:center;padding:40px;color:#aaa;">'
+              + '<div style="font-size:2.5rem;margin-bottom:10px;">📭</div>'
+              + '<p>Koi hiring nahi mili.</p>'
+              + '<a href="index.html#hire-worker" style="color:#6c63ff;font-weight:600;">Worker Dhundho →</a></div>';
+            return;
           }
+          container.innerHTML = list.map(function(b) {
+            var date    = b.workDate ? new Date(b.workDate).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) : '—';
+            var created = b.createdAt ? new Date(b.createdAt).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) : '—';
+            var dur     = b.duration == 1 ? '1 Din' : b.duration == 7 ? '1 Hafta' : b.duration == 30 ? '1 Mahina' : (b.duration||'—') + ' Din';
+            var bStatus = b.status || 'pending';
+            var sBadge  = bStatus === 'accepted' ? '<span class="badge badge-green">✅ Accepted</span>'
+              : bStatus === 'rejected' ? '<span class="badge" style="background:#fee2e2;color:#dc2626;">❌ Rejected</span>'
+              : '<span class="badge" style="background:#fef3c7;color:#d97706;">⏳ Pending</span>';
+            var mBadge  = b.paymentMethod === 'online'
+              ? '<span class="badge badge-purple">📱 Online ₹' + (b.advanceAmt||0) + '</span>'
+              : '<span class="badge badge-yellow">💵 Cash</span>';
+            var prob    = b.problemDetails ? '<div style="background:#f8f7ff;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:0.82em;color:#555;">📝 ' + esc(b.problemDetails) + '</div>' : '';
+            return '<div class="hiring-item">'
+              + '<div class="hiring-top"><div><div class="hiring-worker">👷 ' + esc(b.workerName||'—') + '</div><div class="hiring-date">Booked: ' + created + '</div></div>'
+              + '<div class="badges">' + sBadge + ' ' + mBadge + '</div></div>'
+              + prob
+              + '<div class="hiring-details">'
+              + '<div class="hiring-detail-box"><div class="hd-label">📅 Kaam Ki Date</div><div class="hd-val">' + date + '</div></div>'
+              + '<div class="hiring-detail-box"><div class="hd-label">⏱️ Duration</div><div class="hd-val">' + dur + '</div></div>'
+              + '</div>'
+              + '<div class="hiring-actions">'
+              + '<a href="tel:' + esc(b.workerPhone||'') + '" class="btn-call">📞 Call Worker</a>'
+              + '<button onclick="cancelBooking(' + b.id + ')" class="btn-cancel">🗑 Cancel</button>'
+              + '</div></div>';
+          }).join('');
         }
 
-        renderDocStatus();
+        renderHiringsList(window._allHirings);
+    }
 
-        document.getElementById('saveDocBtn').addEventListener('click', function() {
-          var docType = document.getElementById('uploadDocType').value;
-          var docNumber = document.getElementById('uploadDocNumber').value.trim();
-          var docFile = document.getElementById('uploadDocImage').files[0];
-          var msgEl = document.getElementById('uploadDocMsg');
-
-          if (!docType) { msgEl.style.color='#e53e3e'; msgEl.textContent='Document type chunein.'; return; }
-          if (!docNumber) { msgEl.style.color='#e53e3e'; msgEl.textContent='Document number daalo.'; return; }
-          if (!docFile) { msgEl.style.color='#e53e3e'; msgEl.textContent='Document image select karo.'; return; }
-
-          var reader = new FileReader();
-          reader.onload = function(e) {
-            session.documentType = docType;
-            session.documentNumber = docNumber;
-            session.documentImage = e.target.result;
-            localStorage.setItem('bharlabSession', JSON.stringify(session));
-
-            // users array mein bhi update karo
-            var users = JSON.parse(localStorage.getItem('bharlabUsers') || '[]');
-            for (var i = 0; i < users.length; i++) {
-              if (users[i].phone === session.phone) {
-                users[i].documentType = docType;
-                users[i].documentNumber = docNumber;
-                users[i].documentImage = e.target.result;
-                break;
-              }
-            }
-            localStorage.setItem('bharlabUsers', JSON.stringify(users));
-
-            // Telegram par bhejo
-            var BOT_TOKEN = '8764838798:AAERLnmymmznaXGkzSjdPK0kf-7GYw1sgiU';
-            var CHAT_ID = '1757827312';
-            var msg = '📄 *Document Update - BharLab*\n\n'
-              + '👤 *Name:* ' + (session.fullName || '—') + '\n'
-              + '📧 *Email:* ' + (session.email || '—') + '\n'
-              + '📞 *Phone:* ' + (session.phone || '—') + '\n'
-              + '🪪 *Document Type:* ' + docType + '\n'
-              + '🔢 *Document Number:* ' + docNumber + '\n'
-              + '🕐 *Time:* ' + new Date().toLocaleString('en-IN');
-
-            fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ chat_id: CHAT_ID, text: msg, parse_mode: 'Markdown' })
-            }).catch(function(err) { console.warn('Telegram msg failed:', err); });
-
-            // Document image bhi bhejo
-            var fd = new FormData();
-            fd.append('chat_id', CHAT_ID);
-            fd.append('photo', docFile);
-            fd.append('caption', '🪪 ' + docType + ' - ' + docNumber + ' (' + (session.fullName || '') + ')');
-            fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendPhoto', {
-              method: 'POST', body: fd
-            }).catch(function(err) { console.warn('Telegram photo failed:', err); });
-
-            msgEl.style.color = '#22c55e';
-            msgEl.textContent = '✅ Document save ho gaya!';
-            setTimeout(function() { renderDocStatus(); }, 800);
-          };
-          reader.readAsDataURL(docFile);
-        });
-
-      } else {
-        document.getElementById('profileDocRow').style.display = 'none';
-      }
-
-      document.getElementById('logoutBtn').addEventListener('click', function () {
-        localStorage.removeItem('bharlabSession');
-        window.location.href = 'index.html';
-      });
-    })();
-  </script>
+    loadPastHirings();
+  })();
+</script>
 </body>
 </html>

@@ -120,19 +120,36 @@
             <option value="Plumber"></option>
             <option value="Painter"></option>
             <option value="Carpenter"></option>
-            <option value="Mason"></option>
+            <option value="Contractor"></option>
             <option value="Helper"></option>
             <option value="Driver"></option>
             <option value="Welder"></option>
             <option value="Cook"></option>
             <option value="Gardener"></option>
-            <option value="Cleaner"></option>
+            <option value="Housekeeping"></option>
             <option value="Security Guard"></option>
           </datalist>
         </label>
         <label class="wide-field">
           Kaam ki details
-          <textarea name="work_details" placeholder="Jaise ghar ki wiring repair, bathroom plumbing, painting ka kaam" required></textarea>
+          <div id="workSubtaskWrap" style="margin-top:6px;position:relative;">
+            <div id="workSubtaskDisplay" onclick="toggleSubtaskDropdown()" style="width:100%;padding:10px 14px;border-radius:10px;border:1.5px solid #d1c9f5;font-size:0.9em;background:#fff;cursor:pointer;display:flex;justify-content:space-between;align-items:center;box-sizing:border-box;user-select:none;">
+              <span id="workSubtaskDisplayText" style="color:#aaa;">-- Pehle worker type chunein --</span>
+              <span style="color:#888;">▼</span>
+            </div>
+            <input type="hidden" name="work_details" id="workSubtaskHidden" required>
+            <div id="workSubtaskDropdown" style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1.5px solid #d1c9f5;border-radius:12px;box-shadow:0 8px 24px rgba(108,99,255,0.13);z-index:999;max-height:340px;overflow-y:auto;"></div>
+            <p id="workSubtaskPrice" style="font-size:0.78em;margin-top:6px;line-height:1.6;"></p>
+          </div>
+        </label>
+        <label class="wide-field">
+          Problem / Kaam ki zaroorat
+          <div id="problemChipsWrap" style="margin-top:8px;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid #d1c9f5;background:#fff;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <span id="problemSelectedChips" style="display:flex;flex-wrap:wrap;gap:6px;"></span>
+            <span id="problemEmptyHint" style="color:#aaa;font-size:0.88em;">Neeche se problem chunein...</span>
+          </div>
+          <input type="hidden" name="problem_details" id="problemDetails">
+          <span id="problemExamplesHint" style="font-size:0.78em;color:#6c63ff;margin-top:6px;display:block;"></span>
         </label>
         <label>
           City
@@ -438,18 +455,14 @@
   }
 
   function loadReviews() {
-    fetch('reviews.php?action=fetch')
-      .then(function(r){ return r.json(); })
-      .then(function(data) {
-        if (!data.success || data.reviews.length === 0) {
-          track.innerHTML = '<div class="carousel-slide"><p class="reviews-empty">Abhi koi review nahi hai. Pehle review aap dein! &#x1F60A;</p></div>';
-          return;
-        }
-        buildCarousel(data.reviews);
-      })
-      .catch(function() {
-        track.innerHTML = '<div class="carousel-slide"><p class="reviews-empty">Reviews load nahi ho sake. Baad mein try karein.</p></div>';
-      });
+    var reviews = JSON.parse(localStorage.getItem('bharlabReviews') || '[]');
+    var approved = reviews.filter(function(r){ return r.status === 'approved'; });
+    if (approved.length === 0) {
+      track.innerHTML = '<div class="carousel-slide"><p class="reviews-empty">Abhi koi review nahi hai. Pehle review aap dein! &#x1F60A;</p></div>';
+      dotsWrap.innerHTML = '';
+      return;
+    }
+    buildCarousel(approved);
   }
 
   document.getElementById('prevBtn').addEventListener('click', function(){ goTo(current - 1); startAuto(); });
@@ -471,16 +484,42 @@
       e.preventDefault();
       var msg = document.getElementById('reviewFormMsg');
       if (+ratingInput.value === 0) { msg.textContent = 'Kripya rating select karein.'; msg.style.color='#e53e3e'; return; }
-      var fd = new FormData(reviewForm);
-      msg.textContent = 'Submit ho raha hai...'; msg.style.color='#888';
-      fetch('reviews.php?action=submit', { method:'POST', body:fd })
-        .then(function(r){ return r.json(); })
-        .then(function(data) {
-          msg.textContent = data.message;
-          msg.style.color = data.success ? '#16a34a' : '#e53e3e';
-          if (data.success) { reviewForm.reset(); ratingInput.value=0; highlightStars(0); loadReviews(); }
-        })
-        .catch(function(){ msg.textContent='Kuch galat hua.'; msg.style.color='#e53e3e'; });
+
+      var name = reviewForm.querySelector('[name="name"]').value.trim();
+      var location = reviewForm.querySelector('[name="location"]').value.trim();
+      var rating = +ratingInput.value;
+      var review_text = reviewForm.querySelector('[name="review_text"]').value.trim();
+
+      if (!name || !review_text || rating < 1) {
+        msg.textContent = 'Saari fields fill karein aur rating select karein.';
+        msg.style.color = '#e53e3e';
+        return;
+      }
+      if (review_text.length < 10) {
+        msg.textContent = 'Review thoda lamba likhein (kam se kam 10 characters).';
+        msg.style.color = '#e53e3e';
+        return;
+      }
+
+      // Save to localStorage (pending status)
+      var reviews = JSON.parse(localStorage.getItem('bharlabReviews') || '[]');
+      reviews.unshift({
+        id: Date.now(),
+        name: name,
+        location: location,
+        rating: rating,
+        review_text: review_text,
+        status: 'pending',
+        created_at: new Date().toISOString()
+      });
+      localStorage.setItem('bharlabReviews', JSON.stringify(reviews));
+
+      msg.textContent = 'Review submit ho gaya! Admin approval ke baad show hoga. Shukriya 🙏';
+      msg.style.color = '#16a34a';
+      reviewForm.reset();
+      ratingInput.value = 0;
+      highlightStars(0);
+      loadReviews();
     });
   }
 

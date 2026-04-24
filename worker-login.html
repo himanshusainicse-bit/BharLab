@@ -30,10 +30,11 @@
       </div>
 
       <div class="alert error" id="loginError" hidden></div>
+      <div class="alert success" id="loginSuccess" hidden></div>
 
       <label>
-        Email
-        <input type="email" name="email" required>
+        Email / Phone
+        <input type="text" name="email" placeholder="Email ya Phone Number" required>
       </label>
 
       <label>
@@ -57,6 +58,14 @@
     </form>
   </main>
   <script src="auth.js?v=34"></script>
+  <script>
+    // Registration ke baad aaye toh success message dikhao
+    if (new URLSearchParams(window.location.search).get('registered') === '1') {
+      var s = document.getElementById('loginSuccess');
+      s.textContent = '✅ Registration successful! Ab apna phone/email aur password se login karein.';
+      s.hidden = false;
+    }
+  </script>
   <script type="module">
     import firebaseConfig from './firebase-config.js';
 
@@ -96,7 +105,7 @@
           }
 
           localStorage.setItem('bharlabSession', JSON.stringify(userData));
-          window.location.href = 'worker.html?name=' + encodeURIComponent(userData.fullName);
+          window.location.href = 'worker-dashboard.html?name=' + encodeURIComponent(userData.fullName);
         })
         .catch(function(error) {
           var errBox = document.getElementById('loginError');

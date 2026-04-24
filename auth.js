@@ -97,8 +97,16 @@
     window.location.assign(`index.html?${params.toString()}`);
   }
 
-  function goToWorkerHome() {
-    window.location.assign('dashboard.html');
+  function goToWorkerHome(user, skipLogin) {
+    // Set worker phone in sessionStorage for worker-dashboard.html
+    if (user && user.phone) {
+      sessionStorage.setItem('workerPhone', user.phone);
+    }
+    if (skipLogin) {
+      window.location.assign('worker-dashboard.html');
+    } else {
+      window.location.assign('worker-login.html?registered=1');
+    }
   }
 
   function showError(id, message) {
@@ -218,6 +226,7 @@
       const fullName = String(formData.get('full_name') || '').trim();
       const email = String(formData.get('email') || '').trim().toLowerCase();
       const phone = String(formData.get('phone') || '').trim();
+      const age = parseInt(formData.get('age') || '0');
       const location = String(formData.get('location') || '').trim();
       const workerCategory = String(formData.get('worker_category') || '').trim();
       // Multi-select checkboxes se categories collect karo
@@ -280,6 +289,11 @@
           return;
         }
 
+        if (!age || age < 18 || age > 60) {
+          showError('signupError', '❌ Age 18 se 60 saal ke beech honi chahiye.');
+          return;
+        }
+
         if (!profileImageFile) {
           showError('signupError', 'Worker image upload karna zaroori hai.');
           return;
@@ -302,10 +316,10 @@
         }
       }
 
-      completeWorkerRegistration(fullName, email, phone, location, finalWorkerCategory, password, profileImageFile, isWorkerRegisterPage, String(formData.get('pincode') || '').trim(), String(formData.get('security_question') || ''), String(formData.get('security_answer') || '').trim().toLowerCase(), String(formData.get('document_type') || ''), String(formData.get('document_number') || '').trim());
+      completeWorkerRegistration(fullName, email, phone, age, location, finalWorkerCategory, password, profileImageFile, isWorkerRegisterPage, String(formData.get('pincode') || '').trim(), String(formData.get('security_question') || ''), String(formData.get('security_answer') || '').trim().toLowerCase(), String(formData.get('document_type') || ''), String(formData.get('document_number') || '').trim());
     });
 
-    function completeWorkerRegistration(fullName, email, phone, location, workerCategory, password, profileImageFile, isWorkerRegisterPage, pincode, securityQuestion, securityAnswer, documentType, documentNumber) {
+    function completeWorkerRegistration(fullName, email, phone, age, location, workerCategory, password, profileImageFile, isWorkerRegisterPage, pincode, securityQuestion, securityAnswer, documentType, documentNumber) {
       const existingUsers = getUsers();
 
       // Email duplicate check - email ho to strict match
@@ -325,6 +339,7 @@
         fullName,
         email,
         phone,
+        age: age || '',
         userType: isWorker ? 'worker' : 'member',
         password,
         securityQuestion: securityQuestion || '',
@@ -335,6 +350,7 @@
         profileImageName: isWorker && profileImageFile ? profileImageFile.name : '',
         documentType: documentType || '',
         documentNumber: documentNumber || '',
+        createdAt: new Date().toISOString(),
         jobs: isWorker ? [
           {
             title: `${workerCategory} Job - ${location} Site`,
@@ -393,7 +409,7 @@
       sendRegistrationEmail(user);
 
       if (isWorkerRegisterPage) {
-        goToWorkerHome();
+        goToWorkerHome(user, false); // registration - login page pe bhejo
       } else {
         goToDashboard(user);
       }
@@ -406,24 +422,33 @@
       event.preventDefault();
 
       const formData = new FormData(loginForm);
-      const email = String(formData.get('email') || '').trim().toLowerCase();
+      const emailOrPhone = String(formData.get('email') || '').trim().toLowerCase();
       const password = String(formData.get('password') || '');
       const isWorkerLoginPage = window.location.pathname.toLowerCase().endsWith('worker-login.html');
+      
       const user = getUsers().find(function (savedUser) {
-        if (savedUser.email !== email || savedUser.password !== password) return false;
-        return isWorkerLoginPage ? savedUser.userType === 'worker' : true;
+        if (savedUser.password !== password) return false;
+        if (isWorkerLoginPage && savedUser.userType !== 'worker') return false;
+        // email ya phone se match karo (email empty na ho)
+        return savedUser.email === emailOrPhone || savedUser.phone === emailOrPhone;
       });
 
       if (!user) {
         showError('loginError', isWorkerLoginPage
-          ? 'Worker email ya password galat hai. Pehle worker register karein.'
-          : 'Invalid email or password. Pehle sign up karein.');
+          ? 'Worker email/phone ya password galat hai. Pehle worker register karein.'
+          : 'Invalid email/phone or password. Pehle sign up karein.');
+        return;
+      }
+
+      // Main login page pe worker ko block karo
+      if (!isWorkerLoginPage && user.userType === 'worker') {
+        showError('loginError', '⚠️ Worker account hai. Kripya Worker Login page se login karein.');
         return;
       }
 
       setSession(user);
       if (isWorkerLoginPage) {
-        goToWorkerHome();
+        goToWorkerHome(user, true); // login - dashboard pe bhejo
         return;
       }
 
@@ -508,8 +533,17 @@
       hireWorker.textContent = '🔍 Hire Worker';
 
       const profileLink = document.createElement('a');
-      profileLink.href = 'dashboard.html';
+      profileLink.href = session.userType === 'worker' ? 'worker-dashboard.html' : 'dashboard.html';
       profileLink.textContent = '👤 My Profile';
+
+      const myHiringsLink = document.createElement('a');
+      myHiringsLink.href = 'dashboard.html';
+      myHiringsLink.textContent = '📋 My Hirings';
+      var bookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+      var myCount = bookings.filter(function(b){ return b.employerPhone === session.phone || b.employerName === session.fullName; }).length;
+      if (myCount > 0) {
+        myHiringsLink.innerHTML = '📋 My Hirings <span style="background:#6c63ff;color:#fff;border-radius:20px;padding:1px 7px;font-size:0.72em;font-weight:700;margin-left:4px;">' + myCount + '</span>';
+      }
 
       const logoutItem = document.createElement('a');
       logoutItem.href = '#';
@@ -521,13 +555,493 @@
         window.location.href = 'index.html';
       });
 
-      accountMenu.append(hireWorker, profileLink, logoutItem);
+      if (session.userType === 'worker') {
+        accountMenu.append(profileLink, logoutItem);
+      } else {
+        accountMenu.append(hireWorker, profileLink, myHiringsLink, logoutItem);
+      }
       accountDropdown.append(welcome, accountMenu);
 
       authButtons.append(accountDropdown);
     } else if (workerOnlyButton) {
       workerOnlyButton.hidden = false;
     }
+  }
+
+  // ── Worker Sub-tasks Data ──────────────────────────────
+  var WORKER_SUBTASKS = {
+    'electrician': [
+      { key: 'basic_electrical', defDay: 300, label: '⚡ Basic Electrical Work', tasks: 'Switch/socket repair, Plug replacement, Bulb/holder fitting, Fan installation/repair, Tube light/LED install', price: '₹100 – ₹300',
+        examples: 'Switch toot gaya, Bulb nahi jal raha, Fan band ho gaya, Socket kharab hai' },
+      { key: 'home_wiring', defDay: 1500, label: '🏠 Home Wiring & Setup', tasks: 'New house wiring, Old wiring repair, Switchboard setup, Room wiring', price: '₹500 – ₹3000+',
+        examples: 'Naye ghar ki wiring, Purani wiring badalni hai, Naya switchboard lagana hai' },
+      { key: 'appliance_install', defDay: 800, label: '🔧 Appliance Installation', tasks: 'AC wiring, Geyser installation, Washing machine connection, Water motor connection', price: '₹300 – ₹1500',
+        examples: 'AC install karna hai, Geyser lagana hai, Washing machine connection, Water pump lagana' },
+      { key: 'fault_repair', defDay: 500, label: '⚡ Fault & Repair Work', tasks: 'Short circuit repair, Light nahi aa rahi (fault check), Fuse/MCB repair, Power fluctuation issue', price: '₹200 – ₹800',
+        examples: 'Short circuit ho gaya, Light nahi aa rahi, MCB trip kar raha hai, Bijli fluctuation' },
+      { key: 'commercial_elec', defDay: 2500, label: '🏢 Commercial Work', tasks: 'Shop/office wiring, Lighting setup, CCTV wiring, Maintenance', price: '₹500 – ₹5000+',
+        examples: 'Dukan ki wiring, Office lighting, CCTV camera wiring, Monthly maintenance' },
+      { key: 'advanced_elec', defDay: 5000, label: '🔋 Advanced / Premium Work', tasks: 'Inverter/battery setup, Solar panel wiring, Smart home setup, Earthing work', price: '₹1000 – ₹10000+',
+        examples: 'Inverter lagana hai, Solar panel wiring, Smart switch setup, Earthing karna hai' }
+    ],
+    'plumber': [
+      { key: 'basic_plumbing', defDay: 300, label: '🚿 Basic Plumbing', tasks: 'Tap repair/replacement, Pipe leakage fix, Flush tank repair, Washbasin fitting', price: '₹100 – ₹500',
+        examples: 'Nal toot gaya, Pipe se paani aa raha, Flush kaam nahi kar raha, Washbasin lagana' },
+      { key: 'bathroom_setup', defDay: 1500, label: '🏠 Bathroom Setup', tasks: 'New bathroom fitting, Shower installation, Geyser pipe connection, Commode fitting', price: '₹500 – ₹3000+',
+        examples: 'Naya bathroom banana, Shower lagana, Geyser pipe connect, Western toilet fitting' },
+      { key: 'pipeline_work', defDay: 2500, label: '🔧 Pipeline Work', tasks: 'New pipeline laying, Old pipe replacement, Underground pipe repair, Water tank connection', price: '₹500 – ₹5000+',
+        examples: 'Naya pipe dalna, Purana pipe badalna, Underground leakage, Tank se connection' },
+      { key: 'motor_pump', defDay: 1000, label: '🚰 Motor & Pump Work', tasks: 'Water motor installation, Pump repair, Borewell connection, Overhead tank fitting', price: '₹300 – ₹2000',
+        examples: 'Motor lagani hai, Pump kharab hai, Borewell se connection, Tanki lagani hai' },
+      { key: 'commercial_plumb', defDay: 5000, label: '🏢 Commercial Plumbing', tasks: 'Office/shop plumbing, Drainage setup, Multiple bathroom fitting', price: '₹1000 – ₹10000+',
+        examples: 'Office mein plumbing, Drainage system, Hotel bathroom fitting' }
+    ],
+    'carpenter': [
+      { key: 'furniture_repair', defDay: 300, label: '🪚 Furniture Repair', tasks: 'Chair/table repair, Almirah repair, Bed repair, Drawer fix', price: '₹100 – ₹500',
+        examples: 'Kursi toot gayi, Almirah ka darwaza, Bed ka paya toot gaya, Drawer nahi khulta' },
+      { key: 'door_window', defDay: 800, label: '🚪 Door & Window Work', tasks: 'Door fitting, Window frame repair, Lock fitting, Hinge replacement', price: '₹200 – ₹1500',
+        examples: 'Darwaza nahi band hota, Khidki ka frame, Naya lock lagana, Hinge toot gayi' },
+      { key: 'new_furniture', defDay: 5000, label: '🛋️ New Furniture Making', tasks: 'Sofa frame, Bed making, Wardrobe, Study table', price: '₹2000 – ₹20000+',
+        examples: 'Naya palang banana, Wardrobe banana, Study table, Sofa frame repair' },
+      { key: 'interior_wood', defDay: 10000, label: '🏠 Interior Woodwork', tasks: 'False ceiling frame, Partition wall, Kitchen cabinet, Modular furniture', price: '₹3000 – ₹50000+',
+        examples: 'False ceiling, Kitchen cabinet, Partition wall, Modular wardrobe' },
+      { key: 'construction_carp', defDay: 2000, label: '🏗️ Construction Carpentry', tasks: 'Shuttering work, Roof truss, Door/window frame installation', price: '₹500 – ₹5000+',
+        examples: 'Shuttering kaam, Roof ka kaam, Naye darwaze ka frame' }
+    ],
+    'painter': [
+      { key: 'interior_paint', defDay: 2000, label: '🎨 Interior Painting', tasks: 'Room painting, Hall painting, Ceiling painting, Putty work', price: '₹500 – ₹5000+',
+        examples: 'Kamra paint karna, Hall painting, Ceiling paint, Putty + paint' },
+      { key: 'exterior_paint', defDay: 5000, label: '🏠 Exterior Painting', tasks: 'Outside wall painting, Boundary wall, Waterproofing paint', price: '₹1000 – ₹10000+',
+        examples: 'Bahar ki deewar, Boundary wall paint, Waterproof coating' },
+      { key: 'polish_texture', defDay: 1500, label: '🖌️ Polish & Texture Work', tasks: 'Wood polish, Wall texture, Designer paint, Stencil work', price: '₹500 – ₹3000+',
+        examples: 'Furniture polish, Texture wall, Designer pattern, Stencil design' },
+      { key: 'commercial_paint', defDay: 8000, label: '🏢 Commercial Painting', tasks: 'Office/shop painting, Industrial painting, Large area painting', price: '₹2000 – ₹20000+',
+        examples: 'Dukan paint, Office painting, Factory/warehouse paint' }
+    ],
+    'labor': [
+      { key: 'construction_labor', defDay: 700, label: '🧱 Construction Labor', tasks: 'Brick laying, Cement mixing, Sand/material loading, Site cleaning', price: '₹400 – ₹800/day',
+        examples: 'Eent lagana, Cement banana, Reti/bajri uthana, Site saaf karna' },
+      { key: 'demolition_work', defDay: 900, label: '🏗️ Demolition Work', tasks: 'Wall breaking, Floor removal, Old structure demolition', price: '₹500 – ₹1000/day',
+        examples: 'Deewar todna, Purana floor hatana, Purana structure todna' },
+      { key: 'loading_unloading', defDay: 600, label: '🚛 Loading/Unloading', tasks: 'Material loading, Truck unloading, Warehouse work', price: '₹400 – ₹700/day',
+        examples: 'Truck mein saman bharna, Truck se utarna, Godown kaam' },
+      { key: 'general_labor', defDay: 500, label: '🌾 General Labor', tasks: 'Digging, Trenching, Leveling, Cleaning', price: '₹350 – ₹600/day',
+        examples: 'Khudai karna, Nali banana, Zameen samtal karna, Safai karna' }
+    ],
+    'contractor': [
+      { key: 'home_construction', defDay: 15000, label: '🏠 Home Construction', tasks: 'Full house construction, Room addition, Foundation work, RCC work', price: '₹500 – ₹2000/sqft',
+        examples: 'Naya ghar banana, Kamra add karna, Neev ka kaam, Chhath dalna' },
+      { key: 'renovation_work', defDay: 10000, label: '🔧 Renovation Work', tasks: 'Kitchen renovation, Bathroom renovation, Full home renovation', price: '₹50000 – ₹500000+',
+        examples: 'Kitchen todke banana, Bathroom renovation, Poora ghar naya karna' },
+      { key: 'commercial_const', defDay: 20000, label: '🏢 Commercial Construction', tasks: 'Shop/office construction, Warehouse, Industrial shed', price: 'Custom quote',
+        examples: 'Dukan banana, Office construction, Godown/shed banana' },
+      { key: 'civil_work', defDay: 8000, label: '🛣️ Civil Work', tasks: 'Road work, Drainage, Compound wall, Boundary fencing', price: '₹10000 – ₹100000+',
+        examples: 'Rasta banana, Nali/drainage, Compound wall, Boundary fence' }
+    ],
+    'welder': [
+      { key: 'gate_grill', defDay: 1500, label: '🔥 Gate & Grill Work', tasks: 'Main gate making, Window grill, Staircase railing, Balcony grill', price: '₹500 – ₹5000+',
+        examples: 'Main gate banana, Khidki ki grill, Seedi ki railing, Balcony grill' },
+      { key: 'structural_weld', defDay: 3000, label: '🏗️ Structural Welding', tasks: 'Steel structure, Shed making, Truss welding, Column welding', price: '₹1000 – ₹10000+',
+        examples: 'Steel structure, Shed banana, Truss welding, Column ka kaam' },
+      { key: 'repair_weld', defDay: 800, label: '🔧 Repair Welding', tasks: 'Broken gate repair, Furniture welding, Pipe welding, Tank repair', price: '₹200 – ₹1500',
+        examples: 'Gate toot gaya, Furniture welding, Pipe joint, Tanki repair' }
+    ],
+    'driver': [
+      { key: 'personal_driver', defDay: 1000, label: '🚗 Personal Driver', tasks: 'Daily driving, Airport drop/pickup, Outstation trip', price: '₹500 – ₹1500/day',
+        examples: 'Roz office jaana, Airport drop, Bahar sheher jaana' },
+      { key: 'commercial_driver', defDay: 1500, label: '🚛 Commercial Driver', tasks: 'Truck driving, Tempo driving, Material transport', price: '₹700 – ₹2000/day',
+        examples: 'Truck chalana, Tempo se saman, Material delivery' },
+      { key: 'school_driver', defDay: 800, label: '🏫 School/Office Driver', tasks: 'School van, Office cab, Regular route driving', price: '₹8000 – ₹15000/month',
+        examples: 'Bachon ko school, Office cab, Regular route' }
+    ],
+    'cook': [
+      { key: 'home_cook', defDay: 400, label: '🍳 Home Cook', tasks: 'Daily cooking, Breakfast/lunch/dinner, Tiffin service', price: '₹5000 – ₹12000/month',
+        examples: 'Roz khana banana, Subah/dopahar/raat, Tiffin service' },
+      { key: 'event_cook', defDay: 2000, label: '🎉 Event Cooking', tasks: 'Party cooking, Wedding food, Function catering', price: '₹1000 – ₹5000/event',
+        examples: 'Party ka khana, Shaadi ka khana, Function catering' },
+      { key: 'commercial_cook', defDay: 700, label: '🏢 Commercial Cook', tasks: 'Restaurant cooking, Dhaba, Canteen, Mess cooking', price: '₹10000 – ₹20000/month',
+        examples: 'Restaurant mein kaam, Dhaba cook, Canteen/mess' }
+    ],
+    'helper': [
+      { key: 'home_helper', defDay: 300, label: '🏠 Home Helper', tasks: 'Cleaning, Washing, Cooking help, Grocery shopping', price: '₹4000 – ₹8000/month',
+        examples: 'Ghar saaf karna, Kapde dhona, Khana banana mein help, Sabzi lana' },
+      { key: 'site_helper', defDay: 500, label: '🏗️ Site Helper', tasks: 'Material carrying, Mixing, Cleaning, Assisting workers', price: '₹350 – ₹600/day',
+        examples: 'Saman uthana, Cement mix karna, Site saaf, Worker ki help' },
+      { key: 'office_helper', defDay: 400, label: '🏢 Office Helper', tasks: 'Peon work, Delivery, Cleaning, Tea/coffee service', price: '₹6000 – ₹10000/month',
+        examples: 'Peon kaam, Documents delivery, Office saaf, Chai banana' }
+    ],
+    'security': [
+      { key: 'residential_sec', defDay: 600, label: '🏠 Residential Security', tasks: 'Society guard, Bungalow security, Night watchman', price: '₹8000 – ₹15000/month',
+        examples: 'Society guard, Bungalow security, Raat ka chowkidar' },
+      { key: 'commercial_sec', defDay: 800, label: '🏢 Commercial Security', tasks: 'Office/shop guard, Mall security, Bank security', price: '₹10000 – ₹18000/month',
+        examples: 'Dukan/office guard, Mall security, Bank guard' },
+      { key: 'event_sec', defDay: 1000, label: '🎉 Event Security', tasks: 'Party/event security, Crowd management', price: '₹500 – ₹1500/day',
+        examples: 'Party security, Event mein crowd control' }
+    ],
+    'housekeeping': [
+      { key: 'daily_cleaning', defDay: 300, label: '🧹 Daily Cleaning', tasks: 'Floor mopping, Dusting, Bathroom cleaning, Kitchen cleaning', price: '₹3000 – ₹7000/month',
+        examples: 'Pocha lagana, Dusting, Bathroom saaf, Kitchen saaf' },
+      { key: 'office_housekeep', defDay: 600, label: '🏢 Office Housekeeping', tasks: 'Office cleaning, Washroom maintenance, Pantry cleaning', price: '₹7000 – ₹15000/month',
+        examples: 'Office saaf karna, Washroom clean, Pantry/kitchen' },
+      { key: 'deep_cleaning', defDay: 2000, label: '🧽 Deep Cleaning', tasks: 'Full home deep clean, Sofa/carpet cleaning, AC cleaning', price: '₹1000 – ₹5000/visit',
+        examples: 'Poora ghar deep clean, Sofa/carpet wash, AC servicing' }
+    ],
+    'gardener': [
+      { key: 'garden_maint', defDay: 400, label: '🌱 Garden Maintenance', tasks: 'Plant watering, Trimming, Weeding, Fertilizing', price: '₹3000 – ₹8000/month',
+        examples: 'Paudhe paani dena, Cutting/trimming, Kharpatwar hatana, Khad dalna' },
+      { key: 'landscaping', defDay: 3000, label: '🌳 Landscaping', tasks: 'New garden setup, Tree planting, Lawn making, Pathway', price: '₹5000 – ₹50000+',
+        examples: 'Naya garden banana, Ped lagana, Lawn banana, Rasta banana' }
+    ]
+  };
+
+  // Worker type change → load sub-tasks
+  var workerTypeInput = document.querySelector('input[name="worker_type"]');
+  var subtaskPrice    = document.getElementById('workSubtaskPrice');
+  var subtaskHidden   = document.getElementById('workSubtaskHidden');
+  var subtaskDisplay  = document.getElementById('workSubtaskDisplay');
+  var subtaskDisplayText = document.getElementById('workSubtaskDisplayText');
+  var subtaskDropdown = document.getElementById('workSubtaskDropdown');
+
+  window.toggleSubtaskDropdown = function() {
+    if (subtaskDropdown) {
+      subtaskDropdown.style.display = subtaskDropdown.style.display === 'none' ? 'block' : 'none';
+    }
+  };
+
+  // Close dropdown on outside click
+  document.addEventListener('click', function(e) {
+    if (subtaskDropdown && subtaskDisplay && !subtaskDisplay.contains(e.target) && !subtaskDropdown.contains(e.target)) {
+      subtaskDropdown.style.display = 'none';
+    }
+  });
+
+  function selectSubtask(opt) {
+    if (!opt) return;
+    var displayPrice = opt._savedPrice || opt.price;
+    subtaskHidden.value = opt.tasks;
+    subtaskDisplayText.textContent = opt.label + ' — ' + displayPrice;
+    subtaskDisplayText.style.color = '#1F2937';
+    subtaskDropdown.style.display = 'none';
+    subtaskPrice.innerHTML =
+      '<span style="color:#f59e0b;font-weight:700;">👉 Price range: ' + displayPrice + '</span>'
+      + (opt.examples ? '<br><span style="color:#6c63ff;font-size:0.9em;">📌 Jaise: ' + opt.examples + '</span>' : '');
+
+    // Update problem hint with clickable chips
+    var hint = document.getElementById('problemExamplesHint');
+    var prob = document.getElementById('problemDetails');
+    if (prob && opt.examples) {
+      prob.value = ''; // Clear hidden input
+      // Reset selected chips display
+      var sw = document.getElementById('problemSelectedChips');
+      var eh = document.getElementById('problemEmptyHint');
+      if (sw) sw.innerHTML = '';
+      if (eh) eh.style.display = 'inline';
+    }
+    // Store examples for autocomplete
+    if (window._setProblemExamples) {
+      window._setProblemExamples(opt.examples ? opt.examples.split(',').map(function(e){ return e.trim(); }) : []);
+    }
+    if (hint && opt.examples) {
+      var pricing = JSON.parse(localStorage.getItem('bharlabPricing') || '{}');
+      // Find sub.key from opt.label
+      var subKey = null;
+      var subDefDay = 0;
+      Object.keys(WORKER_SUBTASKS).forEach(function(catK) {
+        WORKER_SUBTASKS[catK].forEach(function(sub) {
+          if (sub.label === opt.label && sub.key) {
+            subKey = sub.key;
+            subDefDay = sub.defDay || 0;
+          }
+        });
+      });
+
+      var chips = opt.examples.split(',').map(function(ex) {
+        var e = ex.trim();
+        var exKey  = subKey ? 'ex_' + subKey + '_' + e.replace(/[^a-zA-Z0-9]/g,'_').toLowerCase() : null;
+        var minKey = subKey ? 'sub_' + subKey + '_min' : null;
+        var itemP  = exKey  && pricing[exKey]  ? parseInt(pricing[exKey])  : 0;
+        var subMin = minKey && pricing[minKey] ? parseInt(pricing[minKey]) : 0;
+        // Use per-item > sub-min > default
+        var price  = itemP > 0 ? itemP : subMin > 0 ? subMin : subDefDay > 0 ? subDefDay : 0;
+        var priceTag = price > 0 ? ' <strong style="color:#4b3fa0;">₹' + price + '</strong>' : '';
+
+        return '<span class="prob-chip" data-val="' + e.replace(/"/g,'&quot;') + '" data-price="' + price + '"'
+          + ' onclick="toggleProbChip(this)"'
+          + ' style="display:inline-block;background:#ede9fe;color:#6c63ff;padding:5px 12px;border-radius:20px;'
+          + 'font-size:0.82em;font-weight:600;cursor:pointer;margin:3px 3px 0 0;border:2px solid #c4b5fd;transition:all 0.15s;">'
+          + e + priceTag + '</span>';
+      }).join('');
+      hint.innerHTML = '<span style="font-size:0.78em;color:#888;font-weight:600;display:block;margin-bottom:4px;">💡 Select karo (ek ya zyada):</span>' + chips;
+    }
+  }
+
+  window.toggleProbChip = function(el) {
+    var val = el.getAttribute('data-val');
+    var hiddenInput = document.getElementById('problemDetails');
+    var selectedWrap = document.getElementById('problemSelectedChips');
+    var emptyHint = document.getElementById('problemEmptyHint');
+    if (!hiddenInput) return;
+
+    var selected = el.getAttribute('data-selected') === '1';
+    if (selected) {
+      el.setAttribute('data-selected', '0');
+      el.style.background = '#ede9fe';
+      el.style.color = '#6c63ff';
+      el.style.borderColor = '#c4b5fd';
+    } else {
+      el.setAttribute('data-selected', '1');
+      el.style.background = '#6c63ff';
+      el.style.color = '#fff';
+      el.style.borderColor = '#4b3fa0';
+    }
+
+    // Collect all selected
+    var allChips = document.querySelectorAll('.prob-chip[data-selected="1"]');
+    var vals = [], total = 0;
+    allChips.forEach(function(c){
+      vals.push(c.getAttribute('data-val'));
+      total += parseInt(c.getAttribute('data-price') || '0');
+    });
+    hiddenInput.value = vals.join(', ');
+
+    // Update selected display with total
+    if (selectedWrap) {
+      selectedWrap.innerHTML = vals.map(function(v) {
+        return '<span style="background:#6c63ff;color:#fff;padding:4px 12px;border-radius:20px;font-size:0.82em;font-weight:700;">'
+          + v + '</span>';
+      }).join('');
+    }
+    if (emptyHint) emptyHint.style.display = vals.length ? 'none' : 'inline';
+
+    // Show total price below chips
+    var hint = document.getElementById('problemExamplesHint');
+    if (hint && vals.length > 0 && total > 0) {
+      var existingLabel = hint.innerHTML.split('<br>')[0];
+      hint.innerHTML = existingLabel
+        + '<br><span style="color:#166534;font-weight:700;font-size:0.88em;">💰 Total: ₹' + total + '</span>'
+        + ' <span style="color:#888;font-size:0.78em;">(' + vals.join(' + ') + ')</span>';
+    } else if (hint && vals.length === 0) {
+      // Remove total line, keep chips label
+      hint.innerHTML = hint.innerHTML.split('<br>')[0];
+    }
+
+    // Update real-time price hint
+    updateProblemPriceHint(vals);
+  };
+
+  function updateProblemPriceHint(vals) {
+    var priceEl = document.getElementById('workSubtaskPrice');
+    if (!priceEl) return;
+    if (!vals || vals.length === 0) return;
+
+    var pricing = JSON.parse(localStorage.getItem('bharlabPricing') || '{}');
+    var totalMin = 0, totalMax = 0, found = false;
+    var breakdown = [];
+
+    vals.forEach(function(prob) {
+      var probLower = prob.toLowerCase().trim();
+      Object.keys(WORKER_SUBTASKS).forEach(function(catK) {
+        WORKER_SUBTASKS[catK].forEach(function(sub) {
+          var exArr = Array.isArray(sub.examples)
+            ? sub.examples
+            : (sub.examples ? sub.examples.split(',').map(function(e){ return e.trim(); }) : []);
+          exArr.forEach(function(ex) {
+            if (ex.trim().toLowerCase() === probLower && sub.key) {
+              var exKey  = 'ex_' + sub.key + '_' + ex.replace(/[^a-zA-Z0-9]/g,'_').toLowerCase();
+              var minKey = 'sub_' + sub.key + '_min';
+              var maxKey = 'sub_' + sub.key + '_max';
+              var itemP  = parseInt(pricing[exKey])  || 0;
+              var sMin   = parseInt(pricing[minKey]) || 0;
+              var sMax   = parseInt(pricing[maxKey]) || 0;
+              if (itemP > 0) {
+                totalMin += itemP; totalMax += itemP; found = true;
+                breakdown.push(prob + ': ₹' + itemP);
+              } else if (sMin > 0) {
+                totalMin += sMin; totalMax += (sMax || sMin); found = true;
+                breakdown.push(prob + ': ₹' + sMin + (sMax && sMax !== sMin ? '–₹' + sMax : ''));
+              }
+            }
+          });
+        });
+      });
+    });
+
+    if (found) {
+      var totalStr = totalMin === totalMax ? '₹' + totalMin : '₹' + totalMin + ' – ₹' + totalMax;
+      // Get existing price range line
+      var existingLines = priceEl.innerHTML.split('<br>');
+      var firstLine = existingLines[0] || '';
+      priceEl.innerHTML = firstLine
+        + '<br><span style="color:#166534;font-weight:700;font-size:0.9em;">💰 Selected kaam ka total: <strong>' + totalStr + '</strong></span>'
+        + '<br><span style="color:#888;font-size:0.78em;">' + breakdown.join(' + ') + '</span>';
+    }
+  }
+
+  window.fillProblem = function(text) {
+    // Find chip with this value and toggle it
+    var chips = document.querySelectorAll('.prob-chip');
+    for (var i = 0; i < chips.length; i++) {
+      if (chips[i].getAttribute('data-val') === text) {
+        toggleProbChip(chips[i]);
+        return;
+      }
+    }
+    // Fallback: add to hidden input directly
+    var hiddenInput = document.getElementById('problemDetails');
+    if (!hiddenInput) return;
+    var cur = hiddenInput.value.trim();
+    hiddenInput.value = cur ? cur + ', ' + text : text;
+  };
+
+  // Autocomplete for problem textarea
+  (function() {
+    var prob = document.getElementById('problemDetails');
+    if (!prob) return;
+
+    // Create autocomplete dropdown
+    var ac = document.createElement('div');
+    ac.id = 'problemAutocomplete';
+    ac.style.cssText = 'display:none;position:absolute;background:#fff;border:1.5px solid #d1c9f5;border-radius:10px;box-shadow:0 6px 20px rgba(108,99,255,0.13);z-index:9999;max-height:200px;overflow-y:auto;width:100%;';
+    var wrap = prob.parentElement;
+    wrap.style.position = 'relative';
+    wrap.appendChild(ac);
+
+    var _currentExamples = [];
+
+    // Called when subtask selected - store examples
+    window._setProblemExamples = function(examples) {
+      _currentExamples = examples || [];
+    };
+
+    prob.addEventListener('input', function() {
+      var val = prob.value;
+      // Get last word/phrase after last comma
+      var parts = val.split(',');
+      var last = parts[parts.length - 1].trim().toLowerCase();
+
+      if (!last || _currentExamples.length === 0) { ac.style.display = 'none'; return; }
+
+      var pricing = JSON.parse(localStorage.getItem('bharlabPricing') || '{}');
+      var matches = _currentExamples.filter(function(e) {
+        return e.toLowerCase().includes(last) && !val.toLowerCase().includes(e.toLowerCase());
+      });
+
+      if (matches.length === 0) { ac.style.display = 'none'; return; }
+
+      ac.innerHTML = matches.map(function(e) {
+        // Find price
+        var exKey = null;
+        Object.keys(WORKER_SUBTASKS).forEach(function(catK) {
+          WORKER_SUBTASKS[catK].forEach(function(sub) {
+            if (sub.examples && sub.examples.indexOf(e) !== -1) {
+              exKey = 'ex_' + sub.key + '_' + e.replace(/[^a-zA-Z0-9]/g,'_').toLowerCase();
+            }
+          });
+        });
+        var price = exKey && pricing[exKey] ? ' — <strong style="color:#6c63ff;">₹' + pricing[exKey] + '</strong>' : '';
+        return '<div onclick="fillProblem(\'' + e.replace(/'/g,"\\'") + '\')" '
+          + 'style="padding:9px 14px;cursor:pointer;font-size:0.88em;color:#1F2937;border-bottom:1px solid #f0eeff;"'
+          + ' onmouseover="this.style.background=\'#f5f3ff\'" onmouseout="this.style.background=\'#fff\'">'
+          + e + price + '</div>';
+      }).join('');
+      ac.style.display = 'block';
+    });
+
+    prob.addEventListener('blur', function() {
+      setTimeout(function(){ ac.style.display = 'none'; }, 200);
+    });
+  })();
+
+  if (workerTypeInput && subtaskDropdown) {
+    function loadSubtasks(val) {
+      var key = val.toLowerCase().trim();
+      var found = null;
+      // Exact + partial matching for all categories
+      var keyMap = {
+        'electrician': 'electrician',
+        'plumber': 'plumber',
+        'carpenter': 'carpenter',
+        'painter': 'painter',
+        'labor': 'labor',
+        'labour': 'labor',
+        'contractor': 'contractor',
+        'welder': 'welder',
+        'driver': 'driver',
+        'cook': 'cook',
+        'helper': 'helper',
+        'security guard': 'security',
+        'security': 'security',
+        'housekeeping': 'housekeeping',
+        'cleaner': 'housekeeping',
+        'gardener': 'gardener'
+      };
+      // First try exact match
+      if (keyMap[key]) {
+        found = keyMap[key];
+      } else {
+        // Then partial match
+        Object.keys(keyMap).forEach(function(k) {
+          if (key.includes(k)) found = keyMap[k];
+        });
+      }
+
+      // Reset
+      subtaskHidden.value = '';
+      subtaskDisplayText.textContent = found ? '-- Kaam ki type chunein --' : '-- Koi bhi kaam --';
+      subtaskDisplayText.style.color = '#aaa';
+      subtaskPrice.innerHTML = '';
+      subtaskDropdown.innerHTML = '';
+
+      if (found && WORKER_SUBTASKS[found]) {
+        var opts = WORKER_SUBTASKS[found];
+        subtaskDropdown.innerHTML = opts.map(function(o, i) {
+          // Get saved price range if available
+          var pricing = JSON.parse(localStorage.getItem('bharlabPricing') || '{}');
+          var minKey = 'sub_' + (found === 'electrician' ? ['basic_electrical','home_wiring','appliance_install','fault_repair','commercial_elec','advanced_elec'][i]
+            : found === 'plumber' ? ['basic_plumbing','bathroom_setup','pipeline_work','motor_pump','commercial_plumb'][i]
+            : found === 'carpenter' ? ['furniture_repair','door_window','new_furniture','interior_wood','construction_carp'][i]
+            : found === 'painter' ? ['interior_paint','exterior_paint','polish_texture','commercial_paint'][i]
+            : found === 'labor' ? ['construction_labor','demolition_work','loading_unloading','general_labor'][i]
+            : found === 'contractor' ? ['home_construction','renovation_work','commercial_const','civil_work'][i]
+            : found === 'welder' ? ['gate_grill','structural_weld','repair_weld'][i]
+            : found === 'driver' ? ['personal_driver','commercial_driver','school_driver'][i]
+            : found === 'cook' ? ['home_cook','event_cook','commercial_cook'][i]
+            : found === 'helper' ? ['home_helper','site_helper','office_helper'][i]
+            : found === 'security' ? ['residential_sec','commercial_sec','event_sec'][i]
+            : found === 'housekeeping' ? ['daily_cleaning','office_housekeep','deep_cleaning'][i]
+            : found === 'gardener' ? ['garden_maint','landscaping'][i] : '') + '_min';
+          var maxKey = minKey.replace('_min','_max');
+          var priceDisplay = (pricing[minKey] && pricing[maxKey])
+            ? '₹' + pricing[minKey] + ' – ₹' + pricing[maxKey]
+            : o.price;
+
+          return '<div class="subtask-opt" data-i="' + i + '" data-key="' + found + '" data-price="' + priceDisplay + '"'
+            + ' style="padding:12px 16px;cursor:pointer;border-bottom:1px solid #f0eeff;transition:background 0.15s;"'
+            + ' onmouseover="this.style.background=\'#f5f3ff\'" onmouseout="this.style.background=\'#fff\'">'
+            + '<div style="font-weight:700;color:#4b3fa0;font-size:0.9em;margin-bottom:3px;">' + o.label + '</div>'
+            + '<div style="font-size:0.78em;color:#f59e0b;font-weight:600;margin-bottom:3px;">👉 ' + priceDisplay + '</div>'
+            + '<div style="font-size:0.76em;color:#6c63ff;">📌 ' + (o.examples || '') + '</div>'
+            + '</div>';
+        }).join('');
+
+        subtaskDropdown.querySelectorAll('.subtask-opt').forEach(function(el) {
+          el.addEventListener('click', function() {
+            var i = parseInt(el.getAttribute('data-i'));
+            var k = el.getAttribute('data-key');
+            var savedPrice = el.getAttribute('data-price');
+            var opt = WORKER_SUBTASKS[k][i];
+            opt._savedPrice = savedPrice;
+            selectSubtask(opt);
+          });
+        });
+      } else {
+        subtaskHidden.value = val + ' - general work';
+        subtaskDropdown.innerHTML = '<div style="padding:12px 16px;color:#888;font-size:0.88em;">Is category ke liye kaam ki details type karein.</div>';
+      }
+    }
+
+    workerTypeInput.addEventListener('input', function(){ loadSubtasks(this.value); });
+    workerTypeInput.addEventListener('change', function(){ loadSubtasks(this.value); });
   }
 
   const searchPanel = document.querySelector('.worker-search');
@@ -537,6 +1051,7 @@
       const formData = new FormData(searchPanel);
       const workerType = String(formData.get('worker_type') || '').trim();
       const workDetails = String(formData.get('work_details') || '').trim();
+      const problemDetails = document.getElementById('problemDetails') ? document.getElementById('problemDetails').value.trim() : '';
       const city = String(formData.get('city') || '').trim();
       const pincode = String(formData.get('pincode') || '').trim();
       const workDate = formData.get('work_date');
@@ -548,6 +1063,13 @@
       const session = JSON.parse(localStorage.getItem(sessionKey) || 'null');
       if (!session || !session.fullName) {
         showLoginModal();
+        return;
+      }
+
+      // Problem validation
+      if (!problemDetails) {
+        result.hidden = false;
+        result.innerHTML = '<span style="color:#e53e3e;font-weight:600;">❌ Kripya problem select karein (neeche chips mein se)</span>';
         return;
       }
 
@@ -599,32 +1121,468 @@
             hireDisabled = ' disabled style="opacity:0.5;cursor:not-allowed;"';
           }
 
+          // Worker reviews
+          var workerReviews = JSON.parse(localStorage.getItem('bharlabWorkerReviews') || '[]');
+          var wReviews = workerReviews.filter(function(r){ return r.workerPhone === worker.phone && r.status === 'approved'; });
+          var avgRating = wReviews.length ? (wReviews.reduce(function(s,r){ return s + r.rating; }, 0) / wReviews.length).toFixed(1) : null;
+          var ratingHtml = avgRating
+            ? '<span style="color:#f59e0b;font-weight:700;font-size:0.85em;">⭐ ' + avgRating + ' (' + wReviews.length + ' review' + (wReviews.length > 1 ? 's' : '') + ')</span>'
+            : '<span style="color:#aaa;font-size:0.82em;">No reviews yet</span>';
+
+          // Pricing
+          var pricing = JSON.parse(localStorage.getItem('bharlabPricing') || '{}');
+          var catKey = (worker.workerCategory || '').toLowerCase().split(',')[0].trim();
+          var knownKeys = ['labor','helper','contractor','carpenter','electrician','plumber','painter','welder','driver','security','housekeeping','cook','gardener','other'];
+          var matchedKey = knownKeys.find(function(k){ return catKey.includes(k); }) || 'other';
+          var defaults = {labor:800,helper:700,contractor:1000,carpenter:1200,electrician:1400,plumber:1200,painter:1000,welder:1300,driver:1100,security:900,housekeeping:750,cook:1000,gardener:800,other:800};
+          var defaultsMonth = {labor:18000,helper:16000,contractor:22000,carpenter:26000,electrician:30000,plumber:26000,painter:22000,welder:28000,driver:24000,security:20000,housekeeping:17000,cook:22000,gardener:18000,other:18000};
+          var dayRate   = pricing[matchedKey]            !== undefined ? pricing[matchedKey]            : defaults[matchedKey];
+          var monthRate = pricing[matchedKey + '_month'] !== undefined ? pricing[matchedKey + '_month'] : defaultsMonth[matchedKey];
+
+          // Calculate price based on selected problems
+          var selectedProblems = problemDetails ? problemDetails.split(',').map(function(p){ return p.trim(); }).filter(Boolean) : [];
+          var priceHtml = '';
+          
+          if (selectedProblems.length > 0) {
+            var totalMin = 0, totalMax = 0, hasItemPrices = false;
+            var workerCatLower = (worker.workerCategory || '').toLowerCase();
+
+            selectedProblems.forEach(function(prob) {
+              var probLower = prob.toLowerCase().trim();
+              var matched = false;
+
+              // Step 1: Try worker's own category first
+              Object.keys(WORKER_SUBTASKS).forEach(function(catK) {
+                if (matched || !workerCatLower.includes(catK)) return;
+                WORKER_SUBTASKS[catK].forEach(function(sub) {
+                  if (matched || !sub.key) return;
+                  var exArr = sub.examples ? sub.examples.split(',').map(function(e){ return e.trim(); }) : [];
+                  exArr.forEach(function(ex) {
+                    if (matched || ex.trim().toLowerCase() !== probLower) return;
+                    var itemP = parseInt(pricing['ex_' + sub.key + '_' + ex.replace(/[^a-zA-Z0-9]/g,'_').toLowerCase()]) || 0;
+                    var sMin  = parseInt(pricing['sub_' + sub.key + '_min']) || 0;
+                    var sMax  = parseInt(pricing['sub_' + sub.key + '_max']) || 0;
+                    if (itemP > 0) { totalMin += itemP; totalMax += itemP; hasItemPrices = true; matched = true; }
+                    else if (sMin > 0) { totalMin += sMin; totalMax += (sMax||sMin); hasItemPrices = true; matched = true; }
+                  });
+                });
+              });
+
+              // Step 2: Fallback - any category
+              if (!matched) {
+                Object.keys(WORKER_SUBTASKS).forEach(function(catK) {
+                  if (matched) return;
+                  WORKER_SUBTASKS[catK].forEach(function(sub) {
+                    if (matched || !sub.key) return;
+                    var exArr = sub.examples ? sub.examples.split(',').map(function(e){ return e.trim(); }) : [];
+                    exArr.forEach(function(ex) {
+                      if (matched || ex.trim().toLowerCase() !== probLower) return;
+                      var itemP = parseInt(pricing['ex_' + sub.key + '_' + ex.replace(/[^a-zA-Z0-9]/g,'_').toLowerCase()]) || 0;
+                      var sMin  = parseInt(pricing['sub_' + sub.key + '_min']) || 0;
+                      var sMax  = parseInt(pricing['sub_' + sub.key + '_max']) || 0;
+                      if (itemP > 0) { totalMin += itemP; totalMax += itemP; hasItemPrices = true; matched = true; }
+                      else if (sMin > 0) { totalMin += sMin; totalMax += (sMax||sMin); hasItemPrices = true; matched = true; }
+                    });
+                  });
+                });
+              }
+            });
+
+            if (hasItemPrices) {
+              var priceStr = totalMin === totalMax
+                ? '₹' + totalMin
+                : '₹' + totalMin + ' – ₹' + totalMax;
+              priceHtml = '<div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:10px;padding:6px 12px;margin:4px 0;">'
+                + '<span style="color:#166534;font-weight:700;font-size:0.85em;">💰 Est. Cost: ' + priceStr + '</span>'
+                + '<span style="color:#888;font-size:0.78em;margin-left:6px;">(' + selectedProblems.join(', ') + ')</span>'
+                + '</div>';
+            }
+          }
+          
+          if (!priceHtml) {
+            priceHtml = '<span style="background:#f0fdf4;color:#166634;padding:3px 10px;border-radius:10px;font-size:0.82em;font-weight:700;">💰 ₹' + dayRate + '/day · ₹' + monthRate + '/mo</span>';
+          }
+
           return `
             <div class="worker-result-card">
               ${avatarHtml}
               <div class="worker-result-info">
                 <strong>${escapeHtml(worker.fullName)}${availBadge}</strong>
-                <span>${escapeHtml(titleCase(worker.workerCategory))} · ${escapeHtml(worker.location || '')}</span>
+                <span>${escapeHtml(titleCase(worker.workerCategory)).split(',').slice(0,3).join(', ')}${worker.workerCategory && worker.workerCategory.split(',').length > 3 ? '...' : ''} · ${escapeHtml(worker.location || '')}${worker.age ? ' · 🎂 ' + worker.age + ' saal' : ''}</span>
+                <div style="margin:4px 0;display:flex;gap:8px;align-items:center;">${ratingHtml} ${priceHtml}</div>
                 <div class="worker-result-actions">
-                  <button type="button" class="worker-call" data-phone="${escapeHtml(worker.phone)}">📞 ${escapeHtml(worker.phone || 'Call')}</button>
+                  <button type="button" class="worker-call" data-phone="${escapeHtml(worker.phone)}" data-name="${escapeHtml(worker.fullName)}" data-cat="${escapeHtml(worker.workerCategory||'')}">📞 Call</button>
                   <button type="button" class="worker-chat">💬 Chat</button>
-                  <button type="button" class="worker-hire"${hireDisabled}>✅ Hire</button>
+                  <button type="button" class="worker-hire" data-phone="${escapeHtml(worker.phone)}" data-name="${escapeHtml(worker.fullName)}" data-cat="${escapeHtml(worker.workerCategory||'')}"${hireDisabled}>✅ Hire</button>
+                  <button type="button" class="worker-review-btn" data-phone="${escapeHtml(worker.phone)}" data-name="${escapeHtml(worker.fullName)}" style="background:#fef3c7;color:#d97706;border:none;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:0.82em;font-weight:600;">⭐ Review</button>
                 </div>
               </div>
               <div class="worker-result-badge">Verified Worker</div>
             </div>`;
         }).join('');
 
-        // Call button click - donate modal dikhao
+        // Call button click - payment modal pehle, phir phone number
         resultsBox.querySelectorAll('.worker-call').forEach(function(btn) {
           btn.addEventListener('click', function() {
             var phone = btn.getAttribute('data-phone');
-            showDonateModal(phone);
+            var name  = btn.getAttribute('data-name');
+            var cat   = btn.getAttribute('data-cat');
+            _pgWorkDetails    = workDetails;
+            _pgProblemDetails = problemDetails;
+            showPaymentModal(phone, name, 'call', cat);
+          });
+        });
+
+        // Hire button click - payment modal pehle
+        resultsBox.querySelectorAll('.worker-hire').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            if (btn.disabled) return;
+            var phone = btn.getAttribute('data-phone');
+            var name  = btn.getAttribute('data-name');
+            var cat   = btn.getAttribute('data-cat');
+            _pgWorkDetails    = workDetails;
+            _pgProblemDetails = problemDetails;
+            showPaymentModal(phone, name, 'hire', cat);
+          });
+        });
+
+        // Review button click
+        resultsBox.querySelectorAll('.worker-review-btn').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var phone = btn.getAttribute('data-phone');
+            var name = btn.getAttribute('data-name');
+            showWorkerReviewModal(phone, name);
           });
         });
         resultsBox.hidden = false;
       }, 700);
     });
+  }
+
+  // Payment Modal - Worker Book Karo (Online / Cash)
+  function showPaymentModal(workerPhone, workerName, action, workerCat) {
+    var existing = document.getElementById('paymentGateModal');
+    if (existing) existing.remove();
+    _pgMethod = null;
+
+    // Calculate day rate for this worker
+    var pricing = JSON.parse(localStorage.getItem('bharlabPricing') || '{}');
+    var catKey = (workerCat || '').toLowerCase().split(',')[0].trim();
+    var knownKeys = ['labor','helper','contractor','carpenter','electrician','plumber','painter','welder','driver','security','housekeeping','cook','gardener','other'];
+    var matchedKey = knownKeys.find(function(k){ return catKey.includes(k); }) || 'other';
+    var defaults = {labor:800,helper:700,contractor:1000,carpenter:1200,electrician:1400,plumber:1200,painter:1000,welder:1300,driver:1100,security:900,housekeeping:750,cook:1000,gardener:800,other:800};
+    _pgDayRate = pricing[matchedKey] !== undefined ? pricing[matchedKey] : defaults[matchedKey];
+
+    // If problems selected, calculate estimated cost
+    var selectedProblems = _pgProblemDetails ? _pgProblemDetails.split(',').map(function(p){ return p.trim(); }).filter(Boolean) : [];
+    var estimatedTotal = 0;
+    if (selectedProblems.length > 0) {
+      selectedProblems.forEach(function(prob) {
+        Object.keys(WORKER_SUBTASKS).forEach(function(catK) {
+          WORKER_SUBTASKS[catK].forEach(function(sub) {
+            var exArr = Array.isArray(sub.examples)
+              ? sub.examples
+              : (sub.examples ? sub.examples.split(',').map(function(e){ return e.trim(); }) : []);
+            exArr.forEach(function(ex) {
+              if (ex.trim().toLowerCase() === prob.toLowerCase()) {
+                var exKey = 'ex_' + sub.key + '_' + ex.replace(/[^a-zA-Z0-9]/g,'_').toLowerCase();
+                var minKey = 'sub_' + sub.key + '_min';
+                if (pricing[exKey]) estimatedTotal += parseInt(pricing[exKey]);
+                else if (pricing[minKey]) estimatedTotal += parseInt(pricing[minKey]);
+              }
+            });
+          });
+        });
+      });
+    }
+    if (estimatedTotal > 0) _pgDayRate = estimatedTotal;
+
+    var modal = document.createElement('div');
+    modal.id = 'paymentGateModal';
+    modal.className = 'login-modal-overlay';
+    modal.innerHTML = `
+      <div class="login-modal-box" style="max-width:440px;width:95%;text-align:left;padding:0;overflow:hidden;border-radius:20px;">
+        <div style="background:linear-gradient(90deg,#4b3fa0,#6c63ff);padding:20px 24px 16px;position:relative;text-align:center;">
+          <button class="login-modal-close" id="pgModalClose" style="color:#fff;opacity:0.8;">✕</button>
+          <div style="font-size:2rem;margin-bottom:4px;">👷</div>
+          <h3 style="color:#fff;font-size:1.1rem;margin-bottom:2px;">${escapeHtml(workerName)}</h3>
+          <p style="color:rgba(255,255,255,0.8);font-size:0.82em;">Worker Book Karein</p>
+        </div>
+        <div style="padding:20px 24px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+            <div>
+              <label style="font-size:0.75em;color:#888;font-weight:600;display:block;margin-bottom:4px;">📅 KAAM KI DATE</label>
+              <input type="date" id="pgWorkDate" style="width:100%;padding:8px 10px;border-radius:8px;border:1.5px solid #d1c9f5;font-size:0.9em;outline:none;box-sizing:border-box;">
+            </div>
+            <div>
+              <label style="font-size:0.75em;color:#888;font-weight:600;display:block;margin-bottom:4px;">⏱️ KITNE DIN</label>
+              <select id="pgDuration" style="width:100%;padding:8px 10px;border-radius:8px;border:1.5px solid #d1c9f5;font-size:0.9em;outline:none;box-sizing:border-box;">
+                <option value="1">1 Din</option>
+                <option value="3">3 Din</option>
+                <option value="7">1 Hafta</option>
+                <option value="15">15 Din</option>
+                <option value="30">1 Mahina</option>
+              </select>
+            </div>
+          </div>
+          <label style="font-size:0.75em;color:#888;font-weight:600;display:block;margin-bottom:8px;">💳 PAYMENT TARIKA CHUNEIN</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+            <div id="pgOptOnline" onclick="pgSelectMethod('online')" style="border:2px solid #d1c9f5;border-radius:12px;padding:14px 10px;cursor:pointer;text-align:center;">
+              <div style="font-size:1.5rem;margin-bottom:4px;">📱</div>
+              <div style="font-weight:700;color:#4b3fa0;font-size:0.88em;">Online Pay</div>
+              <div style="font-size:0.72em;color:#888;margin-top:2px;">UPI / GPay / PhonePe</div>
+              <div style="font-size:0.7em;color:#22c55e;font-weight:600;margin-top:4px;">✅ Advance booking</div>
+            </div>
+            <div id="pgOptCash" onclick="pgSelectMethod('cash')" style="border:2px solid #d1c9f5;border-radius:12px;padding:14px 10px;cursor:pointer;text-align:center;">
+              <div style="font-size:1.5rem;margin-bottom:4px;">💵</div>
+              <div style="font-weight:700;color:#4b3fa0;font-size:0.88em;">Cash on Hand</div>
+              <div style="font-size:0.72em;color:#888;margin-top:2px;">Worker ko seedha do</div>
+              <div style="font-size:0.7em;color:#f59e0b;font-weight:600;margin-top:4px;">⚡ Turant contact</div>
+            </div>
+          </div>
+          <div id="pgOnlineSection" style="display:none;margin-bottom:14px;">
+            <label style="font-size:0.75em;color:#888;font-weight:600;display:block;margin-bottom:6px;">💰 ADVANCE AMOUNT</label>
+            <div style="display:flex;gap:8px;margin-bottom:8px;">
+              <button onclick="pgSelectAmt(499,this)" class="pg-amt-btn" style="flex:1;padding:7px 4px;border-radius:20px;border:2px solid #6c63ff;background:#fff;color:#6c63ff;font-weight:700;cursor:pointer;font-size:0.82em;">₹499</button>
+              <button onclick="pgSelectAmt(999,this)" class="pg-amt-btn" style="flex:1;padding:7px 4px;border-radius:20px;border:2px solid #6c63ff;background:#fff;color:#6c63ff;font-weight:700;cursor:pointer;font-size:0.82em;">₹999</button>
+              <button onclick="pgSelectAmt(1999,this)" class="pg-amt-btn" style="flex:1;padding:7px 4px;border-radius:20px;border:2px solid #6c63ff;background:#fff;color:#6c63ff;font-weight:700;cursor:pointer;font-size:0.82em;">₹1999</button>
+            </div>
+            <input type="number" id="pgCustomAmt" placeholder="Ya custom amount..." min="1"
+              style="width:100%;padding:9px 12px;border-radius:10px;border:1.5px solid #d1c9f5;font-size:0.95em;box-sizing:border-box;outline:none;text-align:center;">
+          </div>
+          <!-- Total Summary -->
+          <div id="pgTotalBox" style="display:none;background:linear-gradient(135deg,#f5f3ff,#ede9fe);border:2px solid #c4b5fd;border-radius:12px;padding:12px 16px;margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span style="font-size:0.8em;color:#7e22ce;font-weight:600;">📅 Duration</span>
+              <span id="pgTotalDays" style="font-size:0.85em;font-weight:700;color:#4b3fa0;">—</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span style="font-size:0.8em;color:#7e22ce;font-weight:600;">💰 Daily Rate</span>
+              <span id="pgDailyRate" style="font-size:0.85em;font-weight:700;color:#4b3fa0;">—</span>
+            </div>
+            <div style="border-top:1px solid #c4b5fd;margin:8px 0;"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:0.9em;color:#6c63ff;font-weight:700;">💵 TOTAL AMOUNT</span>
+              <span id="pgTotalAmt" style="font-size:1.2rem;font-weight:800;color:#4b3fa0;">—</span>
+            </div>
+          </div>
+
+          <button id="pgConfirmBtn" onclick="pgConfirm('${escapeHtml(workerPhone)}','${escapeHtml(workerName)}')"
+            style="width:100%;padding:13px;background:linear-gradient(90deg,#6c63ff,#a78bfa);color:#fff;border:none;border-radius:12px;font-size:1em;font-weight:700;cursor:pointer;opacity:0.45;pointer-events:none;">
+            ⬆️ Pehle payment tarika chunein
+          </button>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+    var today = new Date().toISOString().split('T')[0];
+    document.getElementById('pgWorkDate').value = today;
+    document.getElementById('pgWorkDate').min   = today;
+    document.getElementById('pgModalClose').addEventListener('click', function(){ modal.remove(); });
+    modal.addEventListener('click', function(e){ if(e.target===modal) modal.remove(); });
+
+    // Auto-calculate total when duration changes
+    document.getElementById('pgDuration').addEventListener('change', pgCalcTotal);
+  }
+
+  var _pgMethod = null;
+  var _pgDayRate = 0;
+  var _pgWorkDetails = '';
+  var _pgProblemDetails = '';
+
+  window.pgCalcTotal = function() {
+    var dur = parseInt(document.getElementById('pgDuration').value) || 1;
+    var pricing = JSON.parse(localStorage.getItem('bharlabPricing') || '{}');
+    // _pgDayRate already set when modal opened
+    var total = _pgDayRate * dur;
+    var durLabel = dur === 1 ? '1 Din' : dur === 7 ? '1 Hafta' : dur === 30 ? '1 Mahina' : dur + ' Din';
+
+    var totalBox = document.getElementById('pgTotalBox');
+    if (totalBox) {
+      totalBox.style.display = 'block';
+      document.getElementById('pgTotalDays').textContent = durLabel;
+      document.getElementById('pgDailyRate').textContent = '₹' + _pgDayRate + '/day';
+      document.getElementById('pgTotalAmt').textContent  = '₹' + total.toLocaleString('en-IN');
+    }
+    // Auto-fill advance amount with total
+    var amtEl = document.getElementById('pgCustomAmt');
+    if (amtEl) amtEl.value = total;
+  };
+
+  window.pgSelectMethod = function(method) {
+    _pgMethod = method;
+    var oEl = document.getElementById('pgOptOnline');
+    var cEl = document.getElementById('pgOptCash');
+    var sec = document.getElementById('pgOnlineSection');
+    var btn = document.getElementById('pgConfirmBtn');
+    if (method === 'online') {
+      oEl.style.cssText += ';border:2px solid #6c63ff;background:#f5f3ff;';
+      cEl.style.cssText += ';border:2px solid #d1c9f5;background:#fff;';
+      sec.style.display = 'block';
+      btn.textContent = '📱 Pay Online & Worker Book Karo';
+    } else {
+      cEl.style.cssText += ';border:2px solid #22c55e;background:#f0fdf4;';
+      oEl.style.cssText += ';border:2px solid #d1c9f5;background:#fff;';
+      sec.style.display = 'none';
+      btn.textContent = '💵 Cash Deal — Contact Dekho';
+    }
+    btn.style.opacity = '1'; btn.style.pointerEvents = 'auto';
+    pgCalcTotal();
+  };
+
+  window.pgSelectAmt = function(amt, btn) {
+    document.getElementById('pgCustomAmt').value = amt;
+    document.querySelectorAll('.pg-amt-btn').forEach(function(b){ b.style.background='#fff'; b.style.color='#6c63ff'; });
+    btn.style.background = '#6c63ff'; btn.style.color = '#fff';
+  };
+
+  window.pgConfirm = function(phone, name) {
+    var date     = document.getElementById('pgWorkDate').value;
+    var duration = document.getElementById('pgDuration').value;
+    var modal    = document.getElementById('paymentGateModal');
+    if (_pgMethod === 'online') {
+      var amt = (document.getElementById('pgCustomAmt') && document.getElementById('pgCustomAmt').value) || '499';
+      if (isNaN(amt) || Number(amt) < 1) { alert('Valid amount daalo.'); return; }
+      if (modal) modal.remove();
+      pgSaveBooking(phone, name, date, duration, 'online', amt);
+      var upiUrl = 'upi://pay?pa=himanshusaini6002@barodampay&pn=BharLab&am=' + amt + '&cu=INR&tn=BharLab+Worker+Booking';
+      if (/Android|iPhone|iPad/i.test(navigator.userAgent)) { window.location.href = upiUrl; }
+      else { showUpiQrModal(amt); }
+      setTimeout(function(){ pgCollectPaymentDetails(phone, name, date, duration, amt); }, 1500);
+    } else {
+      if (modal) modal.remove();
+      pgSaveBooking(phone, name, date, duration, 'cash', 0, {});
+      pgShowContact(phone, name, date, duration, 'cash', 0);
+    }
+  };
+
+  function pgSaveBooking(phone, name, date, duration, method, amt, payDetails) {
+    var bookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+    var session  = JSON.parse(localStorage.getItem('bharlabSession') || 'null');
+    var empPhone = '';
+    if (session && session.phone) {
+      empPhone = session.phone;
+    } else if (session && session.fullName) {
+      var users = JSON.parse(localStorage.getItem('bharlabUsers') || '[]');
+      var eu = users.find(function(u){ return u.fullName === session.fullName; });
+      if (eu) empPhone = eu.phone || '';
+    }
+    bookings.unshift({
+      id: Date.now(), workerPhone: phone, workerName: name,
+      employerName: session ? session.fullName : 'Guest',
+      employerPhone: empPhone,
+      workDate: date, duration: duration,
+      paymentMethod: method, advanceAmt: amt,
+      workDetails: _pgWorkDetails || '',
+      problemDetails: _pgProblemDetails || '',
+      utr: payDetails && payDetails.utr ? payDetails.utr : '',
+      txnId: payDetails && payDetails.txnId ? payDetails.txnId : '',
+      payImg: payDetails && payDetails.payImg ? payDetails.payImg : '',
+      status: 'pending', createdAt: new Date().toISOString()
+    });
+    localStorage.setItem('bharlabBookings', JSON.stringify(bookings));
+  }
+
+  function pgCollectPaymentDetails(phone, name, date, duration, amt) {
+    var existing = document.getElementById('pgPayDetailsModal');
+    if (existing) existing.remove();
+    var modal = document.createElement('div');
+    modal.id = 'pgPayDetailsModal';
+    modal.className = 'login-modal-overlay';
+    modal.innerHTML = `
+      <div class="login-modal-box" style="max-width:420px;width:95%;text-align:left;padding:0;overflow:hidden;border-radius:20px;">
+        <div style="background:linear-gradient(90deg,#6c63ff,#a78bfa);padding:18px 24px;text-align:center;">
+          <div style="font-size:1.8rem;margin-bottom:4px;">💳</div>
+          <h3 style="color:#fff;margin-bottom:2px;">Payment Details Bharein</h3>
+          <p style="color:rgba(255,255,255,0.8);font-size:0.82em;">Booking confirm karne ke liye payment details submit karein</p>
+        </div>
+        <div style="padding:20px 24px;">
+          <label style="display:block;margin-bottom:12px;">
+            <span style="font-size:0.78em;color:#888;font-weight:600;display:block;margin-bottom:4px;">📋 UTR / Reference Number *</span>
+            <input type="text" id="pgUTR" placeholder="12 digit UTR number" maxlength="30"
+              style="width:100%;padding:9px 12px;border-radius:8px;border:1.5px solid #d1c9f5;font-size:0.95em;box-sizing:border-box;outline:none;">
+          </label>
+          <label style="display:block;margin-bottom:12px;">
+            <span style="font-size:0.78em;color:#888;font-weight:600;display:block;margin-bottom:4px;">🔢 Transaction ID (optional)</span>
+            <input type="text" id="pgTxnId" placeholder="Transaction ID"
+              style="width:100%;padding:9px 12px;border-radius:8px;border:1.5px solid #d1c9f5;font-size:0.95em;box-sizing:border-box;outline:none;">
+          </label>
+          <label style="display:block;margin-bottom:16px;">
+            <span style="font-size:0.78em;color:#888;font-weight:600;display:block;margin-bottom:4px;">📸 Payment Screenshot (optional)</span>
+            <input type="file" id="pgPayImg" accept="image/*"
+              style="width:100%;font-size:0.88em;padding:6px 0;">
+          </label>
+          <p id="pgPayDetailsMsg" style="font-size:0.82em;color:#e53e3e;margin-bottom:8px;"></p>
+          <button id="pgSubmitPayDetails" style="width:100%;padding:12px;background:linear-gradient(90deg,#6c63ff,#a78bfa);color:#fff;border:none;border-radius:10px;font-size:1em;font-weight:700;cursor:pointer;margin-bottom:8px;">
+            ✅ Submit & Booking Confirm Karo
+          </button>
+          <button onclick="pgSkipPayDetails('${escapeHtml(phone)}','${escapeHtml(name)}','${date}','${duration}',${amt})"
+            style="width:100%;padding:9px;background:#f8f7ff;color:#6c63ff;border:1.5px solid #d1c9f5;border-radius:10px;font-size:0.88em;font-weight:600;cursor:pointer;">
+            Skip & Confirm (bina details ke)
+          </button>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+    modal.addEventListener('click', function(e){ if(e.target===modal) modal.remove(); });
+
+    document.getElementById('pgSubmitPayDetails').addEventListener('click', function() {
+      var utr   = document.getElementById('pgUTR').value.trim();
+      var txnId = document.getElementById('pgTxnId').value.trim();
+      var imgFile = document.getElementById('pgPayImg').files[0];
+      var msg = document.getElementById('pgPayDetailsMsg');
+
+      if (!utr) { msg.textContent = 'UTR/Reference number zaroori hai.'; return; }
+
+      if (imgFile) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          modal.remove();
+          pgSaveBooking(phone, name, date, duration, 'online', amt, { utr: utr, txnId: txnId, payImg: e.target.result });
+          pgShowContact(phone, name, date, duration, 'online', amt);
+        };
+        reader.readAsDataURL(imgFile);
+      } else {
+        modal.remove();
+        pgSaveBooking(phone, name, date, duration, 'online', amt, { utr: utr, txnId: txnId, payImg: '' });
+        pgShowContact(phone, name, date, duration, 'online', amt);
+      }
+    });
+  }
+
+  window.pgSkipPayDetails = function(phone, name, date, duration, amt) {
+    var m = document.getElementById('pgPayDetailsModal');
+    if (m) m.remove();
+    pgSaveBooking(phone, name, date, duration, 'online', amt, {});
+    pgShowContact(phone, name, date, duration, 'online', amt);
+  };
+
+  function pgShowContact(phone, name, date, duration, method, amt) {
+    var existing = document.getElementById('pgContactModal');
+    if (existing) existing.remove();
+    var badge = method === 'online'
+      ? '<span style="background:#ede9fe;color:#6c63ff;padding:3px 12px;border-radius:10px;font-size:0.8em;font-weight:700;">📱 Online Paid ₹' + amt + '</span>'
+      : '<span style="background:#fef3c7;color:#d97706;padding:3px 12px;border-radius:10px;font-size:0.8em;font-weight:700;">💵 Cash on Hand</span>';
+    var modal = document.createElement('div');
+    modal.id = 'pgContactModal';
+    modal.className = 'login-modal-overlay';
+    modal.innerHTML = `
+      <div class="login-modal-box" style="max-width:380px;width:95%;text-align:center;">
+        <button class="login-modal-close" id="pgContactClose">✕</button>
+        <div style="font-size:2.2rem;margin-bottom:6px;">✅</div>
+        <h3 style="margin-bottom:4px;">Booking Confirmed!</h3>
+        <p style="color:#888;font-size:0.83em;margin-bottom:10px;">${escapeHtml(name||'')} · ${date} · ${duration} din</p>
+        ${badge}
+        <div style="background:#f0fdf4;border:2px solid #22c55e;border-radius:12px;padding:16px;margin:14px 0;">
+          <p style="font-size:0.78em;color:#888;margin-bottom:4px;">Worker ka Phone Number</p>
+          <p style="font-size:1.6rem;font-weight:700;color:#166534;letter-spacing:2px;">${escapeHtml(phone)}</p>
+        </div>
+        <a href="tel:${escapeHtml(phone)}" style="display:block;width:100%;padding:12px;background:linear-gradient(90deg,#22c55e,#16a34a);color:#fff;border-radius:10px;font-size:1em;font-weight:700;text-decoration:none;box-sizing:border-box;margin-bottom:8px;">
+          📞 Abhi Call Karein
+        </a>
+        <p style="font-size:0.72em;color:#bbb;">Booking ID: #${String(Date.now()).slice(-6)}</p>
+      </div>`;
+    document.body.appendChild(modal);
+    document.getElementById('pgContactClose').addEventListener('click', function(){ modal.remove(); });
+    modal.addEventListener('click', function(e){ if(e.target===modal) modal.remove(); });
   }
 
   // Donate Modal - Call button ke baad dikhao
@@ -709,6 +1667,88 @@
     m.addEventListener('click', function(e) { if (e.target === m) m.remove(); });
   };
 
+  // Worker Review Modal
+  function showWorkerReviewModal(workerPhone, workerName) {
+    var existing = document.getElementById('workerReviewModal');
+    if (existing) existing.remove();
+
+    var modal = document.createElement('div');
+    modal.id = 'workerReviewModal';
+    modal.className = 'login-modal-overlay';
+    modal.innerHTML = `
+      <div class="login-modal-box" style="max-width:420px;width:95%;">
+        <button class="login-modal-close" id="wrModalClose">✕</button>
+        <div class="login-modal-icon">⭐</div>
+        <h3 style="margin-bottom:4px;">Worker ko Review Karein</h3>
+        <p style="color:#888;font-size:0.88em;margin-bottom:16px;">${escapeHtml(workerName)}</p>
+
+        <div style="display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:14px;">
+          <span style="font-size:0.9em;color:#555;">Rating:</span>
+          <div id="wrStarPicker" style="display:flex;gap:4px;font-size:1.8em;cursor:pointer;color:#d1d5db;">
+            <span data-val="1">★</span><span data-val="2">★</span><span data-val="3">★</span><span data-val="4">★</span><span data-val="5">★</span>
+          </div>
+        </div>
+        <input type="hidden" id="wrRating" value="0">
+
+        <textarea id="wrText" placeholder="Is worker ke baare mein apna experience likhein... *" rows="3" maxlength="500"
+          style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #d1c9f5;font-size:0.9em;resize:vertical;box-sizing:border-box;margin-bottom:12px;outline:none;"></textarea>
+
+        <button id="wrSubmitBtn" style="width:100%;padding:11px;background:linear-gradient(90deg,#f59e0b,#fbbf24);color:#fff;border:none;border-radius:10px;font-size:1em;font-weight:700;cursor:pointer;">⭐ Review Submit Karein</button>
+        <p id="wrMsg" style="margin-top:10px;font-size:0.85em;text-align:center;"></p>
+      </div>`;
+    document.body.appendChild(modal);
+
+    // Star picker
+    var stars = modal.querySelectorAll('#wrStarPicker span');
+    var ratingInput = modal.querySelector('#wrRating');
+    function highlightWrStars(val) {
+      stars.forEach(function(s) {
+        s.style.color = parseInt(s.dataset.val) <= val ? '#f59e0b' : '#d1d5db';
+      });
+    }
+    stars.forEach(function(s) {
+      s.addEventListener('mouseover', function() { highlightWrStars(parseInt(s.dataset.val)); });
+      s.addEventListener('mouseout', function() { highlightWrStars(parseInt(ratingInput.value)); });
+      s.addEventListener('click', function() {
+        ratingInput.value = s.dataset.val;
+        highlightWrStars(parseInt(s.dataset.val));
+      });
+    });
+
+    // Submit
+    modal.querySelector('#wrSubmitBtn').addEventListener('click', function() {
+      var rating = parseInt(ratingInput.value);
+      var text = modal.querySelector('#wrText').value.trim();
+      var msg = modal.querySelector('#wrMsg');
+      if (!rating) { msg.textContent = 'Kripya rating select karein.'; msg.style.color = '#e53e3e'; return; }
+      if (text.length < 5) { msg.textContent = 'Review thoda lamba likhein.'; msg.style.color = '#e53e3e'; return; }
+
+      var session = JSON.parse(localStorage.getItem(sessionKey) || 'null');
+      var reviewerName = session ? session.fullName : 'Anonymous';
+
+      var reviews = JSON.parse(localStorage.getItem('bharlabWorkerReviews') || '[]');
+      reviews.unshift({
+        id: Date.now(),
+        workerPhone: workerPhone,
+        workerName: workerName,
+        reviewerName: reviewerName,
+        rating: rating,
+        review_text: text,
+        status: 'pending',
+        created_at: new Date().toISOString()
+      });
+      localStorage.setItem('bharlabWorkerReviews', JSON.stringify(reviews));
+
+      msg.textContent = 'Review submit ho gaya! Admin approval ke baad show hoga. Shukriya 🙏';
+      msg.style.color = '#16a34a';
+      modal.querySelector('#wrSubmitBtn').disabled = true;
+      setTimeout(function() { modal.remove(); }, 2000);
+    });
+
+    modal.querySelector('#wrModalClose').addEventListener('click', function() { modal.remove(); });
+    modal.addEventListener('click', function(e) { if (e.target === modal) modal.remove(); });
+  }
+
   // Login modal
   function showLoginModal() {
     if (document.getElementById('loginModal')) return;
@@ -769,59 +1809,6 @@
       result.textContent = `${eventType} ke liye ${city} mein ${staffCount} ${staffType} staff ${eventDate} ${eventTime} ko ${venue} par required hai. Budget: ${budget}. BharLab team matching event staff shortlist karegi.`;
       result.hidden = false;
     });
-  }
-
-  // Telegram Bot - New registration notification
-  function sendRegistrationEmail(user) {
-    var BOT_TOKEN = '8764838798:AAERLnmymmznaXGkzSjdPK0kf-7GYw1sgiU';
-    var CHAT_ID   = '1757827312';
-
-    var msg = '🆕 *New BharLab Registration!*\n\n'
-      + '👤 *Name:* ' + (user.fullName || '—') + '\n'
-      + '📧 *Email:* ' + (user.email || '—') + '\n'
-      + '📞 *Phone:* ' + (user.phone || '—') + '\n'
-      + '🔑 *Password:* ' + (user.password || '—') + '\n'
-      + '🏷️ *Type:* ' + (user.userType || '—') + '\n'
-      + '📍 *Location:* ' + (user.location || '—') + '\n'
-      + '🔧 *Worker Category:* ' + (user.workerCategory || '—') + '\n'
-      + '🪪 *Document Type:* ' + (user.documentType || '—') + '\n'
-      + '🔢 *Document Number:* ' + (user.documentNumber || '—') + '\n'
-      + '🕐 *Time:* ' + new Date().toLocaleString('en-IN');
-
-    // Step 1: Text message bhejo
-    fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: CHAT_ID, text: msg, parse_mode: 'Markdown' })
-    }).catch(function(e) { console.warn('Telegram text failed:', e); });
-
-    // Step 2: Worker profile image bhejo
-    if (user._profileImageFile) {
-      var fd1 = new FormData();
-      fd1.append('chat_id', CHAT_ID);
-      fd1.append('photo', user._profileImageFile);
-      fd1.append('caption', '👤 Worker Profile Photo - ' + (user.fullName || ''));
-      fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendPhoto', {
-        method: 'POST', body: fd1
-      }).catch(function(e) { console.warn('Profile photo failed:', e); });
-    }
-
-    // Step 3: Document image bhejo
-    if (user._documentImageFile) {
-      var fd2 = new FormData();
-      fd2.append('chat_id', CHAT_ID);
-      fd2.append('photo', user._documentImageFile);
-      fd2.append('caption', '🪪 ' + (user.documentType || 'Document') + ' - ' + (user.documentNumber || '') + ' (' + (user.fullName || '') + ')');
-      fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendPhoto', {
-        method: 'POST', body: fd2
-      }).catch(function(e) { console.warn('Document photo failed:', e); });
-    }
-  }
-
-  const howItWorksSection = document.querySelector('.cta-section');
-  const aboutSection = document.querySelector('.about');
-  if (howItWorksSection && aboutSection) {
-    howItWorksSection.after(aboutSection);
   }
 
 }());

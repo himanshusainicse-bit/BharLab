@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Worker Dashboard - BharLab</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f0fff4; min-height: 100vh; }
+
+    /* DASHBOARD */
+    #workerDashboard { display: none; }
+
+    .worker-header {
+      background: linear-gradient(90deg, #138808, #22c55e);
+      color: #fff; padding: 16px 28px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    .worker-header-left { display: flex; align-items: center; gap: 14px; }
+    .worker-header-left img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.5); }
+    .worker-header h1 { font-size: 1.1rem; }
+    .worker-header p { font-size: 0.82em; opacity: 0.85; }
+    .worker-header button {
+      background: rgba(255,255,255,0.18); border: none; color: #fff;
+      padding: 7px 18px; border-radius: 8px; cursor: pointer; font-size: 0.9em;
+    }
+
+    .worker-body { padding: 24px; max-width: 960px; margin: 0 auto; }
+
+    /* PROFILE CARD */
+    .profile-card {
+      background: #fff; border-radius: 18px; padding: 24px 28px;
+      box-shadow: 0 2px 16px rgba(19,136,8,0.10); margin-bottom: 24px;
+      display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap;
+    }
+    .profile-avatar {
+      width: 90px; height: 90px; border-radius: 50%; object-fit: cover;
+      border: 3px solid #22c55e; flex-shrink: 0;
+    }
+    .profile-avatar-placeholder {
+      width: 90px; height: 90px; border-radius: 50%;
+      background: linear-gradient(135deg, #138808, #22c55e);
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 2rem; font-weight: 700; flex-shrink: 0;
+    }
+    .profile-info { flex: 1; min-width: 200px; }
+    .profile-info h2 { color: #1F2937; font-size: 1.4rem; margin-bottom: 4px; }
+    .profile-info .category-badge {
+      display: inline-block; padding: 4px 12px; border-radius: 20px;
+      background: #dcfce7; color: #166534; font-size: 0.82em; font-weight: 700; margin-bottom: 10px;
+    }
+    .profile-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    .profile-meta span {
+      display: flex; align-items: center; gap: 5px;
+      color: #4B5563; font-size: 0.88em;
+      background: #f9fafb; padding: 6px 12px; border-radius: 8px;
+      border: 1px solid #e5e7eb;
+    }
+
+    /* STATS */
+    .stats-row { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 24px; }
+    .stat-card {
+      background: #fff; border-radius: 14px; padding: 16px 20px;
+      flex: 1; min-width: 120px; box-shadow: 0 2px 12px rgba(19,136,8,0.08);
+      text-align: center;
+    }
+    .stat-card .stat-num { font-size: 1.8rem; font-weight: 700; color: #138808; }
+    .stat-card .stat-label { font-size: 0.82em; color: #888; margin-top: 4px; }
+
+    /* AVAILABILITY */
+    .section-card {
+      background: #fff; border-radius: 14px; padding: 20px 24px;
+      box-shadow: 0 2px 12px rgba(19,136,8,0.08); margin-bottom: 20px;
+    }
+    .section-card h3 { color: #1F2937; font-size: 1rem; margin-bottom: 14px; font-weight: 700; }
+
+    .avail-options { display: flex; gap: 12px; flex-wrap: wrap; }
+    .avail-btn {
+      padding: 10px 20px; border-radius: 20px; border: 2px solid #d1d5db;
+      background: #fff; color: #4B5563; font-weight: 600; cursor: pointer; font-size: 0.9em;
+      transition: all 0.2s;
+    }
+    .avail-btn.active-available { border-color: #22c55e; background: #dcfce7; color: #166534; }
+    .avail-btn.active-working   { border-color: #f59e0b; background: #fef3c7; color: #d97706; }
+    .avail-btn.active-not       { border-color: #ef4444; background: #fee2e2; color: #dc2626; }
+
+    /* DOCUMENT */
+    .doc-section { display: flex; gap: 16px; flex-wrap: wrap; }
+    .doc-box {
+      flex: 1; min-width: 180px; padding: 14px; border-radius: 10px;
+      border: 1.5px solid #e5e7eb; text-align: center;
+    }
+    .doc-box p { font-size: 0.82em; color: #888; margin-bottom: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .doc-box img { width: 100%; max-height: 140px; object-fit: cover; border-radius: 8px; cursor: pointer; }
+    .doc-box .no-doc { color: #ccc; font-size: 2rem; }
+    .upload-label {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-top: 10px; padding: 7px 16px; border-radius: 20px;
+      background: #f0fdf4; border: 1.5px dashed #22c55e;
+      color: #138808; font-size: 0.82em; font-weight: 600;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .upload-label:hover { background: #dcfce7; }
+    .upload-label input[type=file] { display: none; }
+    .upload-spinner { display: none; font-size: 0.8em; color: #138808; margin-top: 6px; }
+    .upload-ok { display: none; font-size: 0.8em; color: #22c55e; margin-top: 6px; font-weight: 600; }
+
+    /* PENDING ALERT BANNER */
+    .pending-alert {
+      display: none;
+      background: linear-gradient(90deg, #fffbeb, #fef3c7);
+      border: 2px solid #f59e0b;
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .pending-alert.hidden { display: none !important; }
+    .pending-alert-icon { font-size: 2rem; flex-shrink: 0; }
+    .pending-alert-text { flex: 1; min-width: 180px; }
+    .pending-alert-text strong { display: block; color: #92400e; font-size: 1rem; margin-bottom: 3px; }
+    .pending-alert-text span { color: #b45309; font-size: 0.88em; }
+    .pending-alert-btn {
+      padding: 9px 20px; border-radius: 20px;
+      background: #f59e0b; color: #fff; border: none;
+      font-weight: 700; font-size: 0.9em; cursor: pointer;
+      white-space: nowrap;
+    }
+    .pending-alert-btn:hover { background: #d97706; }
+
+    /* doc-box pending highlight */
+    .doc-box.needs-upload { border-color: #f59e0b; background: #fffbeb; }
+
+    /* DOC INFO FORM */
+    .doc-info-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .doc-info-form label { display: block; font-size: 0.82em; color: #4B5563; font-weight: 600; margin-bottom: 4px; }
+    .doc-info-form input, .doc-info-form select {
+      width: 100%; padding: 10px 12px; border-radius: 8px;
+      border: 1.5px solid #d1fae5; font-size: 0.9em; outline: none; background: #fff;
+    }
+    .doc-info-form input:focus, .doc-info-form select:focus { border-color: #138808; }
+    .doc-info-save-btn {
+      padding: 10px 22px; border-radius: 20px;
+      background: linear-gradient(90deg,#138808,#22c55e);
+      color: #fff; border: none; font-weight: 700; font-size: 0.9em; cursor: pointer;
+    }
+    .doc-info-msg { font-size: 0.82em; margin-top: 6px; }
+    .doc-info-msg.ok  { color: #22c55e; }
+    .doc-info-msg.err { color: #e53e3e; }
+
+    /* VERIFICATION STATUS BANNER */
+    .verify-status {
+      border-radius: 12px; padding: 12px 16px; margin-top: 14px;
+      font-size: 0.88em; font-weight: 600; display: flex; align-items: center; gap: 8px;
+    }
+    .verify-status.pending-review {
+      background: #eff6ff; border: 1.5px solid #93c5fd; color: #1d4ed8;
+    }
+    .verify-status.verified {
+      background: #dcfce7; border: 1.5px solid #86efac; color: #166534;
+    }
+    .verify-status.rejected {
+      background: #fee2e2; border: 1.5px solid #fca5a5; color: #dc2626;
+    }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 20px;
+      font-size: 0.8em; font-weight: 600;
+    }
+    .badge-verified { background: #dcfce7; color: #16a34a; }
+    .badge-pending  { background: #fef3c7; color: #d97706; }
+
+    /* MODAL */
+    #imgModal {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.7); z-index: 999;
+      align-items: center; justify-content: center;
+    }
+    #imgModal.open { display: flex; }
+    #imgModal img { max-width: 90vw; max-height: 85vh; border-radius: 12px; }
+    #imgModal span {
+      position: absolute; top: 18px; right: 28px;
+      color: #fff; font-size: 2rem; cursor: pointer; font-weight: 700;
+    }
+
+    /* CHANGE PASSWORD */
+    .pass-form { display: flex; flex-direction: column; gap: 12px; max-width: 380px; }
+    .pass-form input {
+      padding: 11px 14px; border-radius: 10px;
+      border: 1.5px solid #bbf7d0; font-size: 0.95em; outline: none;
+    }
+    .pass-form input:focus { border-color: #138808; }
+    .pass-form button {
+      padding: 11px; background: linear-gradient(90deg,#138808,#22c55e);
+      color: #fff; border: none; border-radius: 10px; font-size: 0.95em;
+      font-weight: 600; cursor: pointer;
+    }
+    #passMsg { font-size: 0.85em; margin-top: 4px; }
+    #passMsg.ok  { color: #22c55e; }
+    #passMsg.err { color: #e53e3e; }
+
+    @media(max-width:600px) {
+      .worker-body { padding: 12px; }
+      .profile-card { flex-direction: column; align-items: center; text-align: center; }
+      .profile-meta { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- WORKER DASHBOARD -->
+<div id="workerDashboard">
+
+  <!-- Header -->
+  <div class="worker-header">
+    <div class="worker-header-left">
+      <img id="headerAvatar" src="images/logo.png" alt="avatar">
+      <div>
+        <h1 id="headerName">Worker</h1>
+        <p id="headerCategory">—</p>
+      </div>
+    </div>
+    <button onclick="workerLogout()">Logout</button>
+  </div>
+
+  <div class="worker-body">
+
+    <!-- Profile Card -->
+    <div class="profile-card" id="profileCard">
+      <div class="profile-avatar-placeholder" id="profileAvatarPlaceholder">?</div>
+      <div class="profile-info">
+        <h2 id="profileName">—</h2>
+        <span class="category-badge" id="profileCategory">—</span>
+        <div class="profile-meta">
+          <span>📧 <span id="profileEmail">—</span></span>
+          <span>📞 <span id="profilePhone">—</span></span>
+          <span>📍 <span id="profileLocation">—</span></span>
+          <span>🎂 <span id="profileAge">—</span> saal</span>
+          <span id="profileDocStatus">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Doc Pending Alert Banner -->
+    <div class="pending-alert hidden" id="pendingAlert">
+      <div class="pending-alert-icon">⚠️</div>
+      <div class="pending-alert-text">
+        <strong>Document Pending Hai!</strong>
+        <span id="pendingAlertMsg">Aapka profile verify nahi hoga jab tak documents upload nahi hote. Abhi upload karein.</span>
+      </div>
+      <button class="pending-alert-btn" onclick="scrollToDocuments()">📤 Abhi Upload Karein</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num" id="statJoined">—</div>
+        <div class="stat-label">Member Since</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statDocStat">—</div>
+        <div class="stat-label">Document Status</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statAvail">—</div>
+        <div class="stat-label">Availability</div>
+      </div>
+    </div>
+
+    <!-- Availability -->
+    <div class="section-card">
+      <h3>🟢 Apni Availability Set Karein</h3>
+      <div class="avail-options">
+        <button class="avail-btn" id="btnAvailable" onclick="setAvailability('available')">✅ Available</button>
+        <button class="avail-btn" id="btnWorking"   onclick="setAvailability('working')">⏳ Working</button>
+        <button class="avail-btn" id="btnNotAvail"  onclick="setAvailability('not_available')">❌ Not Available</button>
+      </div>
+    </div>
+
+    <!-- Documents -->
+    <div class="section-card" id="documentsSection">
+      <h3>📄 Aapke Documents</h3>
+
+      <!-- Aadhaar & Document Info Form -->
+      <div style="margin-bottom:18px;">
+        <div style="font-size:0.78em;font-weight:700;color:#138808;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;">📋 Document Information</div>
+        <div class="doc-info-form">
+          <div>
+            <label>Aadhaar Card Number</label>
+            <input type="text" id="inputAadhaar" maxlength="12" inputmode="numeric" placeholder="12 digit Aadhaar number">
+          </div>
+          <div>
+            <label>Document Type</label>
+            <select id="inputDocType">
+              <option value="">-- Select --</option>
+              <option value="Aadhaar Card">Aadhaar Card</option>
+              <option value="PAN Card">PAN Card</option>
+              <option value="Voter ID">Voter ID</option>
+              <option value="Driving License">Driving License</option>
+              <option value="Passport">Passport</option>
+            </select>
+          </div>
+          <div>
+            <label>Document Number</label>
+            <input type="text" id="inputDocNumber" placeholder="Document number daalen">
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <div style="width:100%;">
+              <label>&nbsp;</label>
+              <button class="doc-info-save-btn" onclick="saveDocInfo()">💾 Save Info</button>
+            </div>
+          </div>
+        </div>
+        <div class="doc-info-msg" id="docInfoMsg"></div>
+      </div>
+
+      <!-- Image Upload -->
+      <div style="font-size:0.78em;font-weight:700;color:#138808;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;">🖼️ Document Images</div>
+      <div class="doc-section">
+        <div class="doc-box" id="profileDocBox">
+          <p>Profile Image</p>
+          <div id="profileImgWrap"></div>
+          <label class="upload-label">
+            🖼️ Upload / Change
+            <input type="file" id="profileImgInput" accept="image/*" onchange="uploadImage('profile', this)">
+          </label>
+          <div class="upload-spinner" id="profileSpinner">⏳ Uploading...</div>
+          <div class="upload-ok" id="profileOk">✅ Saved!</div>
+        </div>
+        <div class="doc-box" id="documentDocBox">
+          <p>Document Image</p>
+          <div id="docImgWrap"></div>
+          <label class="upload-label">
+            📄 Upload / Change
+            <input type="file" id="docImgInput" accept="image/*" onchange="uploadImage('document', this)">
+          </label>
+          <div class="upload-spinner" id="docSpinner">⏳ Uploading...</div>
+          <div class="upload-ok" id="docOk">✅ Saved!</div>
+        </div>
+      </div>
+
+      <!-- Verification Status -->
+      <div id="verifyStatusBox"></div>
+
+    </div>
+
+    <!-- Change Password -->
+    <div class="section-card">
+      <h3>🔒 Password Change Karein</h3>
+      <div class="pass-form">
+        <input type="password" id="oldPass" placeholder="Purana password">
+        <input type="password" id="newPass" placeholder="Naya password (min 6 chars)">
+        <input type="password" id="confirmPass" placeholder="Naya password confirm karein">
+        <button onclick="changePassword()">Password Update Karein</button>
+        <div id="passMsg"></div>
+      </div>
+    </div>
+
+    <!-- My Hirings Section -->
+    <div class="section-card" id="myHiringsSection">
+      <h3 style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <span>💼 Mujhe Kisne Hire Kiya</span>
+        <div style="display:flex;gap:8px;">
+          <span id="hiringStatBadge" style="background:#dcfce7;color:#166534;padding:3px 12px;border-radius:20px;font-size:0.78em;font-weight:700;"></span>
+          <button onclick="currentWorker && loadMyHirings(currentWorker.phone)" style="background:#f0fdf4;border:1.5px solid #22c55e;color:#138808;padding:5px 14px;border-radius:8px;cursor:pointer;font-size:0.8em;font-weight:600;">🔄 Refresh</button>
+        </div>
+      </h3>
+
+      <!-- Tabs -->
+      <div style="display:flex;gap:8px;margin:12px 0;flex-wrap:wrap;">
+        <button id="tabPresent" onclick="switchHiringTab('present')" style="padding:6px 16px;border-radius:20px;border:2px solid #22c55e;background:#22c55e;color:#fff;font-weight:700;cursor:pointer;font-size:0.82em;">⚡ Present</button>
+        <button id="tabPast" onclick="switchHiringTab('past')" style="padding:6px 16px;border-radius:20px;border:2px solid #d1d5db;background:#fff;color:#555;font-weight:700;cursor:pointer;font-size:0.82em;">📋 Past</button>
+        <button id="tabAll" onclick="switchHiringTab('all')" style="padding:6px 16px;border-radius:20px;border:2px solid #d1d5db;background:#fff;color:#555;font-weight:700;cursor:pointer;font-size:0.82em;">📂 All</button>
+      </div>
+
+      <div id="myHiringsList" style="margin-top:4px;">
+        <p style="color:#aaa;font-size:0.88em;text-align:center;padding:12px 0;">Load ho raha hai...</p>
+      </div>
+    </div>
+
+    <!-- My Reviews Section -->
+    <div class="section-card" id="myReviewsSection">
+      <h3 style="display:flex;align-items:center;justify-content:space-between;">
+        <span>⭐ Mujhe Mile Reviews</span>
+        <button onclick="currentWorker && loadMyReviews(currentWorker.phone)" style="background:#f0fdf4;border:1.5px solid #22c55e;color:#138808;padding:5px 14px;border-radius:8px;cursor:pointer;font-size:0.8em;font-weight:600;">🔄 Refresh</button>
+      </h3>
+      <div id="myReviewsList" style="margin-top:8px;">
+        <p style="color:#aaa;font-size:0.88em;">Koi review nahi mila abhi tak.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Image Modal -->
+<div id="imgModal">
+  <span onclick="closeModal()">✕</span>
+  <img id="modalImg" src="" alt="Document">
+</div>
+
+<script>
+  var currentWorker = null;
+
+  function getUsers() {
+    return JSON.parse(localStorage.getItem('bharlabUsers') || '[]');
+  }
+
+  function saveUsers(users) {
+    localStorage.setItem('bharlabUsers', JSON.stringify(users));
+  }
+
+  // Check if logged in, otherwise redirect to worker-login.html
+  function initDashboard() {
+    var savedPhone = sessionStorage.getItem('workerPhone');
+    console.log('Worker Dashboard Init - savedPhone:', savedPhone);
+    
+    if (!savedPhone) {
+      console.log('No session found, redirecting to login');
+      window.location.href = 'worker-login.html';
+      return;
+    }
+    
+    var users = getUsers();
+    console.log('Total users:', users.length);
+    
+    var w = users.find(function(u) { return u.phone === savedPhone && u.userType === 'worker'; });
+    console.log('Worker found:', w ? w.fullName : 'NOT FOUND');
+    
+    if (!w) {
+      sessionStorage.removeItem('workerPhone');
+      window.location.href = 'worker-login.html';
+      return;
+    }    
+    if (!w.profileImage && w.profileImageBase64) w.profileImage = w.profileImageBase64;
+    showDashboard(w);
+  }
+
+  // Run after DOM is ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initDashboard);
+  } else {
+    initDashboard();
+  }
+
+  function workerLogout() {
+    sessionStorage.removeItem('workerPhone');
+    location.reload();
+  }
+
+  function showDashboard(worker) {
+    // normalize profileImage field (registration profileImageBase64 naam se save karta hai)
+    if (!worker.profileImage && worker.profileImageBase64) {
+      worker.profileImage = worker.profileImageBase64;
+    }
+    currentWorker = worker;
+    document.getElementById('workerDashboard').style.display = 'block';
+
+    // Header
+    document.getElementById('headerName').textContent = worker.fullName || '—';
+    document.getElementById('headerCategory').textContent = worker.workerCategory || '—';
+    if (worker.profileImage) {
+      document.getElementById('headerAvatar').src = worker.profileImage;
+    }
+
+    // Profile card
+    document.getElementById('profileName').textContent = worker.fullName || '—';
+    document.getElementById('profileCategory').textContent = worker.workerCategory || '—';
+    document.getElementById('profileEmail').textContent = worker.email || '—';
+    document.getElementById('profilePhone').textContent = worker.phone || '—';
+    document.getElementById('profileLocation').textContent = worker.location || 'Not set';
+    document.getElementById('profileAge').textContent = worker.age || '—';
+
+    // Doc status badge (based on verificationStatus)
+    updateDocStatusBadge(worker);
+
+    // Populate doc info fields
+    document.getElementById('inputAadhaar').value   = worker.aadhaarNumber  || '';
+    document.getElementById('inputDocType').value   = worker.documentType   || '';
+    document.getElementById('inputDocNumber').value = worker.documentNumber || '';
+
+    // Avatar
+    var placeholder = document.getElementById('profileAvatarPlaceholder');
+    if (worker.profileImage) {
+      placeholder.outerHTML = '<img class="profile-avatar" id="profileAvatarPlaceholder" src="' + worker.profileImage + '" alt="avatar">';
+    } else {
+      placeholder.textContent = (worker.fullName || 'W')[0].toUpperCase();
+    }
+
+    // Stats
+    var joined = worker.createdAt ? new Date(worker.createdAt).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }) : '—';
+    document.getElementById('statJoined').textContent = joined;
+    var vs = worker.verificationStatus || 'pending';
+    document.getElementById('statDocStat').textContent = vs === 'verified' ? '✅' : vs === 'pending_review' ? '🔍' : '⚠️';
+
+    var avail = worker.availability || 'available';
+    updateAvailUI(avail);
+
+    // Documents
+    var profileWrap = document.getElementById('profileImgWrap');
+    if (worker.profileImage) {
+      profileWrap.innerHTML = '<img src="' + esc(worker.profileImage) + '" onclick="openModal(\'' + esc(worker.profileImage) + '\')" alt="Profile">';
+    } else {
+      profileWrap.innerHTML = '<div class="no-doc">🖼️</div><p style="color:#aaa;font-size:0.8em;margin-top:6px;">No image</p>';
+    }
+
+    var docWrap = document.getElementById('docImgWrap');
+    if (worker.documentImage) {
+      docWrap.innerHTML = '<img src="' + esc(worker.documentImage) + '" onclick="openModal(\'' + esc(worker.documentImage) + '\')" alt="Document">';
+    } else {
+      docWrap.innerHTML = '<div class="no-doc">📄</div><p style="color:#aaa;font-size:0.8em;margin-top:6px;">No document</p>';
+    }
+
+    // Pending banner + highlight missing boxes
+    updatePendingBanner(worker);
+
+    // Load worker's received reviews
+    loadMyReviews(worker.phone);
+    loadMyHirings(worker.phone);
+  }
+
+  function updateDocStatusBadge(worker) {
+    var vs = worker.verificationStatus || 'pending';
+    var html = '';
+    if (vs === 'verified') {
+      html = '<span class="badge badge-verified">✅ Doc Verified</span>';
+    } else if (vs === 'pending_review') {
+      html = '<span class="badge" style="background:#eff6ff;color:#1d4ed8;">🔍 Under Review</span>';
+    } else if (vs === 'rejected') {
+      html = '<span class="badge" style="background:#fee2e2;color:#dc2626;">❌ Rejected</span>';
+    } else {
+      html = '<span class="badge badge-pending">⚠️ Doc Pending</span>';
+    }
+    document.getElementById('profileDocStatus').innerHTML = html;
+
+    // Verification status box inside documents section
+    var box = document.getElementById('verifyStatusBox');
+    if (vs === 'verified') {
+      box.innerHTML = '<div class="verify-status verified">✅ Aapke documents admin ne verify kar diye hain. Profile ab verified hai!</div>';
+    } else if (vs === 'pending_review') {
+      box.innerHTML = '<div class="verify-status pending-review">🔍 Documents admin ke paas review ke liye bhej diye gaye hain. Approval ka wait karein.</div>';
+    } else if (vs === 'rejected') {
+      var reason = worker.rejectionReason ? ' Reason: ' + worker.rejectionReason : '';
+      box.innerHTML = '<div class="verify-status rejected">❌ Documents reject ho gaye.' + reason + ' Dobara upload karein.</div>';
+    } else {
+      box.innerHTML = '';
+    }
+  }
+
+  function saveDocInfo() {
+    var aadhaar = document.getElementById('inputAadhaar').value.trim().replace(/\D/g,'');
+    var docType = document.getElementById('inputDocType').value;
+    var docNum  = document.getElementById('inputDocNumber').value.trim();
+    var msgEl   = document.getElementById('docInfoMsg');
+
+    msgEl.className = 'doc-info-msg err';
+    if (aadhaar && aadhaar.length !== 12) { msgEl.textContent = '❌ Aadhaar number 12 digits ka hona chahiye.'; return; }
+    if (!docType && !docNum && !aadhaar)  { msgEl.textContent = '❌ Kuch toh fill karein.'; return; }
+
+    var users = getUsers();
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].phone === currentWorker.phone) {
+        if (aadhaar) { users[i].aadhaarNumber  = aadhaar; currentWorker.aadhaarNumber  = aadhaar; }
+        if (docType) { users[i].documentType   = docType; currentWorker.documentType   = docType; }
+        if (docNum)  { users[i].documentNumber = docNum;  currentWorker.documentNumber = docNum;  }
+        break;
+      }
+    }
+    saveUsers(users);
+    msgEl.className = 'doc-info-msg ok';
+    msgEl.textContent = '✅ Information save ho gayi!';
+    setTimeout(function() { msgEl.textContent = ''; }, 2500);
+  }
+    var missingProfile = !worker.profileImage;
+    var missingDoc     = !worker.documentImage;
+    var banner = document.getElementById('pendingAlert');
+    var msgEl  = document.getElementById('pendingAlertMsg');
+
+    // Highlight missing boxes
+    document.getElementById('profileDocBox').classList.toggle('needs-upload', missingProfile);
+    document.getElementById('documentDocBox').classList.toggle('needs-upload', missingDoc);
+
+    if (missingProfile || missingDoc) {
+      var missing = [];
+      if (missingProfile) missing.push('Profile Image');
+      if (missingDoc)     missing.push('Document Image');
+      msgEl.textContent = missing.join(' aur ') + ' upload nahi hai. Abhi upload karein warna profile verify nahi hoga.';
+      banner.classList.remove('hidden');
+    } else {
+      banner.classList.add('hidden');
+    }
+  
+
+  function scrollToDocuments() {
+    document.getElementById('documentsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function updateAvailUI(avail) {
+    var labels = { available: '✅ Available', working: '⏳ Working', not_available: '❌ Not Available' };
+    document.getElementById('statAvail').textContent = labels[avail] || avail;
+
+    document.getElementById('btnAvailable').className = 'avail-btn' + (avail === 'available' ? ' active-available' : '');
+    document.getElementById('btnWorking').className   = 'avail-btn' + (avail === 'working'   ? ' active-working'   : '');
+    document.getElementById('btnNotAvail').className  = 'avail-btn' + (avail === 'not_available' ? ' active-not' : '');
+  }
+
+  function setAvailability(status) {
+    var users = getUsers();
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].phone === currentWorker.phone) {
+        users[i].availability = status;
+        currentWorker.availability = status;
+        break;
+      }
+    }
+    saveUsers(users);
+    updateAvailUI(status);
+  }
+
+  function uploadImage(type, input) {
+    if (!input.files || !input.files[0]) return;
+    var file = input.files[0];
+
+    var spinnerId = type === 'profile' ? 'profileSpinner' : 'docSpinner';
+    var okId      = type === 'profile' ? 'profileOk'      : 'docOk';
+    var wrapId    = type === 'profile' ? 'profileImgWrap'  : 'docImgWrap';
+
+    document.getElementById(spinnerId).style.display = 'block';
+    document.getElementById(okId).style.display = 'none';
+
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var base64 = e.target.result;
+
+      // Save to localStorage
+      var users = getUsers();
+      for (var i = 0; i < users.length; i++) {
+        if (users[i].phone === currentWorker.phone) {
+          if (type === 'profile') {
+            users[i].profileImage = base64;
+            currentWorker.profileImage = base64;
+          } else {
+            users[i].documentImage = base64;
+            currentWorker.documentImage = base64;
+          }
+          break;
+        }
+      }
+      saveUsers(users);
+
+      // Update preview
+      var wrap = document.getElementById(wrapId);
+      wrap.innerHTML = '<img src="' + base64 + '" onclick="openModal(\'' + base64 + '\')" alt="' + type + '">';
+
+      // Update header avatar if profile
+      if (type === 'profile') {
+        document.getElementById('headerAvatar').src = base64;
+        var avatarEl = document.getElementById('profileAvatarPlaceholder');
+        if (avatarEl) avatarEl.src = base64;
+      }
+
+      // Update doc status — set to pending_review when images uploaded, not auto-verified
+      var bothUploaded = currentWorker.documentImage && currentWorker.profileImage;
+      if (bothUploaded && currentWorker.verificationStatus !== 'verified') {
+        var users2 = getUsers();
+        for (var j = 0; j < users2.length; j++) {
+          if (users2[j].phone === currentWorker.phone) {
+            users2[j].verificationStatus = 'pending_review';
+            currentWorker.verificationStatus = 'pending_review';
+            break;
+          }
+        }
+        saveUsers(users2);
+      }
+      updateDocStatusBadge(currentWorker);
+      document.getElementById('statDocStat').textContent = currentWorker.verificationStatus === 'verified' ? '✅' : currentWorker.verificationStatus === 'pending_review' ? '🔍' : '⚠️';
+
+      // Update pending banner
+      updatePendingBanner(currentWorker);
+
+      document.getElementById(spinnerId).style.display = 'none';
+      document.getElementById(okId).style.display = 'block';
+      setTimeout(function() { document.getElementById(okId).style.display = 'none'; }, 2500);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function changePassword() {
+    var oldP = document.getElementById('oldPass').value;
+    var newP = document.getElementById('newPass').value;
+    var conP = document.getElementById('confirmPass').value;
+    var msg  = document.getElementById('passMsg');
+
+    msg.className = 'err';
+    if (!oldP || !newP || !conP) { msg.textContent = '❌ Saare fields bhar karein.'; return; }
+    if (oldP !== currentWorker.password) { msg.textContent = '❌ Purana password galat hai.'; return; }
+    if (newP.length < 6) { msg.textContent = '❌ Naya password kam se kam 6 characters ka hona chahiye.'; return; }
+    if (newP !== conP) { msg.textContent = '❌ Naya password match nahi kar raha.'; return; }
+
+    var users = getUsers();
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].phone === currentWorker.phone) {
+        users[i].password = newP;
+        currentWorker.password = newP;
+        break;
+      }
+    }
+    saveUsers(users);
+
+    document.getElementById('oldPass').value = '';
+    document.getElementById('newPass').value = '';
+    document.getElementById('confirmPass').value = '';
+    msg.className = 'ok';
+    msg.textContent = '✅ Password successfully update ho gaya!';
+  }
+
+  function openModal(src) {
+    document.getElementById('modalImg').src = src;
+    document.getElementById('imgModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('imgModal').classList.remove('open');
+  }
+
+  function esc(str) {
+    return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function loadMyReviews(workerPhone) {
+    var allReviews = JSON.parse(localStorage.getItem('bharlabWorkerReviews') || '[]');
+    var myReviews = allReviews.filter(function(r){ return String(r.workerPhone) === String(workerPhone) && r.status === 'approved'; });
+    var container = document.getElementById('myReviewsList');
+
+    if (myReviews.length === 0) {
+      container.innerHTML = '<p style="color:#aaa;font-size:0.88em;text-align:center;padding:12px 0;">Abhi tak koi approved review nahi mila. Customers aapko review karenge kaam ke baad.</p>';
+      return;
+    }
+
+    var avg = (myReviews.reduce(function(s,r){ return s+r.rating; },0) / myReviews.length).toFixed(1);
+    var html = '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:10px 14px;background:#f0fdf4;border-radius:10px;">'
+      + '<span style="font-size:1.6rem;font-weight:700;color:#138808;">' + avg + '</span>'
+      + '<div><div style="color:#f59e0b;font-size:1.2em;">' + '★'.repeat(Math.round(avg)) + '☆'.repeat(5-Math.round(avg)) + '</div>'
+      + '<div style="font-size:0.8em;color:#666;">' + myReviews.length + ' review' + (myReviews.length>1?'s':'') + '</div></div>'
+      + '</div>';
+
+    html += myReviews.map(function(r) {
+      var stars = '★'.repeat(r.rating) + '☆'.repeat(5-r.rating);
+      var date = new Date(r.created_at).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'});
+      return '<div style="border:1px solid #dcfce7;border-radius:12px;padding:14px 16px;margin-bottom:10px;">'
+        + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">'
+        + '<strong style="color:#1F2937;">' + esc(r.reviewerName||'Customer') + '</strong>'
+        + '<span style="font-size:0.78em;color:#aaa;">' + date + '</span>'
+        + '</div>'
+        + '<div style="color:#f59e0b;font-size:1.1em;margin-bottom:6px;">' + stars + '</div>'
+        + '<p style="color:#555;font-size:0.88em;line-height:1.5;">' + esc(r.review_text) + '</p>'
+        + '</div>';
+    }).join('');
+
+    container.innerHTML = html;
+  }
+
+  window.acceptBooking = function(id) {
+    var bookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+    for (var i = 0; i < bookings.length; i++) {
+      if (String(bookings[i].id) === String(id)) {
+        bookings[i].status = 'accepted';
+        bookings[i].acceptedAt = new Date().toISOString();
+        break;
+      }
+    }
+    localStorage.setItem('bharlabBookings', JSON.stringify(bookings));
+    loadMyHirings(currentWorker.phone);
+    alert('✅ Booking accept kar li! Employer ko call karke confirm karo.');
+  };
+
+  window.rejectBooking = function(id) {
+    if (!confirm('Kya aap ye booking reject karna chahte hain?')) return;
+    var bookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+    for (var i = 0; i < bookings.length; i++) {
+      if (String(bookings[i].id) === String(id)) {
+        bookings[i].status = 'rejected';
+        break;
+      }
+    }
+    localStorage.setItem('bharlabBookings', JSON.stringify(bookings));
+    loadMyHirings(currentWorker.phone);
+  };
+  window.addEventListener('storage', function(e) {
+    if (e.key === 'bharlabWorkerReviews' && currentWorker) {
+      loadMyReviews(currentWorker.phone);
+    }
+    if (e.key === 'bharlabBookings' && currentWorker) {
+      loadMyHirings(currentWorker.phone);
+    }
+  });
+
+  var _hiringTab = 'present';
+
+  window.switchHiringTab = function(tab) {
+    _hiringTab = tab;
+    ['present','past','all'].forEach(function(t) {
+      var btn = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
+      if (btn) {
+        btn.style.background = t === tab ? '#22c55e' : '#fff';
+        btn.style.color      = t === tab ? '#fff'    : '#555';
+        btn.style.borderColor= t === tab ? '#22c55e' : '#d1d5db';
+      }
+    });
+    if (currentWorker) loadMyHirings(currentWorker.phone);
+  };
+
+  function loadMyHirings(workerPhone) {
+    var all = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+    var mine = all.filter(function(b){ return String(b.workerPhone) === String(workerPhone); });
+
+    // Stats badge
+    var today = new Date().toISOString().split('T')[0];
+    var present = mine.filter(function(b){ return b.workDate >= today; });
+    var past    = mine.filter(function(b){ return b.workDate < today; });
+    var badge   = document.getElementById('hiringStatBadge');
+    if (badge) badge.textContent = present.length + ' active · ' + past.length + ' past';
+
+    // Filter by tab
+    var filtered = mine;
+    if (_hiringTab === 'present') filtered = present;
+    if (_hiringTab === 'past')    filtered = past;
+
+    // Sort newest first
+    filtered = filtered.slice().sort(function(a,b){ return new Date(b.createdAt||0) - new Date(a.createdAt||0); });
+
+    var container = document.getElementById('myHiringsList');
+    if (filtered.length === 0) {
+      var msg = _hiringTab === 'present' ? 'Abhi koi active hiring nahi hai.' : _hiringTab === 'past' ? 'Koi past hiring nahi mili.' : 'Abhi tak kisi ne hire nahi kiya.';
+      container.innerHTML = '<p style="color:#aaa;font-size:0.85em;text-align:center;padding:16px 0;">' + msg + '</p>';
+      return;
+    }
+
+    container.innerHTML = filtered.map(function(b) {
+      var workDate = b.workDate ? new Date(b.workDate).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) : '—';
+      var bookedOn = b.createdAt ? new Date(b.createdAt).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) : '—';
+      var dur      = b.duration == 1 ? '1 Din' : b.duration == 7 ? '1 Hafta' : b.duration == 30 ? '1 Mahina' : (b.duration||'—') + ' Din';
+      var isActive = b.workDate >= today;
+      var bStatus = b.status || 'pending';
+      var statusBadge = bStatus === 'accepted'
+        ? '<span style="background:#dcfce7;color:#166534;padding:3px 10px;border-radius:20px;font-size:0.75em;font-weight:700;">✅ Accepted</span>'
+        : bStatus === 'rejected'
+        ? '<span style="background:#fee2e2;color:#dc2626;padding:3px 10px;border-radius:20px;font-size:0.75em;font-weight:700;">❌ Rejected</span>'
+        : isActive
+        ? '<span style="background:#fef3c7;color:#d97706;padding:3px 10px;border-radius:20px;font-size:0.75em;font-weight:700;">⏳ Pending</span>'
+        : '<span style="background:#f3f4f6;color:#6b7280;padding:3px 10px;border-radius:20px;font-size:0.75em;font-weight:700;">📋 Completed</span>';      var payBadge = b.paymentMethod === 'online'
+        ? '<span style="background:#ede9fe;color:#6c63ff;padding:3px 10px;border-radius:20px;font-size:0.75em;font-weight:700;">📱 Online ₹' + (b.advanceAmt||0) + '</span>'
+        : '<span style="background:#fef3c7;color:#d97706;padding:3px 10px;border-radius:20px;font-size:0.75em;font-weight:700;">💵 Cash</span>';
+
+      return '<div style="border:1.5px solid ' + (isActive ? '#bbf7d0' : '#e5e7eb') + ';border-radius:12px;padding:14px 16px;margin-bottom:10px;background:' + (isActive ? '#f0fdf4' : '#fafafa') + ';">'
+        + '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:6px;margin-bottom:10px;">'
+        + '<div>'
+        + '<div style="font-weight:700;color:#1F2937;font-size:0.95em;">🏢 ' + esc(b.employerName||'Customer') + '</div>'
+        + '<div style="font-size:0.75em;color:#aaa;margin-top:2px;">Booked on: ' + bookedOn + '</div>'
+        + '</div>'
+        + '<div style="display:flex;gap:6px;flex-wrap:wrap;">' + statusBadge + payBadge + '</div>'
+        + '</div>'
+        + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px;">'
+        + '<div style="background:#fff;border-radius:8px;padding:8px 10px;border:1px solid #e5e7eb;">'
+        + '<div style="font-size:0.68em;color:#888;font-weight:600;text-transform:uppercase;">📅 Kaam Ki Date</div>'
+        + '<div style="font-size:0.85em;font-weight:700;color:#138808;margin-top:2px;">' + workDate + '</div>'
+        + '</div>'
+        + '<div style="background:#fff;border-radius:8px;padding:8px 10px;border:1px solid #e5e7eb;">'
+        + '<div style="font-size:0.68em;color:#888;font-weight:600;text-transform:uppercase;">⏱️ Duration</div>'
+        + '<div style="font-size:0.85em;font-weight:700;color:#138808;margin-top:2px;">' + dur + '</div>'
+        + '</div>'
+        + '<div style="background:#fff;border-radius:8px;padding:8px 10px;border:1px solid #e5e7eb;">'
+        + '<div style="font-size:0.68em;color:#888;font-weight:600;text-transform:uppercase;">📞 Contact</div>'
+        + '<div style="font-size:0.85em;font-weight:700;color:#138808;margin-top:2px;">' + esc(b.employerPhone||'—') + '</div>'
+        + '</div>'
+        + '</div>'
+        + (b.workDetails || b.problemDetails ? '<div style="background:#fff;border-radius:8px;padding:8px 12px;border:1px solid #e5e7eb;margin-bottom:10px;font-size:0.82em;color:#555;">'
+          + (b.workDetails ? '<div><span style="color:#6c63ff;font-weight:600;">🔧 Kaam:</span> ' + esc(b.workDetails) + '</div>' : '')
+          + (b.problemDetails ? '<div style="margin-top:4px;"><span style="color:#f59e0b;font-weight:600;">📝 Problem:</span> ' + esc(b.problemDetails) + '</div>' : '')
+          + '</div>' : '')
+        + (b.employerPhone ? '<a href="tel:' + esc(b.employerPhone) + '" style="display:inline-block;background:#138808;color:#fff;padding:7px 16px;border-radius:8px;font-size:0.82em;font-weight:700;text-decoration:none;">📞 Employer ko Call Karo</a>' : '')
+        + (bStatus === 'pending' && isActive
+            ? ' <button onclick="acceptBooking(' + b.id + ')" style="background:#22c55e;color:#fff;border:none;padding:7px 16px;border-radius:8px;font-size:0.82em;font-weight:700;cursor:pointer;margin-left:6px;">✅ Accept</button>'
+            + ' <button onclick="rejectBooking(' + b.id + ')" style="background:#fee2e2;color:#dc2626;border:none;padding:7px 16px;border-radius:8px;font-size:0.82em;font-weight:700;cursor:pointer;margin-left:6px;">❌ Reject</button>'
+            : '')
+        + '</div>';
+    }).join('');
+  }
+
+  // Enter key support removed (no login screen here)
+</script>
+</body>
+</html>
