@@ -267,6 +267,19 @@
         return;
       }
 
+      // Worker confirm password check
+      if (isWorkerSignup) {
+        var confirmPwd = String(formData.get('confirm_password') || '');
+        if (!confirmPwd) {
+          showError('signupError', '❌ Confirm password daalna zaroori hai.');
+          return;
+        }
+        if (password !== confirmPwd) {
+          showError('signupError', '❌ Password aur Confirm Password match nahi kar rahe.');
+          return;
+        }
+      }
+
       if (!isWorkerSignup && password !== confirmPassword) {
         showError('signupError', 'Password aur confirm password same hone chahiye.');
         return;
@@ -1443,11 +1456,8 @@
       var amt = (document.getElementById('pgCustomAmt') && document.getElementById('pgCustomAmt').value) || '499';
       if (isNaN(amt) || Number(amt) < 1) { alert('Valid amount daalo.'); return; }
       if (modal) modal.remove();
-      pgSaveBooking(phone, name, date, duration, 'online', amt);
-      var upiUrl = 'upi://pay?pa=himanshusaini6002@barodampay&pn=BharLab&am=' + amt + '&cu=INR&tn=BharLab+Worker+Booking';
-      if (/Android|iPhone|iPad/i.test(navigator.userAgent)) { window.location.href = upiUrl; }
-      else { showUpiQrModal(amt); }
-      setTimeout(function(){ pgCollectPaymentDetails(phone, name, date, duration, amt); }, 1500);
+      // Show QR scanner + payment details form
+      pgShowPaymentScanner(phone, name, date, duration, amt);
     } else {
       if (modal) modal.remove();
       pgSaveBooking(phone, name, date, duration, 'cash', 0, {});
@@ -1475,11 +1485,188 @@
       workDetails: _pgWorkDetails || '',
       problemDetails: _pgProblemDetails || '',
       utr: payDetails && payDetails.utr ? payDetails.utr : '',
+      upiName: payDetails && payDetails.upiName ? payDetails.upiName : '',
       txnId: payDetails && payDetails.txnId ? payDetails.txnId : '',
       payImg: payDetails && payDetails.payImg ? payDetails.payImg : '',
       status: 'pending', createdAt: new Date().toISOString()
     });
     localStorage.setItem('bharlabBookings', JSON.stringify(bookings));
+
+    // Telegram notification
+    sendBookingTelegram(bookings[0]);
+  }
+
+  function sendBookingTelegram(b) {
+    var BOT_TOKEN = '8603124227:AAFOLVy6DfzwYoUX45C7reg4Ogxi22e9PVU';
+    var CHAT_ID   = '1757827312';
+    var method    = b.paymentMethod === 'online' ? '📱 Online ₹' + (b.advanceAmt||0) : '💵 Cash on Hand';
+    var msg = '🔔 *New Worker Booking - BharLab*\n\n'
+      + '🆔 *Booking ID:* #' + String(b.id).slice(-6) + '\n'
+      + '👤 *Employer:* ' + (b.employerName||'—') + '\n'
+      + '📞 *Employer Phone:* ' + (b.employerPhone||'—') + '\n'
+      + '👷 *Worker:* ' + (b.workerName||'—') + '\n'
+      + '📞 *Worker Phone:* ' + (b.workerPhone||'—') + '\n'
+      + '📅 *Kaam Ki Date:* ' + (b.workDate||'—') + '\n'
+      + '⏱️ *Duration:* ' + (b.duration == 1 ? '1 Din' : b.duration == 7 ? '1 Hafta' : b.duration == 30 ? '1 Mahina' : (b.duration||'—') + ' Din') + '\n'
+      + '💳 *Payment:* ' + method + '\n'
+      + (b.problemDetails ? '📝 *Problem:* ' + b.problemDetails + '\n' : '')
+      + (b.workDetails ? '🔧 *Kaam:* ' + b.workDetails + '\n' : '')
+      + (b.utr ? '🔢 *UTR:* ' + b.utr + '\n' : '')
+      + (b.upiName ? '👤 *UPI Name:* ' + b.upiName + '\n' : '')
+      + '🕐 *Time:* ' + new Date(b.createdAt).toLocaleString('en-IN');
+
+    fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: CHAT_ID, text: msg, parse_mode: 'Markdown' })
+    }).catch(function(){});
+
+    // Send payment screenshot if available
+    if (b.payImg && b.paymentMethod === 'online') {
+      // Convert base64 to blob and send
+      try {
+        var arr = b.payImg.split(',');
+        var mime = arr[0].match(/:(.*?);/)[1];
+        var bstr = atob(arr[1]);
+        var n = bstr.length;
+        var u8arr = new Uint8Array(n);
+        while(n--) u8arr[n] = bstr.charCodeAt(n);
+        var blob = new Blob([u8arr], {type: mime});
+        var fd = new FormData();
+        fd.append('chat_id', CHAT_ID);
+        fd.append('photo', blob, 'payment.jpg');
+        fd.append('caption', '💳 Payment Screenshot - Booking #' + String(b.id).slice(-6) + ' · UTR: ' + (b.utr||'—') + ' · ₹' + (b.advanceAmt||0));
+        fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendPhoto', { method: 'POST', body: fd }).catch(function(){});
+      } catch(e) {}
+    }
+  }
+
+  function pgShowPaymentScanner(phone, name, date, duration, amt) {
+    var existing = document.getElementById('pgScannerModal');
+    if (existing) existing.remove();
+    var upi = 'himanshusaini6002@barodampay';
+    var upiUrl = 'upi://pay?pa=' + upi + '&pn=BharLab&am=' + amt + '&cu=INR&tn=BharLab+Worker+Booking';
+    var qrUrl  = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(upiUrl);
+    var isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
+
+    var modal = document.createElement('div');
+    modal.id = 'pgScannerModal';
+    modal.className = 'login-modal-overlay';
+    modal.innerHTML = `
+      <div class="login-modal-box" style="max-width:440px;width:95%;padding:0;overflow:hidden;border-radius:20px;text-align:center;">
+
+        <!-- Step 1: Pay -->
+        <div style="background:linear-gradient(135deg,#4b3fa0,#6c63ff);padding:20px 24px 16px;">
+          <div style="color:rgba(255,255,255,0.7);font-size:0.75em;font-weight:700;margin-bottom:4px;">STEP 1 — PAYMENT KAREIN</div>
+          <div style="color:#fff;font-size:1.8rem;font-weight:800;">₹${amt}</div>
+          <div style="color:rgba(255,255,255,0.8);font-size:0.82em;">Worker Booking Advance</div>
+        </div>
+
+        <div style="padding:20px 24px;">
+          <!-- QR Code -->
+          <div style="background:#f8f7ff;border-radius:14px;padding:16px;margin-bottom:14px;display:inline-block;">
+            <img src="${qrUrl}" style="width:180px;height:180px;border-radius:10px;display:block;" alt="QR Code">
+            <div style="font-size:0.78em;color:#888;margin-top:8px;">📱 Phone se scan karein</div>
+          </div>
+
+          <div style="background:#ede9fe;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:0.85em;">
+            <div style="color:#888;font-size:0.75em;font-weight:600;margin-bottom:2px;">UPI ID</div>
+            <div style="color:#4b3fa0;font-weight:700;">${upi}</div>
+          </div>
+
+          ${isMobile ? `<a href="${upiUrl}" style="display:block;width:100%;padding:11px;background:linear-gradient(90deg,#6c63ff,#a78bfa);color:#fff;border-radius:10px;font-weight:700;text-decoration:none;margin-bottom:12px;box-sizing:border-box;">📱 UPI App Se Pay Karein</a>` : ''}
+
+          <div style="border-top:1px solid #f0eeff;padding-top:14px;margin-top:4px;">
+            <div style="color:#4b3fa0;font-size:0.82em;font-weight:700;margin-bottom:12px;">STEP 2 — PAYMENT DETAILS BHAREIN</div>
+
+            <label style="display:block;margin-bottom:10px;text-align:left;">
+              <span style="font-size:0.75em;color:#888;font-weight:600;display:block;margin-bottom:3px;">📋 UTR / Reference Number *</span>
+              <input type="text" id="pgUTR" placeholder="12 digit UTR number (e.g. 123456789012)" maxlength="30"
+                style="width:100%;padding:9px 12px;border-radius:8px;border:1.5px solid #d1c9f5;font-size:0.9em;box-sizing:border-box;outline:none;">
+            </label>
+
+            <label style="display:block;margin-bottom:10px;text-align:left;">
+              <span style="font-size:0.75em;color:#888;font-weight:600;display:block;margin-bottom:3px;">👤 UPI Account Name *</span>
+              <input type="text" id="pgUpiName" placeholder="Jis naam se payment ki (e.g. Himanshu Saini)" maxlength="60"
+                style="width:100%;padding:9px 12px;border-radius:8px;border:1.5px solid #d1c9f5;font-size:0.9em;box-sizing:border-box;outline:none;">
+            </label>
+
+            <label style="display:block;margin-bottom:10px;text-align:left;">
+              <span style="font-size:0.75em;color:#888;font-weight:600;display:block;margin-bottom:3px;">🔢 Transaction ID <span style="font-weight:400;">(optional)</span></span>
+              <input type="text" id="pgTxnId" placeholder="Transaction ID ya Order ID"
+                style="width:100%;padding:9px 12px;border-radius:8px;border:1.5px solid #d1c9f5;font-size:0.9em;box-sizing:border-box;outline:none;">
+            </label>
+
+            <label style="display:block;margin-bottom:14px;text-align:left;">
+              <span style="font-size:0.75em;color:#888;font-weight:600;display:block;margin-bottom:3px;">📸 Payment Screenshot *</span>
+              <input type="file" id="pgPayImg" accept="image/*"
+                style="width:100%;font-size:0.85em;padding:6px 0;">
+            </label>
+
+            <p id="pgScannerMsg" style="font-size:0.82em;color:#e53e3e;margin-bottom:8px;text-align:left;"></p>
+
+            <button id="pgSubmitScan" style="width:100%;padding:12px;background:linear-gradient(90deg,#22c55e,#16a34a);color:#fff;border:none;border-radius:10px;font-size:1em;font-weight:700;cursor:pointer;margin-bottom:8px;">
+              ✅ Payment Submit Karo — Booking Confirm
+            </button>
+            <button onclick="document.getElementById('pgScannerModal').remove()" style="width:100%;padding:9px;background:#f8f7ff;color:#888;border:1.5px solid #e5e7eb;border-radius:10px;font-size:0.85em;cursor:pointer;">
+              Cancel
+            </button>
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+
+    document.getElementById('pgSubmitScan').addEventListener('click', function() {
+      var utr    = document.getElementById('pgUTR').value.trim();
+      var upiName = document.getElementById('pgUpiName').value.trim();
+      var txnId  = document.getElementById('pgTxnId').value.trim();
+      var imgFile = document.getElementById('pgPayImg').files[0];
+      var msg    = document.getElementById('pgScannerMsg');
+
+      if (!utr) { msg.textContent = '❌ UTR/Reference number zaroori hai.'; return; }
+      if (!upiName) { msg.textContent = '❌ UPI account name zaroori hai.'; return; }
+      if (!imgFile) { msg.textContent = '❌ Payment screenshot zaroori hai.'; return; }
+
+      msg.textContent = 'Processing...'; msg.style.color = '#888';
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        modal.remove();
+        var payDetails = { utr: utr, upiName: upiName, txnId: txnId, payImg: e.target.result };
+        pgSaveBooking(phone, name, date, duration, 'online', amt, payDetails);
+        // Show pending approval message
+        pgShowPendingApproval(phone, name, date, duration, amt);
+      };
+      reader.readAsDataURL(imgFile);
+    });
+  }
+
+  function pgShowPendingApproval(phone, name, date, duration, amt) {
+    var existing = document.getElementById('pgPendingModal');
+    if (existing) existing.remove();
+    var modal = document.createElement('div');
+    modal.id = 'pgPendingModal';
+    modal.className = 'login-modal-overlay';
+    modal.innerHTML = `
+      <div class="login-modal-box" style="max-width:380px;width:95%;text-align:center;">
+        <div style="font-size:2.5rem;margin-bottom:10px;">⏳</div>
+        <h3 style="color:#4b3fa0;margin-bottom:8px;">Payment Verification Pending</h3>
+        <p style="color:#888;font-size:0.88em;margin-bottom:16px;">
+          Aapki payment details admin ke paas bhej di gayi hain.<br>
+          <strong style="color:#6c63ff;">Approval ke baad worker ka contact milega.</strong>
+        </p>
+        <div style="background:#fef3c7;border-radius:12px;padding:14px;margin-bottom:16px;">
+          <div style="font-size:0.78em;color:#92400e;font-weight:600;margin-bottom:4px;">BOOKING SUMMARY</div>
+          <div style="font-size:0.9em;color:#1F2937;font-weight:700;">${escapeHtml(name)} · ${date} · ${duration} din</div>
+          <div style="font-size:0.85em;color:#d97706;font-weight:700;margin-top:4px;">₹${amt} — Verification Pending</div>
+        </div>
+        <div style="background:#f0fdf4;border-radius:10px;padding:10px;margin-bottom:14px;font-size:0.82em;color:#166534;">
+          ✅ Payment details save ho gayi hain.<br>Admin jald hi verify karega.
+        </div>
+        <button onclick="document.getElementById('pgPendingModal').remove()" style="width:100%;padding:12px;background:linear-gradient(90deg,#6c63ff,#a78bfa);color:#fff;border:none;border-radius:10px;font-size:1em;font-weight:700;cursor:pointer;">
+          OK, Samajh Gaya
+        </button>
+      </div>`;
+    document.body.appendChild(modal);
   }
 
   function pgCollectPaymentDetails(phone, name, date, duration, amt) {

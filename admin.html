@@ -254,6 +254,14 @@
         <div class="stat-num" id="statBookings" style="color:#1d4ed8;">0</div>
         <div class="stat-label" style="color:#1e40af;font-weight:700;">📦 Total Bookings</div>
       </div>
+      <div class="stat-card" style="background:linear-gradient(135deg,#fefce8,#fef9c3);border:2px solid #eab308;">
+        <div class="stat-num" id="statPendingPay" style="color:#854d0e;">0</div>
+        <div class="stat-label" style="color:#854d0e;font-weight:700;">💳 Pending Payments</div>
+      </div>
+      <div class="stat-card" style="background:linear-gradient(135deg,#fff7ed,#ffedd5);border:2px solid #f97316;">
+        <div class="stat-num" id="statPendingRefunds" style="color:#ea580c;">0</div>
+        <div class="stat-label" style="color:#9a3412;font-weight:700;">💸 Refund Requests</div>
+      </div>
       <div class="stat-card" style="background:linear-gradient(135deg,#fff7ed,#ffedd5);border:2px solid #f97316;">
         <div class="stat-num" id="statPendingReviews" style="color:#ea580c;">0</div>
         <div class="stat-label" style="color:#9a3412;font-weight:700;">⭐ Pending Reviews</div>
@@ -273,6 +281,9 @@
       <button class="tab-btn" onclick="switchTab('newreg', this)" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);color:#166534;font-weight:700;border-color:#22c55e;">🆕 New Registrations</button>
       <button class="tab-btn" onclick="switchTab('pricing', this)" style="background:linear-gradient(135deg,#fdf4ff,#f3e8ff);color:#7e22ce;font-weight:700;border-color:#a855f7;">💰 Labor Pricing</button>
       <button class="tab-btn" onclick="switchTab('bookings', this)" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);color:#1d4ed8;font-weight:700;border-color:#3b82f6;">📦 Bookings</button>
+      <button class="tab-btn" onclick="switchTab('payments', this)" style="background:linear-gradient(135deg,#fefce8,#fef9c3);color:#854d0e;font-weight:700;border-color:#eab308;">💳 Payments</button>
+      <button class="tab-btn" onclick="switchTab('refunds', this)" style="background:linear-gradient(135deg,#fff7ed,#ffedd5);color:#9a3412;font-weight:700;border-color:#f97316;">💸 Refund Requests</button>
+      <button class="tab-btn" onclick="switchTab('workerpay', this)" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);color:#166534;font-weight:700;border-color:#22c55e;">👷 Worker Payments</button>
     </div>
 
     <!-- Search -->
@@ -413,6 +424,53 @@
             <tbody id="bookingsTableBody"></tbody>
           </table>
         </div>
+      </div>
+    </div>
+
+    <!-- Payments Panel -->
+    <div id="paymentsPanel" style="display:none;">
+      <div style="background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(108,99,255,0.08);overflow:hidden;">
+        <div style="padding:14px 18px;background:linear-gradient(90deg,#854d0e,#d97706);color:#fff;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <div>
+            <h3 style="font-size:1rem;margin-bottom:2px;">💳 Payment Approvals</h3>
+            <p style="font-size:0.78em;opacity:0.85;">Online payments verify karein aur approve/reject karein</p>
+          </div>
+          <span id="pendingPayCount" style="background:rgba(255,255,255,0.2);padding:3px 12px;border-radius:20px;font-size:0.82em;font-weight:700;"></span>
+        </div>
+        <div id="paymentsListWrap" style="padding:16px;"></div>
+      </div>
+    </div>
+
+    <!-- Worker Payments Panel -->
+    <div id="workerpayPanel" style="display:none;">
+      <div style="background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(108,99,255,0.08);overflow:hidden;">
+        <div style="padding:14px 18px;background:linear-gradient(90deg,#138808,#22c55e);color:#fff;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <div>
+            <h3 style="font-size:1rem;margin-bottom:2px;">👷 Worker Payment History</h3>
+            <p style="font-size:0.78em;opacity:0.85;">Worker ke hisaab se saari bookings aur payments</p>
+          </div>
+        <div style="display:flex;gap:8px;align-items:center;flex:1;max-width:320px;">
+            <input type="text" id="workerPaySearch" placeholder="🔍 Worker naam ya phone..." oninput="renderWorkerPayments()"
+              style="flex:1;padding:7px 12px;border-radius:8px;border:none;font-size:0.88em;outline:none;min-width:180px;">
+          </div>
+        </div>
+        <div id="workerPayListWrap" style="padding:16px;">
+          <p style="text-align:center;color:#aaa;padding:24px;">Upar se worker chunein</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Refund Requests Panel -->
+    <div id="refundPanel" style="display:none;">
+      <div style="background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(108,99,255,0.08);overflow:hidden;">
+        <div style="padding:14px 18px;background:linear-gradient(90deg,#ea580c,#f97316);color:#fff;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <div>
+            <h3 style="font-size:1rem;margin-bottom:2px;">💸 Refund Requests</h3>
+            <p style="font-size:0.78em;opacity:0.85;">Users ke refund requests review karein aur approve/reject karein</p>
+          </div>
+          <span id="pendingRefundCount" style="background:rgba(255,255,255,0.2);padding:3px 12px;border-radius:20px;font-size:0.82em;font-weight:700;"></span>
+        </div>
+        <div id="refundListWrap" style="padding:16px;"></div>
       </div>
     </div>
 
@@ -648,6 +706,10 @@
 
     var allBookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
     document.getElementById('statBookings').textContent = allBookings.length;
+    var pendingPay = allBookings.filter(function(b){ return b.paymentMethod === 'online' && b.utr && b.paymentStatus !== 'approved' && b.paymentStatus !== 'rejected'; }).length;
+    var pendingRefundsCount = JSON.parse(localStorage.getItem('bharlabRefunds') || '[]').filter(function(r){ return r.status === 'pending'; }).length;
+    if (document.getElementById('statPendingPay')) document.getElementById('statPendingPay').textContent = pendingPay + pendingRefundsCount;
+    if (document.getElementById('statPendingRefunds')) document.getElementById('statPendingRefunds').textContent = pendingRefundsCount;
 
     // Fetch pending reviews count from localStorage
     var allReviews = JSON.parse(localStorage.getItem('bharlabReviews') || '[]');
@@ -686,6 +748,9 @@
       document.getElementById('newregTableWrap').style.display = 'none';
       document.getElementById('pricingPanel').style.display = 'none';
       document.getElementById('bookingsPanel').style.display = 'none';
+      document.getElementById('paymentsPanel').style.display = 'none';
+      document.getElementById('workerpayPanel').style.display = 'none';
+      document.getElementById('refundPanel').style.display = 'none';
       renderMessages();
     } else if (tab === 'reviews') {
       document.getElementById('searchInput').style.display = 'none';
@@ -696,6 +761,9 @@
       document.getElementById('newregTableWrap').style.display = 'none';
       document.getElementById('pricingPanel').style.display = 'none';
       document.getElementById('bookingsPanel').style.display = 'none';
+      document.getElementById('paymentsPanel').style.display = 'none';
+      document.getElementById('workerpayPanel').style.display = 'none';
+      document.getElementById('refundPanel').style.display = 'none';
       renderReviews();
     } else if (tab === 'workerreviews') {
       document.getElementById('searchInput').style.display = 'none';
@@ -706,6 +774,9 @@
       document.getElementById('newregTableWrap').style.display = 'none';
       document.getElementById('pricingPanel').style.display = 'none';
       document.getElementById('bookingsPanel').style.display = 'none';
+      document.getElementById('paymentsPanel').style.display = 'none';
+      document.getElementById('workerpayPanel').style.display = 'none';
+      document.getElementById('refundPanel').style.display = 'none';
       renderWorkerReviews();
     } else if (tab === 'newreg') {
       document.getElementById('searchInput').style.display = 'none';
@@ -716,6 +787,9 @@
       document.getElementById('newregTableWrap').style.display = 'block';
       document.getElementById('pricingPanel').style.display = 'none';
       document.getElementById('bookingsPanel').style.display = 'none';
+      document.getElementById('paymentsPanel').style.display = 'none';
+      document.getElementById('workerpayPanel').style.display = 'none';
+      document.getElementById('refundPanel').style.display = 'none';
       renderNewReg();
     } else if (tab === 'pricing') {
       document.getElementById('searchInput').style.display = 'none';
@@ -726,6 +800,9 @@
       document.getElementById('newregTableWrap').style.display = 'none';
       document.getElementById('pricingPanel').style.display = 'block';
       document.getElementById('bookingsPanel').style.display = 'none';
+      document.getElementById('paymentsPanel').style.display = 'none';
+      document.getElementById('workerpayPanel').style.display = 'none';
+      document.getElementById('refundPanel').style.display = 'none';
       renderPricing();
     } else if (tab === 'bookings') {
       document.getElementById('searchInput').style.display = 'none';
@@ -736,7 +813,50 @@
       document.getElementById('newregTableWrap').style.display = 'none';
       document.getElementById('pricingPanel').style.display = 'none';
       document.getElementById('bookingsPanel').style.display = 'block';
+      document.getElementById('paymentsPanel').style.display = 'none';
+      document.getElementById('workerpayPanel').style.display = 'none';
+      document.getElementById('refundPanel').style.display = 'none';
       renderBookings();
+    } else if (tab === 'payments') {
+      document.getElementById('searchInput').style.display = 'none';
+      document.getElementById('userTableWrap').style.display = 'none';
+      document.getElementById('messagesTableWrap').style.display = 'none';
+      document.getElementById('reviewsTableWrap').style.display = 'none';
+      document.getElementById('workerreviewsTableWrap').style.display = 'none';
+      document.getElementById('newregTableWrap').style.display = 'none';
+      document.getElementById('pricingPanel').style.display = 'none';
+      document.getElementById('bookingsPanel').style.display = 'none';
+      document.getElementById('paymentsPanel').style.display = 'none';
+      document.getElementById('workerpayPanel').style.display = 'none';
+      document.getElementById('refundPanel').style.display = 'none';
+      document.getElementById('paymentsPanel').style.display = 'block';
+      renderPayments();
+    } else if (tab === 'refunds') {
+      document.getElementById('searchInput').style.display = 'none';
+      document.getElementById('userTableWrap').style.display = 'none';
+      document.getElementById('messagesTableWrap').style.display = 'none';
+      document.getElementById('reviewsTableWrap').style.display = 'none';
+      document.getElementById('workerreviewsTableWrap').style.display = 'none';
+      document.getElementById('newregTableWrap').style.display = 'none';
+      document.getElementById('pricingPanel').style.display = 'none';
+      document.getElementById('bookingsPanel').style.display = 'none';
+      document.getElementById('paymentsPanel').style.display = 'none';
+      document.getElementById('workerpayPanel').style.display = 'none';
+      document.getElementById('refundPanel').style.display = 'block';
+      renderRefunds();
+    } else if (tab === 'workerpay') {
+      document.getElementById('searchInput').style.display = 'none';
+      document.getElementById('userTableWrap').style.display = 'none';
+      document.getElementById('messagesTableWrap').style.display = 'none';
+      document.getElementById('reviewsTableWrap').style.display = 'none';
+      document.getElementById('workerreviewsTableWrap').style.display = 'none';
+      document.getElementById('newregTableWrap').style.display = 'none';
+      document.getElementById('pricingPanel').style.display = 'none';
+      document.getElementById('bookingsPanel').style.display = 'none';
+      document.getElementById('paymentsPanel').style.display = 'none';
+      document.getElementById('refundPanel').style.display = 'none';
+      document.getElementById('workerpayPanel').style.display = 'block';
+      renderWorkerPayments();
     } else {
       document.getElementById('searchInput').style.display = 'block';
       document.getElementById('userTableWrap').style.display = 'block';
@@ -746,6 +866,9 @@
       document.getElementById('newregTableWrap').style.display = 'none';
       document.getElementById('pricingPanel').style.display = 'none';
       document.getElementById('bookingsPanel').style.display = 'none';
+      document.getElementById('paymentsPanel').style.display = 'none';
+      document.getElementById('workerpayPanel').style.display = 'none';
+      document.getElementById('refundPanel').style.display = 'none';
       renderTable();
     }
   }
@@ -1266,6 +1389,519 @@
     setTimeout(function(){ msg.textContent = ''; }, 3000);
   }
 
+  function renderPayments() {
+    var all = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+    var cancellations = JSON.parse(localStorage.getItem('bharlabCancellations') || '[]');
+    var refunds = JSON.parse(localStorage.getItem('bharlabRefunds') || '[]');
+    var onlineBookings = all.filter(function(b){ return b.paymentMethod === 'online' && b.utr; });
+    var cashBookings   = all.filter(function(b){ return b.paymentMethod === 'cash'; });
+    var pendingOnline  = onlineBookings.filter(function(b){ return b.paymentStatus !== 'approved' && b.paymentStatus !== 'rejected'; });
+    var pendingCancel  = cancellations.filter(function(c){ return c.status === 'pending'; });
+    var pendingRefunds = refunds.filter(function(r){ return r.status === 'pending'; });
+    document.getElementById('pendingPayCount').textContent = (pendingOnline.length + pendingCancel.length + pendingRefunds.length) + ' pending';
+
+    var wrap = document.getElementById('paymentsListWrap');
+    if (!onlineBookings.length && !cashBookings.length && !cancellations.length && !refunds.length) {
+      wrap.innerHTML = '<p style="text-align:center;color:#aaa;padding:24px;">Koi payment nahi mili.</p>';
+      return;
+    }
+    var html = '';
+
+    // Refund Requests
+    if (refunds.length > 0) {
+      html += '<div style="font-size:0.82em;color:#ea580c;font-weight:700;margin-bottom:10px;padding:8px 12px;background:#fff7ed;border-radius:8px;border:1px solid #fed7aa;">💸 Refund Requests (' + refunds.length + ')</div>';
+      html += refunds.map(function(r) {
+        var rs = r.status || 'pending';
+        var rBadge = rs === 'approved' ? '<span class="badge badge-verified">✅ Approved</span>'
+          : rs === 'rejected' ? '<span class="badge" style="background:#fee2e2;color:#dc2626;">❌ Rejected</span>'
+          : '<span class="badge badge-pending">⏳ Pending</span>';
+        var bc = rs === 'pending' ? '#fed7aa' : rs === 'approved' ? '#bbf7d0' : '#fecaca';
+        var bg = rs === 'pending' ? '#fff7ed' : '#fff';
+        return '<div style="border:1.5px solid ' + bc + ';border-radius:12px;padding:14px 16px;margin-bottom:10px;background:' + bg + ';cursor:pointer;" onclick="showRefundDetail(\'' + r.id + '\')">'
+          + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px;">'
+          + '<div><strong style="color:#ea580c;">💸 Refund #' + String(r.bookingId).slice(-6) + '</strong><br>'
+          + '<span style="font-size:0.75em;color:#888;">' + new Date(r.createdAt).toLocaleString("en-IN") + '</span></div>'
+          + '<div style="display:flex;gap:6px;align-items:center;"><span style="font-weight:800;color:#ea580c;">₹' + (r.refundAmt||0) + '</span>' + rBadge + '</div>'
+          + '</div>'
+          + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">'
+          + '<div style="background:#f8f7ff;border-radius:8px;padding:8px 10px;"><div style="font-size:0.68em;color:#888;font-weight:600;">EMPLOYER</div><div style="font-size:0.82em;font-weight:700;color:#4b3fa0;">' + esc(r.employerName||'—') + '</div></div>'
+          + '<div style="background:#f8f7ff;border-radius:8px;padding:8px 10px;"><div style="font-size:0.68em;color:#888;font-weight:600;">WORKER</div><div style="font-size:0.82em;font-weight:700;color:#4b3fa0;">' + esc(r.workerName||'—') + '</div></div>'
+          + '</div>'
+          + '<div style="background:#fff7ed;border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:0.82em;color:#9a3412;"><strong>Reason:</strong> ' + esc(r.reason||'—') + '</div>'
+          + (rs === 'pending' ? '<div style="display:flex;gap:8px;">'
+            + '<button onclick="event.stopPropagation();approveRefund(\'' + r.id + '\')" style="flex:1;padding:8px;background:#dcfce7;color:#166534;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:0.85em;">✅ Approve Refund</button>'
+            + '<button onclick="event.stopPropagation();rejectRefund(\'' + r.id + '\')" style="flex:1;padding:8px;background:#fee2e2;color:#dc2626;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:0.85em;">❌ Reject</button>'
+            + '</div>' : '')
+          + '</div>';
+      }).join('');
+      html += '<hr style="margin:16px 0;border:none;border-top:2px solid #f0eeff;">';
+    }
+
+    // Cancellation Requests
+    if (cancellations.length > 0) {
+      html += '<div style="font-size:0.82em;color:#dc2626;font-weight:700;margin-bottom:10px;padding:8px 12px;background:#fee2e2;border-radius:8px;">?? Cancellation Requests (' + cancellations.length + ')</div>';
+      html += cancellations.map(function(c) {
+        var cs = c.status || 'pending';
+        var cBadge = cs === 'approved' ? '<span class="badge badge-verified">? Approved</span>'
+          : cs === 'rejected' ? '<span class="badge" style="background:#fee2e2;color:#dc2626;">? Rejected</span>'
+          : '<span class="badge badge-pending">? Pending</span>';
+        return '<div style="border:1.5px solid #fecaca;border-radius:12px;padding:14px 16px;margin-bottom:10px;background:#fff9f9;cursor:pointer;" onclick="showCancelDetail(\'' + c.id + '\')">'
+          + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">'
+          + '<div><strong style="color:#dc2626;">?? Cancellation #' + String(c.bookingId).slice(-6) + '</strong><br><span style="font-size:0.75em;color:#888;">' + new Date(c.createdAt).toLocaleString("en-IN") + '</span></div>'
+          + '<div style="display:flex;gap:6px;align-items:center;"><span style="font-weight:800;color:#dc2626;">?' + (c.amount||10) + '</span>' + cBadge + '</div>'
+          + '</div>'
+          + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px;">'
+          + '<div style="background:#f8f7ff;border-radius:8px;padding:8px 10px;"><div style="font-size:0.68em;color:#888;font-weight:600;">UTR</div><div style="font-size:0.82em;font-weight:700;color:#4b3fa0;">' + esc(c.utr||"�") + '</div></div>'
+          + '<div style="background:#f8f7ff;border-radius:8px;padding:8px 10px;"><div style="font-size:0.68em;color:#888;font-weight:600;">UPI NAME</div><div style="font-size:0.82em;font-weight:700;color:#4b3fa0;">' + esc(c.upiName||"�") + '</div></div>'
+          + '<div style="background:#f8f7ff;border-radius:8px;padding:8px 10px;"><div style="font-size:0.68em;color:#888;font-weight:600;">TXN ID</div><div style="font-size:0.82em;font-weight:700;color:#4b3fa0;">' + esc(c.txnId||"�") + '</div></div>'
+          + '</div>'
+          + (c.payImg ? '<img src="' + c.payImg + '" onclick="openModal(\'' + c.payImg + '\')" style="max-width:180px;max-height:130px;object-fit:cover;border-radius:8px;cursor:pointer;border:1px solid #e5e7eb;margin-bottom:10px;" alt="Screenshot">' : "")
+          + (cs === "pending" ? '<div style="display:flex;gap:8px;"><button onclick="event.stopPropagation();approveCancellation(\'' + c.id + '\')" style="flex:1;padding:8px;background:#dcfce7;color:#166534;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:0.85em;">? Approve & Cancel</button><button onclick="event.stopPropagation();rejectCancellation(\'' + c.id + '\')" style="flex:1;padding:8px;background:#fee2e2;color:#dc2626;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:0.85em;">? Reject</button></div>' : "")
+          + '</div>';
+      }).join('');
+      html += '<hr style="margin:16px 0;border:none;border-top:2px solid #f0eeff;">';
+    }
+
+    // Online Payments
+    if (onlineBookings.length > 0) {
+      html += '<div style="font-size:0.82em;color:#1d4ed8;font-weight:700;margin-bottom:10px;padding:8px 12px;background:#eff6ff;border-radius:8px;">?? Online Payments (' + onlineBookings.length + ')</div>';
+      html += onlineBookings.map(function(b) {
+        var created = b.createdAt ? new Date(b.createdAt).toLocaleString("en-IN") : "�";
+        var ps = b.paymentStatus || "pending";
+        var pBadge = ps === "approved" ? '<span class="badge badge-verified">? Approved</span>'
+          : ps === "rejected" ? '<span class="badge" style="background:#fee2e2;color:#dc2626;">? Rejected</span>'
+          : '<span class="badge badge-pending">? Pending</span>';
+        var bc = ps === "pending" ? "#fde68a" : ps === "approved" ? "#bbf7d0" : "#fecaca";
+        var bg = ps === "pending" ? "#fffbeb" : "#fff";
+        return '<div style="border:1.5px solid ' + bc + ';border-radius:14px;padding:16px 18px;margin-bottom:12px;background:' + bg + ';cursor:pointer;" onclick="showPaymentDetail(\'' + b.id + '\')">'
+          + '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:10px;">'
+          + '<div><div style="font-weight:700;color:#1F2937;">?? ' + esc(b.employerName||"�") + ' ? ?? ' + esc(b.workerName||"�") + '</div>'
+          + '<div style="font-size:0.75em;color:#888;">' + created + ' � #' + String(b.id).slice(-6) + '</div></div>'
+          + '<div style="display:flex;gap:6px;align-items:center;"><span style="font-weight:800;color:#4b3fa0;">?' + (b.advanceAmt||0) + '</span>' + pBadge + '</div>'
+          + '</div>'
+          + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px;">'
+          + '<div style="background:#f8f7ff;border-radius:8px;padding:8px 10px;"><div style="font-size:0.68em;color:#888;font-weight:600;">UTR</div><div style="font-size:0.82em;font-weight:700;color:#4b3fa0;">' + esc(b.utr||"�") + '</div></div>'
+          + '<div style="background:#f8f7ff;border-radius:8px;padding:8px 10px;"><div style="font-size:0.68em;color:#888;font-weight:600;">UPI NAME</div><div style="font-size:0.82em;font-weight:700;color:#4b3fa0;">' + esc(b.upiName||"�") + '</div></div>'
+          + '<div style="background:#f8f7ff;border-radius:8px;padding:8px 10px;"><div style="font-size:0.68em;color:#888;font-weight:600;">AMOUNT</div><div style="font-size:0.82em;font-weight:700;color:#166534;">?' + (b.advanceAmt||0) + '</div></div>'
+          + '</div>'
+          + (b.payImg ? '<img src="' + b.payImg + '" onclick="openModal(\'' + b.payImg + '\')" style="max-width:180px;max-height:130px;object-fit:cover;border-radius:8px;cursor:pointer;border:1px solid #e5e7eb;margin-bottom:10px;" alt="Screenshot">' : "")
+          + (ps === "pending" ? '<div style="display:flex;gap:8px;"><button onclick="event.stopPropagation();approvePayment(\'' + b.id + '\')" style="flex:1;padding:8px;background:#dcfce7;color:#166534;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:0.85em;">? Approve</button><button onclick="event.stopPropagation();rejectPayment(\'' + b.id + '\')" style="flex:1;padding:8px;background:#fee2e2;color:#dc2626;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:0.85em;">? Reject</button></div>' : "")
+          + '</div>';
+      }).join('');
+      html += '<hr style="margin:16px 0;border:none;border-top:2px solid #f0eeff;">';
+    }
+
+    // Cash Bookings
+    if (cashBookings.length > 0) {
+      html += '<div style="font-size:0.82em;color:#d97706;font-weight:700;margin-bottom:10px;padding:8px 12px;background:#fef3c7;border-radius:8px;">?? Cash Bookings (' + cashBookings.length + ')</div>';
+      html += cashBookings.map(function(b) {
+        var created = b.createdAt ? new Date(b.createdAt).toLocaleString("en-IN") : "�";
+        var date    = b.workDate ? new Date(b.workDate).toLocaleDateString("en-IN", {day:"numeric",month:"short",year:"numeric"}) : "�";
+        var dur     = b.duration == 1 ? "1 Din" : b.duration == 7 ? "1 Hafta" : b.duration == 30 ? "1 Mahina" : (b.duration||"�") + " Din";
+        var bs = b.status || "pending";
+        var sBadge = bs === "accepted" ? '<span class="badge badge-verified">? Accepted</span>'
+          : bs === "rejected" ? '<span class="badge" style="background:#fee2e2;color:#dc2626;">? Rejected</span>'
+          : '<span class="badge badge-pending">? Pending</span>';
+        return '<div style="border:1.5px solid #fde68a;border-radius:12px;padding:14px 16px;margin-bottom:10px;background:#fffbeb;cursor:pointer;" onclick="showBookingDetail(\'' + b.id + '\')">'
+          + '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:10px;">'
+          + '<div><strong>?? ' + esc(b.employerName||"�") + ' ? ?? ' + esc(b.workerName||"�") + '</strong><br>'
+          + '<span style="font-size:0.75em;color:#888;">' + created + ' � #' + String(b.id).slice(-6) + '</span></div>'
+          + '<div style="display:flex;gap:6px;align-items:center;"><span style="font-weight:800;color:#d97706;">?? Cash</span>' + sBadge + '</div>'
+          + '</div>'
+          + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px;">'
+          + '<div style="background:#fff;border-radius:8px;padding:8px 10px;border:1px solid #fde68a;"><div style="font-size:0.68em;color:#888;font-weight:600;">DATE</div><div style="font-size:0.82em;font-weight:700;color:#d97706;">' + date + '</div></div>'
+          + '<div style="background:#fff;border-radius:8px;padding:8px 10px;border:1px solid #fde68a;"><div style="font-size:0.68em;color:#888;font-weight:600;">DURATION</div><div style="font-size:0.82em;font-weight:700;color:#d97706;">' + dur + '</div></div>'
+          + '<div style="background:#fff;border-radius:8px;padding:8px 10px;border:1px solid #fde68a;"><div style="font-size:0.68em;color:#888;font-weight:600;">WORKER PHONE</div><div style="font-size:0.82em;font-weight:700;color:#d97706;">' + esc(b.workerPhone||"�") + '</div></div>'
+          + '</div>'
+          + (b.problemDetails ? '<div style="font-size:0.78em;color:#555;background:#fff;border-radius:6px;padding:6px 10px;border:1px solid #fde68a;">?? ' + esc(b.problemDetails) + '</div>' : "")
+          + '</div>';
+      }).join('');
+    }
+
+    wrap.innerHTML = html;
+  }
+
+  function renderWorkerPayments() {
+    var all = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+    var wrap = document.getElementById('workerPayListWrap');
+    var query = (document.getElementById('workerPaySearch').value || '').trim().toLowerCase();
+
+    if (!query) {
+      // Show all workers summary
+      var workers = {};
+      all.forEach(function(b) {
+        if (b.workerPhone) {
+          if (!workers[b.workerPhone]) workers[b.workerPhone] = { name: b.workerName||'—', phone: b.workerPhone, bookings: [] };
+          workers[b.workerPhone].bookings.push(b);
+        }
+      });
+      var wList = Object.values(workers);
+      if (wList.length === 0) {
+        wrap.innerHTML = '<p style="text-align:center;color:#aaa;padding:24px;">Koi booking nahi mili.</p>';
+        return;
+      }
+      wrap.innerHTML = '<p style="color:#888;font-size:0.85em;margin-bottom:12px;">👆 Worker naam ya phone se search karein</p>'
+        + wList.map(function(w) {
+            var online = w.bookings.filter(function(b){ return b.paymentMethod === 'online' && b.paymentStatus === 'approved'; });
+            var earned = online.reduce(function(s,b){ return s + (+b.advanceAmt||0); }, 0);
+            return '<div style="border:1.5px solid #e0d9ff;border-radius:10px;padding:12px 16px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;background:#f8f7ff;" onclick="document.getElementById(\'workerPaySearch\').value=\'' + w.phone + '\';renderWorkerPayments()">'
+              + '<div><strong style="color:#4b3fa0;">👷 ' + esc(w.name) + '</strong><br><span style="font-size:0.78em;color:#888;">' + w.phone + '</span></div>'
+              + '<div style="text-align:right;font-size:0.82em;">'
+              + '<div style="color:#138808;font-weight:700;">' + w.bookings.length + ' bookings</div>'
+              + (earned > 0 ? '<div style="color:#6c63ff;font-weight:700;">₹' + earned.toLocaleString('en-IN') + ' online</div>' : '')
+              + '</div>'
+              + '</div>';
+          }).join('');
+      return;
+    }
+
+    // Search by name or phone
+    var mine = all.filter(function(b) {
+      return (b.workerName||'').toLowerCase().includes(query) || (b.workerPhone||'').includes(query);
+    });
+    mine = mine.slice().sort(function(a,b){ return new Date(b.createdAt||0) - new Date(a.createdAt||0); });
+
+    if (mine.length === 0) {
+      wrap.innerHTML = '<p style="text-align:center;color:#aaa;padding:24px;">Koi booking nahi mili is worker ke liye.</p>';
+      return;
+    }
+
+    // Worker info from first booking
+    var workerName  = mine[0].workerName || '—';
+    var workerPhone = mine[0].workerPhone || '—';
+
+    // Summary stats
+    var totalOnline = mine.filter(function(b){ return b.paymentMethod === 'online' && b.paymentStatus === 'approved'; });
+    var totalCash   = mine.filter(function(b){ return b.paymentMethod === 'cash'; });
+    var totalEarned = totalOnline.reduce(function(s,b){ return s + (+b.advanceAmt||0); }, 0);
+
+    var html = '<div style="background:#f0fdf4;border-radius:10px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px;">'
+      + '<div style="font-size:2rem;">👷</div>'
+      + '<div><div style="font-weight:700;color:#138808;font-size:1rem;">' + esc(workerName) + '</div>'
+      + '<div style="font-size:0.82em;color:#888;">' + esc(workerPhone) + '</div></div>'
+      + '</div>'
+      + '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;">'
+      + '<div style="background:#f0fdf4;border-radius:10px;padding:12px;text-align:center;border:1.5px solid #bbf7d0;"><div style="font-size:1.4rem;font-weight:800;color:#138808;">' + mine.length + '</div><div style="font-size:0.75em;color:#888;">Total</div></div>'
+      + '<div style="background:#eff6ff;border-radius:10px;padding:12px;text-align:center;border:1.5px solid #bfdbfe;"><div style="font-size:1.4rem;font-weight:800;color:#1d4ed8;">' + totalOnline.length + '</div><div style="font-size:0.75em;color:#888;">Online Paid</div></div>'
+      + '<div style="background:#fef3c7;border-radius:10px;padding:12px;text-align:center;border:1.5px solid #fde68a;"><div style="font-size:1.4rem;font-weight:800;color:#d97706;">' + totalCash.length + '</div><div style="font-size:0.75em;color:#888;">Cash</div></div>'
+      + '<div style="background:#fdf4ff;border-radius:10px;padding:12px;text-align:center;border:1.5px solid #e9d5ff;"><div style="font-size:1.4rem;font-weight:800;color:#7e22ce;">₹' + totalEarned.toLocaleString('en-IN') + '</div><div style="font-size:0.75em;color:#888;">Earned</div></div>'
+      + '</div>';
+
+    html += mine.map(function(b, i) {
+      var date    = b.workDate ? new Date(b.workDate).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) : '—';
+      var created = b.createdAt ? new Date(b.createdAt).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) : '—';
+      var dur     = b.duration == 1 ? '1 Din' : b.duration == 7 ? '1 Hafta' : b.duration == 30 ? '1 Mahina' : (b.duration||'—') + ' Din';
+      var bStatus = b.status || 'pending';
+      var sBadge  = bStatus === 'accepted' ? '<span class="badge badge-verified">✅ Accepted</span>'
+        : bStatus === 'rejected' ? '<span class="badge" style="background:#fee2e2;color:#dc2626;">❌ Rejected</span>'
+        : '<span class="badge badge-pending">⏳ Pending</span>';
+      var payBadge = b.paymentMethod === 'online'
+        ? (b.paymentStatus === 'approved' ? '<span class="badge badge-verified">📱 ₹' + (b.advanceAmt||0) + '</span>'
+          : b.paymentStatus === 'rejected' ? '<span class="badge" style="background:#fee2e2;color:#dc2626;">❌ Rejected</span>'
+          : '<span class="badge badge-pending">⏳ ₹' + (b.advanceAmt||0) + '</span>')
+        : '<span class="badge" style="background:#fef3c7;color:#d97706;">💵 Cash</span>';
+      return '<div style="border:1.5px solid #e0d9ff;border-radius:12px;padding:14px 16px;margin-bottom:10px;cursor:pointer;" onclick="showBookingDetail(\'' + b.id + '\')">'
+        + '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:6px;margin-bottom:8px;">'
+        + '<div><strong style="color:#1F2937;">#' + (i+1) + ' · 👤 ' + esc(b.employerName||'—') + '</strong><br>'
+        + '<span style="font-size:0.75em;color:#888;">' + esc(b.employerPhone||'—') + ' · ' + created + '</span></div>'
+        + '<div style="display:flex;gap:6px;flex-wrap:wrap;">' + sBadge + ' ' + payBadge + '</div>'
+        + '</div>'
+        + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">'
+        + '<div style="background:#f8f7ff;border-radius:8px;padding:7px 10px;"><div style="font-size:0.68em;color:#888;font-weight:600;">DATE</div><div style="font-size:0.82em;font-weight:700;color:#4b3fa0;">' + date + '</div></div>'
+        + '<div style="background:#f8f7ff;border-radius:8px;padding:7px 10px;"><div style="font-size:0.68em;color:#888;font-weight:600;">DURATION</div><div style="font-size:0.82em;font-weight:700;color:#4b3fa0;">' + dur + '</div></div>'
+        + '<div style="background:#f8f7ff;border-radius:8px;padding:7px 10px;"><div style="font-size:0.68em;color:#888;font-weight:600;">BOOKING ID</div><div style="font-size:0.82em;font-weight:700;color:#4b3fa0;">#' + String(b.id).slice(-6) + '</div></div>'
+        + '</div>'
+        + (b.problemDetails ? '<div style="margin-top:8px;font-size:0.78em;color:#555;background:#f8f7ff;border-radius:6px;padding:6px 10px;">📝 ' + esc(b.problemDetails) + '</div>' : '')
+        + '</div>';
+    }).join('');
+
+    wrap.innerHTML = html;
+  }
+
+  window.approveCancellation = function(id) {
+    if (!confirm('Cancellation approve karein? Booking delete ho jaayegi.')) return;
+    var cancellations = JSON.parse(localStorage.getItem('bharlabCancellations') || '[]');
+    var bookingId = null;
+    for (var i = 0; i < cancellations.length; i++) {
+      if (String(cancellations[i].id) === String(id)) {
+        cancellations[i].status = 'approved';
+        bookingId = cancellations[i].bookingId;
+        break;
+      }
+    }
+    localStorage.setItem('bharlabCancellations', JSON.stringify(cancellations));
+    // Delete the booking
+    if (bookingId) {
+      var bookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+      bookings = bookings.filter(function(b){ return String(b.id) !== String(bookingId); });
+      localStorage.setItem('bharlabBookings', JSON.stringify(bookings));
+    }
+    renderPayments(); renderStats();
+    alert('✅ Cancellation approved! Booking delete ho gayi.');
+  };
+
+  window.rejectCancellation = function(id) {
+    var cancellations = JSON.parse(localStorage.getItem('bharlabCancellations') || '[]');
+    for (var i = 0; i < cancellations.length; i++) {
+      if (String(cancellations[i].id) === String(id)) { cancellations[i].status = 'rejected'; break; }
+    }
+    localStorage.setItem('bharlabCancellations', JSON.stringify(cancellations));
+    renderPayments();
+  };
+
+  window.approveRefund = function(id) {
+    if (!confirm('Refund approve karein? Booking bhi cancel ho jaayegi.')) return;
+    var refunds = JSON.parse(localStorage.getItem('bharlabRefunds') || '[]');
+    var bookingId = null;
+    for (var i = 0; i < refunds.length; i++) {
+      if (String(refunds[i].id) === String(id)) {
+        refunds[i].status = 'approved';
+        bookingId = refunds[i].bookingId;
+        break;
+      }
+    }
+    localStorage.setItem('bharlabRefunds', JSON.stringify(refunds));
+    // Cancel the booking too
+    if (bookingId) {
+      var bookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+      bookings = bookings.filter(function(b){ return String(b.id) !== String(bookingId); });
+      localStorage.setItem('bharlabBookings', JSON.stringify(bookings));
+    }
+    renderPayments(); renderStats();
+    if (document.getElementById('refundPanel') && document.getElementById('refundPanel').style.display !== 'none') renderRefunds();
+    alert('✅ Refund approved! Booking cancel ho gayi. Employer ko refund bhejein.');
+  };
+
+  window.rejectRefund = function(id) {
+    var reason = prompt('Rejection reason (optional):') || 'Refund approve nahi ho saka';
+    var refunds = JSON.parse(localStorage.getItem('bharlabRefunds') || '[]');
+    for (var i = 0; i < refunds.length; i++) {
+      if (String(refunds[i].id) === String(id)) {
+        refunds[i].status = 'rejected';
+        refunds[i].rejectReason = reason;
+        break;
+      }
+    }
+    localStorage.setItem('bharlabRefunds', JSON.stringify(refunds));
+    renderPayments();
+    if (document.getElementById('refundPanel') && document.getElementById('refundPanel').style.display !== 'none') renderRefunds();
+    renderStats();
+  };
+
+  function showRefundDetail(id) {
+    var refunds = JSON.parse(localStorage.getItem('bharlabRefunds') || '[]');
+    var r = refunds.find(function(x){ return String(x.id) === String(id); });
+    if (!r) return;
+    var rs = r.status || 'pending';
+    var rBadge = rs === 'approved' ? '<span class="badge badge-verified">✅ Approved</span>'
+      : rs === 'rejected' ? '<span class="badge" style="background:#fee2e2;color:#dc2626;">❌ Rejected</span>'
+      : '<span class="badge badge-pending">⏳ Pending</span>';
+    var existing = document.getElementById('refundDetailModal');
+    if (existing) existing.remove();
+    var modal = document.createElement('div');
+    modal.id = 'refundDetailModal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+    modal.innerHTML = '<div style="background:#fff;border-radius:20px;max-width:460px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.25);">'
+      + '<div style="background:linear-gradient(90deg,#f97316,#fb923c);padding:18px 24px;border-radius:20px 20px 0 0;position:relative;">'
+      + '<button onclick="document.getElementById(\'refundDetailModal\').remove()" style="position:absolute;top:12px;right:16px;background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;">✕</button>'
+      + '<div style="color:rgba(255,255,255,0.8);font-size:0.75em;font-weight:600;">REFUND REQUEST</div>'
+      + '<div style="color:#fff;font-size:1.2rem;font-weight:800;">#' + String(r.bookingId).slice(-6) + '</div>'
+      + '<div style="margin-top:6px;display:flex;gap:6px;align-items:center;">' + rBadge + '<span style="color:rgba(255,255,255,0.9);font-size:0.85em;font-weight:700;">₹' + (r.refundAmt||0) + '</span></div>'
+      + '</div>'
+      + '<div style="padding:20px 24px;">'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">'
+      + bField('Employer', r.employerName||'—')
+      + bField('Employer Phone', r.employerPhone||'—')
+      + bField('Worker', r.workerName||'—')
+      + bField('Worker Phone', r.workerPhone||'—')
+      + bField('Refund Amount', '₹' + (r.refundAmt||0))
+      + bField('Request Date', new Date(r.createdAt).toLocaleString('en-IN'))
+      + '</div>'
+      + '<div style="background:#fff7ed;border-radius:10px;padding:12px 14px;margin-bottom:14px;border:1px solid #fed7aa;">'
+      + '<div style="font-size:0.72em;color:#9a3412;font-weight:700;margin-bottom:4px;">📝 REASON</div>'
+      + '<div style="font-size:0.88em;color:#1F2937;">' + esc(r.reason||'—') + '</div>'
+      + '</div>'
+      + (rs === 'rejected' && r.rejectReason ? '<div style="background:#fee2e2;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:0.85em;color:#dc2626;"><strong>Reject Reason:</strong> ' + esc(r.rejectReason) + '</div>' : '')
+      + (rs === 'pending' ? '<div style="display:flex;gap:10px;">'
+        + '<button onclick="document.getElementById(\'refundDetailModal\').remove();approveRefund(\'' + r.id + '\')" style="flex:1;padding:11px;background:#dcfce7;color:#166534;border:none;border-radius:10px;font-weight:700;cursor:pointer;">✅ Approve Refund</button>'
+        + '<button onclick="document.getElementById(\'refundDetailModal\').remove();rejectRefund(\'' + r.id + '\')" style="flex:1;padding:11px;background:#fee2e2;color:#dc2626;border:none;border-radius:10px;font-weight:700;cursor:pointer;">❌ Reject</button>'
+        + '</div>' : '')
+      + '</div></div>';
+    document.body.appendChild(modal);
+    modal.addEventListener('click', function(e){ if(e.target===modal) modal.remove(); });
+  }
+
+  var _refundFilter = 'all';
+
+  window.renderRefunds = function(filter) {
+    if (filter !== undefined) _refundFilter = filter;
+    var refunds = JSON.parse(localStorage.getItem('bharlabRefunds') || '[]');
+    refunds = refunds.slice().sort(function(a,b){ return new Date(b.createdAt||0) - new Date(a.createdAt||0); });
+    var pending = refunds.filter(function(r){ return r.status === 'pending'; });
+    var wrap = document.getElementById('refundListWrap');
+    var countEl = document.getElementById('pendingRefundCount');
+    if (countEl) countEl.textContent = pending.length + ' pending';
+
+    if (refunds.length === 0) {
+      wrap.innerHTML = '<p style="text-align:center;color:#aaa;padding:32px;">Koi refund request nahi mili.</p>';
+      return;
+    }
+
+    var filterHtml = '<div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">'
+      + '<button onclick="renderRefunds(\'all\')" style="padding:6px 16px;border-radius:20px;border:2px solid #f97316;background:' + (_refundFilter==='all'?'#f97316':'#fff') + ';color:' + (_refundFilter==='all'?'#fff':'#f97316') + ';font-weight:700;cursor:pointer;font-size:0.82em;">All (' + refunds.length + ')</button>'
+      + '<button onclick="renderRefunds(\'pending\')" style="padding:6px 16px;border-radius:20px;border:2px solid #f97316;background:' + (_refundFilter==='pending'?'#f97316':'#fff') + ';color:' + (_refundFilter==='pending'?'#fff':'#f97316') + ';font-weight:700;cursor:pointer;font-size:0.82em;">⏳ Pending (' + pending.length + ')</button>'
+      + '<button onclick="renderRefunds(\'approved\')" style="padding:6px 16px;border-radius:20px;border:2px solid #22c55e;background:' + (_refundFilter==='approved'?'#22c55e':'#fff') + ';color:' + (_refundFilter==='approved'?'#fff':'#16a34a') + ';font-weight:700;cursor:pointer;font-size:0.82em;">✅ Approved (' + refunds.filter(function(r){return r.status==='approved';}).length + ')</button>'
+      + '<button onclick="renderRefunds(\'rejected\')" style="padding:6px 16px;border-radius:20px;border:2px solid #dc2626;background:' + (_refundFilter==='rejected'?'#dc2626':'#fff') + ';color:' + (_refundFilter==='rejected'?'#fff':'#dc2626') + ';font-weight:700;cursor:pointer;font-size:0.82em;">❌ Rejected (' + refunds.filter(function(r){return r.status==='rejected';}).length + ')</button>'
+      + '</div>';
+
+    var filtered = _refundFilter === 'all' ? refunds : refunds.filter(function(r){ return r.status === _refundFilter; });
+
+    var html = filtered.map(function(r) {
+      var rs = r.status || 'pending';
+      var rBadge = rs === 'approved' ? '<span class="badge badge-verified">✅ Approved</span>'
+        : rs === 'rejected' ? '<span class="badge" style="background:#fee2e2;color:#dc2626;">❌ Rejected</span>'
+        : '<span class="badge badge-pending">⏳ Pending</span>';
+      var bc = rs === 'pending' ? '#fed7aa' : rs === 'approved' ? '#bbf7d0' : '#fecaca';
+      var bg = rs === 'pending' ? '#fff7ed' : '#fff';
+      return '<div style="border:1.5px solid ' + bc + ';border-radius:14px;padding:16px 18px;margin-bottom:12px;background:' + bg + ';cursor:pointer;" onclick="showRefundDetail(\'' + r.id + '\')">'
+        + '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:12px;">'
+        + '<div><div style="font-weight:700;color:#ea580c;font-size:0.95em;">💸 Refund #' + String(r.bookingId).slice(-6) + '</div>'
+        + '<div style="font-size:0.75em;color:#888;margin-top:2px;">' + new Date(r.createdAt).toLocaleString('en-IN') + '</div></div>'
+        + '<div style="display:flex;gap:8px;align-items:center;"><span style="font-weight:800;color:#ea580c;font-size:1.1em;">₹' + (r.refundAmt||0) + '</span>' + rBadge + '</div>'
+        + '</div>'
+        + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">'
+        + '<div style="background:#f8f7ff;border-radius:8px;padding:8px 12px;"><div style="font-size:0.68em;color:#888;font-weight:600;">EMPLOYER</div><div style="font-size:0.85em;font-weight:700;color:#4b3fa0;">' + esc(r.employerName||'—') + '</div><div style="font-size:0.75em;color:#888;">' + esc(r.employerPhone||'—') + '</div></div>'
+        + '<div style="background:#f8f7ff;border-radius:8px;padding:8px 12px;"><div style="font-size:0.68em;color:#888;font-weight:600;">WORKER</div><div style="font-size:0.85em;font-weight:700;color:#4b3fa0;">' + esc(r.workerName||'—') + '</div><div style="font-size:0.75em;color:#888;">' + esc(r.workerPhone||'—') + '</div></div>'
+        + '</div>'
+        + '<div style="background:#fff7ed;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:0.82em;color:#9a3412;border:1px solid #fed7aa;"><strong>📝 Reason:</strong> ' + esc(r.reason||'—') + '</div>'
+        + (rs === 'rejected' && r.rejectReason ? '<div style="background:#fee2e2;border-radius:8px;padding:7px 12px;margin-bottom:10px;font-size:0.8em;color:#dc2626;"><strong>Reject Reason:</strong> ' + esc(r.rejectReason) + '</div>' : '')
+        + (rs === 'pending' ? '<div style="display:flex;gap:8px;" onclick="event.stopPropagation()">'
+          + '<button onclick="approveRefund(\'' + r.id + '\')" style="flex:1;padding:9px;background:#dcfce7;color:#166634;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:0.85em;">✅ Approve Refund</button>'
+          + '<button onclick="rejectRefund(\'' + r.id + '\')" style="flex:1;padding:9px;background:#fee2e2;color:#dc2626;border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:0.85em;">❌ Reject</button>'
+          + '</div>' : '')
+        + '</div>';
+    }).join('');
+
+    wrap.innerHTML = filterHtml + (html || '<p style="text-align:center;color:#aaa;padding:24px;">Is category mein koi request nahi.</p>');
+  };
+
+  function renderRefunds(filter) { window.renderRefunds(filter); }
+
+  function showCancelDetail(id) {
+    var cancellations = JSON.parse(localStorage.getItem('bharlabCancellations') || '[]');
+    var c = cancellations.find(function(x){ return String(x.id) === String(id); });
+    if (!c) return;
+    var cs = c.status || 'pending';
+    var cBadge = cs === 'approved' ? '<span class="badge badge-verified">✅ Approved</span>'
+      : cs === 'rejected' ? '<span class="badge" style="background:#fee2e2;color:#dc2626;">❌ Rejected</span>'
+      : '<span class="badge badge-pending">⏳ Pending</span>';
+    var existing = document.getElementById('cancelDetailModal');
+    if (existing) existing.remove();
+    var modal = document.createElement('div');
+    modal.id = 'cancelDetailModal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+    modal.innerHTML = '<div style="background:#fff;border-radius:20px;max-width:460px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.25);">'
+      + '<div style="background:linear-gradient(90deg,#dc2626,#ef4444);padding:18px 24px;border-radius:20px 20px 0 0;position:relative;">'
+      + '<button onclick="document.getElementById(\'cancelDetailModal\').remove()" style="position:absolute;top:12px;right:16px;background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;">✕</button>'
+      + '<div style="color:rgba(255,255,255,0.8);font-size:0.75em;font-weight:600;">CANCELLATION REQUEST</div>'
+      + '<div style="color:#fff;font-size:1.2rem;font-weight:800;">#' + String(c.bookingId).slice(-6) + '</div>'
+      + '<div style="margin-top:6px;">' + cBadge + '</div>'
+      + '</div>'
+      + '<div style="padding:20px 24px;">'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">'
+      + bField('Amount', '₹' + (c.amount||10))
+      + bField('Date', new Date(c.createdAt).toLocaleString('en-IN'))
+      + bField('UTR / Ref No.', c.utr||'—')
+      + bField('UPI Name', c.upiName||'—')
+      + bField('Transaction ID', c.txnId||'—')
+      + bField('Booking ID', '#' + String(c.bookingId).slice(-6))
+      + '</div>'
+      + (c.payImg ? '<div style="margin-bottom:14px;"><div style="font-size:0.72em;color:#888;font-weight:600;margin-bottom:6px;">📸 PAYMENT SCREENSHOT</div>'
+        + '<img src="' + c.payImg + '" onclick="openModal(\'' + c.payImg + '\')" style="max-width:100%;border-radius:10px;cursor:pointer;border:1px solid #e5e7eb;" alt="Screenshot"></div>' : '')
+      + (cs === 'pending' ? '<div style="display:flex;gap:10px;">'
+        + '<button onclick="document.getElementById(\'cancelDetailModal\').remove();approveCancellation(\'' + c.id + '\')" style="flex:1;padding:11px;background:#dcfce7;color:#166534;border:none;border-radius:10px;font-weight:700;cursor:pointer;">✅ Approve & Cancel Booking</button>'
+        + '<button onclick="document.getElementById(\'cancelDetailModal\').remove();rejectCancellation(\'' + c.id + '\')" style="flex:1;padding:11px;background:#fee2e2;color:#dc2626;border:none;border-radius:10px;font-weight:700;cursor:pointer;">❌ Reject</button>'
+        + '</div>' : '')
+      + '</div></div>';
+    document.body.appendChild(modal);
+    modal.addEventListener('click', function(e){ if(e.target===modal) modal.remove(); });
+  }
+
+  function showPaymentDetail(id) {
+    var bookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+    var b = bookings.find(function(x){ return String(x.id) === String(id); });
+    if (!b) return;
+    var ps = b.paymentStatus || 'pending';
+    var pBadge = ps === 'approved' ? '<span class="badge badge-verified">✅ Approved</span>'
+      : ps === 'rejected' ? '<span class="badge" style="background:#fee2e2;color:#dc2626;">❌ Rejected</span>'
+      : '<span class="badge badge-pending">⏳ Pending</span>';
+    var existing = document.getElementById('payDetailModal');
+    if (existing) existing.remove();
+    var modal = document.createElement('div');
+    modal.id = 'payDetailModal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+    modal.innerHTML = '<div style="background:#fff;border-radius:20px;max-width:480px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.25);">'
+      + '<div style="background:linear-gradient(90deg,#1d4ed8,#3b82f6);padding:18px 24px;border-radius:20px 20px 0 0;position:relative;">'
+      + '<button onclick="document.getElementById(\'payDetailModal\').remove()" style="position:absolute;top:12px;right:16px;background:rgba(255,255,255,0.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;">✕</button>'
+      + '<div style="color:rgba(255,255,255,0.8);font-size:0.75em;font-weight:600;">BOOKING PAYMENT</div>'
+      + '<div style="color:#fff;font-size:1.2rem;font-weight:800;">#' + String(b.id).slice(-6) + '</div>'
+      + '<div style="margin-top:6px;display:flex;gap:6px;">' + pBadge + '</div>'
+      + '</div>'
+      + '<div style="padding:20px 24px;">'
+      + '<div style="font-size:0.72em;color:#6c63ff;font-weight:700;margin-bottom:8px;">👤 EMPLOYER → 👷 WORKER</div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">'
+      + bField('Employer', b.employerName||'—')
+      + bField('Worker', b.workerName||'—')
+      + bField('Amount Paid', '₹' + (b.advanceAmt||0))
+      + bField('Kaam Ki Date', b.workDate||'—')
+      + bField('UTR / Ref No.', b.utr||'—')
+      + bField('UPI Name', b.upiName||'—')
+      + bField('Transaction ID', b.txnId||'—')
+      + bField('Booked On', b.createdAt ? new Date(b.createdAt).toLocaleString('en-IN') : '—')
+      + '</div>'
+      + (b.problemDetails ? '<div style="background:#f8f7ff;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:0.85em;"><strong style="color:#6c63ff;">📝 Problem:</strong> ' + esc(b.problemDetails) + '</div>' : '')
+      + (b.payImg ? '<div style="margin-bottom:14px;"><div style="font-size:0.72em;color:#888;font-weight:600;margin-bottom:6px;">📸 PAYMENT SCREENSHOT</div>'
+        + '<img src="' + b.payImg + '" onclick="openModal(\'' + b.payImg + '\')" style="max-width:100%;border-radius:10px;cursor:pointer;border:1px solid #e5e7eb;" alt="Screenshot"></div>' : '')
+      + (ps === 'pending' ? '<div style="display:flex;gap:10px;">'
+        + '<button onclick="document.getElementById(\'payDetailModal\').remove();approvePayment(\'' + b.id + '\')" style="flex:1;padding:11px;background:#dcfce7;color:#166534;border:none;border-radius:10px;font-weight:700;cursor:pointer;">✅ Approve</button>'
+        + '<button onclick="document.getElementById(\'payDetailModal\').remove();rejectPayment(\'' + b.id + '\')" style="flex:1;padding:11px;background:#fee2e2;color:#dc2626;border:none;border-radius:10px;font-weight:700;cursor:pointer;">❌ Reject</button>'
+        + '</div>' : '')
+      + '</div></div>';
+    document.body.appendChild(modal);
+    modal.addEventListener('click', function(e){ if(e.target===modal) modal.remove(); });
+  }
+
+  window.approvePayment = function(id) {
+    if (!confirm('Payment approve karein? Worker ka contact employer ko milega.')) return;
+    var bookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+    for (var i = 0; i < bookings.length; i++) {
+      if (String(bookings[i].id) === String(id)) {
+        bookings[i].paymentStatus = 'approved';
+        bookings[i].status = 'booked';
+        break;
+      }
+    }
+    localStorage.setItem('bharlabBookings', JSON.stringify(bookings));
+    renderPayments();
+    renderStats();
+    alert('✅ Payment approved! Employer ko worker ka contact mil jaayega.');
+  };
+
+  window.rejectPayment = function(id) {
+    var reason = prompt('Rejection reason (optional):') || 'Payment verify nahi ho saki';
+    var bookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+    for (var i = 0; i < bookings.length; i++) {
+      if (String(bookings[i].id) === String(id)) {
+        bookings[i].paymentStatus = 'rejected';
+        bookings[i].paymentRejectReason = reason;
+        break;
+      }
+    }
+    localStorage.setItem('bharlabBookings', JSON.stringify(bookings));
+    renderPayments();
+    renderStats();
+  };
+
   function renderBookings() {
     var tbody = document.getElementById('bookingsTableBody');
     var all = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
@@ -1391,6 +2027,7 @@
         + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">'
         + bField('Amount Paid', '₹' + (b.advanceAmt||0))
         + bField('UTR / Ref No.', b.utr || '—')
+        + bField('UPI Name', b.upiName || '—')
         + bField('Transaction ID', b.txnId || '—')
         + bField('Payment Method', 'Online UPI')
         + '</div>'

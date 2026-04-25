@@ -317,11 +317,41 @@
           : bStatus === 'rejected'
           ? '<span class="badge" style="background:#fee2e2;color:#dc2626;">❌ Rejected</span>'
           : '<span class="badge" style="background:#fef3c7;color:#d97706;">⏳ Pending</span>';
+
+        // Payment status badge
+        var payStatusBadge = '';
+        if (b.paymentMethod === 'online') {
+          var ps = b.paymentStatus || 'pending';
+          if (ps === 'approved') {
+            var refunds = JSON.parse(localStorage.getItem('bharlabRefunds') || '[]');
+            var existingRefund = refunds.find(function(r){ return String(r.bookingId) === String(b.id); });
+            var refundBtnHtml = '';
+            if (!existingRefund) {
+              refundBtnHtml = '<button onclick="event.stopPropagation();requestRefund(\'' + b.id + '\')" style="margin-top:6px;background:linear-gradient(90deg,#f97316,#fb923c);color:#fff;border:none;padding:7px 16px;border-radius:8px;font-size:0.82em;font-weight:700;cursor:pointer;">💸 Refund Maango & Cancel Karo</button>';
+            } else if (existingRefund.status === 'pending') {
+              refundBtnHtml = '<div style="margin-top:6px;background:#fef3c7;color:#92400e;padding:6px 12px;border-radius:8px;font-size:0.8em;font-weight:700;">⏳ Refund Request Pending — Admin review karega</div>';
+            } else if (existingRefund.status === 'approved') {
+              refundBtnHtml = '<div style="margin-top:6px;background:#dcfce7;color:#166534;padding:6px 12px;border-radius:8px;font-size:0.8em;font-weight:700;">✅ Refund Approved — ₹' + (existingRefund.refundAmt||b.advanceAmt||0) + ' wapas milega</div>';
+            } else if (existingRefund.status === 'rejected') {
+              refundBtnHtml = '<div style="margin-top:6px;background:#fee2e2;color:#dc2626;padding:6px 12px;border-radius:8px;font-size:0.8em;font-weight:700;">❌ Refund Rejected' + (existingRefund.rejectReason ? ' — ' + existingRefund.rejectReason : '') + '</div>';
+            }
+            payStatusBadge = '<span class="badge badge-green">✅ Payment Approved</span>' + refundBtnHtml;
+          } else if (ps === 'rejected') {
+            payStatusBadge = '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">'
+              + '<span class="badge" style="background:#fee2e2;color:#dc2626;">❌ Payment Rejected</span>'
+              + (b.paymentRejectReason ? '<div style="font-size:0.75em;color:#dc2626;">Reason: ' + esc(b.paymentRejectReason) + '</div>' : '')
+              + '</div>'
+              + '<button onclick="event.stopPropagation();retryPayment(\'' + b.id + '\')" style="margin-top:6px;background:linear-gradient(90deg,#6c63ff,#a78bfa);color:#fff;border:none;padding:7px 16px;border-radius:8px;font-size:0.82em;font-weight:700;cursor:pointer;">🔄 Retry Payment</button>';
+          } else {
+            payStatusBadge = '<span class="badge" style="background:#fef3c7;color:#d97706;">⏳ Payment Verification Pending</span>';
+          }
+        }
         return '<div class="hiring-item" onclick="showHiringDetail(this)" data-id="' + b.id + '" style="cursor:pointer;">'
           + '<div class="hiring-top">'
           + '<div><div class="hiring-worker">👷 ' + esc(b.workerName||'—') + '</div><div class="hiring-date">Booked: ' + created + '</div></div>'
           + '<div class="badges">' + statusBadge + ' ' + mBadge + '</div>'
           + '</div>'
+          + (b.paymentMethod === 'online' ? '<div style="margin:6px 0;">' + payStatusBadge + '</div>' : '')
           + '<div class="hiring-details">'
           + '<div class="hiring-detail-box"><div class="hd-label">📅 Kaam Ki Date</div><div class="hd-val">' + date + '</div></div>'
           + '<div class="hiring-detail-box"><div class="hd-label">⏱️ Duration</div><div class="hd-val">' + dur + '</div></div>'
@@ -333,6 +363,72 @@
           + '</div>';
       }).join('');
     }
+
+    window.requestRefund = function(bookingId) {
+      var bookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+      var b = bookings.find(function(x){ return String(x.id) === String(bookingId); });
+      if (!b) return;
+
+      var existing = document.getElementById('refundRequestModal');
+      if (existing) existing.remove();
+      var modal = document.createElement('div');
+      modal.id = 'refundRequestModal';
+      modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+      modal.innerHTML = '<div style="background:#fff;border-radius:20px;max-width:400px;width:100%;padding:0;box-shadow:0 20px 60px rgba(0,0,0,0.2);overflow:hidden;">'
+        + '<div style="background:linear-gradient(135deg,#f97316,#fb923c);padding:20px 24px;text-align:center;">'
+        + '<div style="font-size:2rem;margin-bottom:6px;">💸</div>'
+        + '<h3 style="color:#fff;margin-bottom:4px;">Refund Request</h3>'
+        + '<p style="color:rgba(255,255,255,0.85);font-size:0.82em;">Hire cancel karein aur payment refund maangein</p>'
+        + '</div>'
+        + '<div style="padding:20px 24px;">'
+        + '<div style="background:#fff7ed;border-radius:12px;padding:12px 16px;margin-bottom:16px;border:1.5px solid #fed7aa;">'
+        + '<div style="font-size:0.78em;color:#9a3412;font-weight:700;margin-bottom:4px;">📦 BOOKING DETAILS</div>'
+        + '<div style="font-size:0.88em;color:#1F2937;font-weight:600;">👷 ' + esc(b.workerName||'—') + '</div>'
+        + '<div style="font-size:0.8em;color:#888;margin-top:2px;">Amount Paid: <strong style="color:#f97316;">₹' + (b.advanceAmt||0) + '</strong></div>'
+        + '</div>'
+        + '<label style="display:block;margin-bottom:12px;">'
+        + '<span style="font-size:0.78em;color:#888;font-weight:600;display:block;margin-bottom:4px;">📝 Refund Ka Reason *</span>'
+        + '<textarea id="refundReason" rows="3" placeholder="Kyun cancel karna chahte hain? (e.g. worker nahi aaya, kaam cancel ho gaya...)" style="width:100%;padding:9px 12px;border-radius:8px;border:1.5px solid #d1c9f5;font-size:0.88em;box-sizing:border-box;outline:none;resize:none;font-family:inherit;"></textarea>'
+        + '</label>'
+        + '<p id="refundMsg" style="font-size:0.82em;color:#e53e3e;margin-bottom:8px;"></p>'
+        + '<button id="refundSubmitBtn" style="width:100%;padding:12px;background:linear-gradient(90deg,#f97316,#fb923c);color:#fff;border:none;border-radius:10px;font-size:1em;font-weight:700;cursor:pointer;margin-bottom:8px;">✅ Refund Request Bhejo</button>'
+        + '<button onclick="document.getElementById(\'refundRequestModal\').remove()" style="width:100%;padding:10px;background:#f3f4f6;color:#555;border:none;border-radius:10px;font-size:0.9em;cursor:pointer;">Wapas Jaao</button>'
+        + '</div></div>';
+      document.body.appendChild(modal);
+      modal.addEventListener('click', function(e){ if(e.target===modal) modal.remove(); });
+
+      document.getElementById('refundSubmitBtn').addEventListener('click', function() {
+        var reason = document.getElementById('refundReason').value.trim();
+        var msg = document.getElementById('refundMsg');
+        if (!reason) { msg.textContent = '❌ Reason likhna zaroori hai.'; return; }
+
+        var refunds = JSON.parse(localStorage.getItem('bharlabRefunds') || '[]');
+        refunds.unshift({
+          id: Date.now(),
+          bookingId: bookingId,
+          employerName: b.employerName || session.fullName,
+          employerPhone: b.employerPhone || session.phone,
+          workerName: b.workerName || '—',
+          workerPhone: b.workerPhone || '—',
+          refundAmt: b.advanceAmt || 0,
+          reason: reason,
+          status: 'pending',
+          createdAt: new Date().toISOString()
+        });
+        localStorage.setItem('bharlabRefunds', JSON.stringify(refunds));
+        modal.remove();
+
+        var doneModal = document.createElement('div');
+        doneModal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+        doneModal.innerHTML = '<div style="background:#fff;border-radius:20px;max-width:340px;width:100%;padding:28px 24px;text-align:center;">'
+          + '<div style="font-size:2.5rem;margin-bottom:10px;">⏳</div>'
+          + '<h3 style="color:#4b3fa0;margin-bottom:8px;">Refund Request Bheja Gaya!</h3>'
+          + '<p style="color:#888;font-size:0.88em;margin-bottom:16px;">Admin aapka request review karega aur refund approve/reject karega.<br><br>Refund amount: <strong style="color:#f97316;">₹' + (b.advanceAmt||0) + '</strong></p>'
+          + '<button onclick="this.closest(\'div\').parentElement.remove();loadPastHirings()" style="width:100%;padding:12px;background:linear-gradient(90deg,#6c63ff,#a78bfa);color:#fff;border:none;border-radius:10px;font-size:1em;font-weight:700;cursor:pointer;">OK</button>'
+          + '</div>';
+        document.body.appendChild(doneModal);
+      });
+    };
 
     window.cancelBooking = function(id) {
       var existing = document.getElementById('cancelChargeModal');
@@ -358,22 +454,93 @@
     window.proceedCancelPayment = function(id) {
       document.getElementById('cancelChargeModal').remove();
       var upiUrl = 'upi://pay?pa=himanshusaini6002@barodampay&pn=BharLab&am=10&cu=INR&tn=BharLab+Cancellation';
+      var qrUrl  = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodeURIComponent(upiUrl);
       var isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
+
       var payModal = document.createElement('div');
       payModal.id = 'cancelPayModal';
       payModal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
-      payModal.innerHTML = '<div style="background:#fff;border-radius:20px;max-width:380px;width:100%;padding:28px 24px;text-align:center;">'
-        + '<div style="font-size:2rem;margin-bottom:8px;">📱</div>'
-        + '<h3 style="margin-bottom:6px;">₹10 Pay Karein</h3>'
-        + '<p style="color:#888;font-size:0.85em;margin-bottom:14px;">UPI se ₹10 pay karein phir "Payment Ho Gayi" click karein</p>'
-        + '<div style="background:#f0fdf4;border-radius:10px;padding:10px;margin-bottom:12px;font-size:0.82em;color:#166534;font-weight:600;">UPI: himanshusaini6002@barodampay</div>'
-        + (isMobile ? '<a href="' + upiUrl + '" style="display:block;width:100%;padding:11px;background:linear-gradient(90deg,#6c63ff,#a78bfa);color:#fff;border-radius:10px;font-weight:700;text-decoration:none;margin-bottom:10px;box-sizing:border-box;">📱 UPI App Kholo</a>' : '')
-        + '<img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=' + encodeURIComponent(upiUrl) + '" style="width:130px;height:130px;border-radius:10px;margin-bottom:12px;border:1px solid #e5e7eb;display:block;margin-left:auto;margin-right:auto;">'
-        + '<button onclick="confirmCancelAfterPayment(' + id + ')" style="width:100%;padding:12px;background:#22c55e;color:#fff;border:none;border-radius:10px;font-size:1em;font-weight:700;cursor:pointer;margin-bottom:8px;">✅ Payment Ho Gayi - Cancel Karo</button>'
+      payModal.innerHTML = '<div style="background:#fff;border-radius:20px;max-width:420px;width:100%;max-height:92vh;overflow-y:auto;padding:0;">'
+        + '<div style="background:linear-gradient(135deg,#dc2626,#ef4444);padding:18px 24px;text-align:center;">'
+        + '<div style="font-size:1.6rem;margin-bottom:4px;">💳</div>'
+        + '<h3 style="color:#fff;margin-bottom:2px;">₹10 Cancellation Charge</h3>'
+        + '<p style="color:rgba(255,255,255,0.85);font-size:0.82em;">Payment karein phir details bharein</p>'
+        + '</div>'
+        + '<div style="padding:20px 24px;">'
+        + '<div style="text-align:center;margin-bottom:14px;">'
+        + '<img src="' + qrUrl + '" style="width:150px;height:150px;border-radius:10px;border:1px solid #e5e7eb;">'
+        + '<div style="font-size:0.75em;color:#888;margin-top:6px;">📱 Phone se scan karein</div>'
+        + '</div>'
+        + '<div style="background:#f8f7ff;border-radius:10px;padding:10px 14px;margin-bottom:14px;text-align:center;">'
+        + '<div style="font-size:0.72em;color:#888;font-weight:600;">UPI ID</div>'
+        + '<div style="color:#4b3fa0;font-weight:700;font-size:0.9em;">himanshusaini6002@barodampay</div>'
+        + '</div>'
+        + (isMobile ? '<a href="' + upiUrl + '" style="display:block;width:100%;padding:10px;background:linear-gradient(90deg,#6c63ff,#a78bfa);color:#fff;border-radius:10px;font-weight:700;text-decoration:none;margin-bottom:14px;box-sizing:border-box;text-align:center;">📱 UPI App Se Pay Karein</a>' : '')
+        + '<div style="border-top:1px solid #f0eeff;padding-top:14px;">'
+        + '<div style="color:#4b3fa0;font-size:0.82em;font-weight:700;margin-bottom:10px;text-align:center;">PAYMENT DETAILS BHAREIN</div>'
+        + '<label style="display:block;margin-bottom:10px;">'
+        + '<span style="font-size:0.75em;color:#888;font-weight:600;display:block;margin-bottom:3px;">📋 UTR / Reference Number *</span>'
+        + '<input type="text" id="cancelUTR" placeholder="12 digit UTR number" maxlength="30" style="width:100%;padding:9px 12px;border-radius:8px;border:1.5px solid #d1c9f5;font-size:0.9em;box-sizing:border-box;outline:none;">'
+        + '</label>'
+        + '<label style="display:block;margin-bottom:10px;">'
+        + '<span style="font-size:0.75em;color:#888;font-weight:600;display:block;margin-bottom:3px;">👤 UPI Account Name *</span>'
+        + '<input type="text" id="cancelUpiName" placeholder="Jis naam se payment ki" maxlength="60" style="width:100%;padding:9px 12px;border-radius:8px;border:1.5px solid #d1c9f5;font-size:0.9em;box-sizing:border-box;outline:none;">'
+        + '</label>'
+        + '<label style="display:block;margin-bottom:10px;">'
+        + '<span style="font-size:0.75em;color:#888;font-weight:600;display:block;margin-bottom:3px;">🔢 Transaction ID <span style="font-weight:400;">(optional)</span></span>'
+        + '<input type="text" id="cancelTxnId" placeholder="Transaction ID" style="width:100%;padding:9px 12px;border-radius:8px;border:1.5px solid #d1c9f5;font-size:0.9em;box-sizing:border-box;outline:none;">'
+        + '</label>'
+        + '<label style="display:block;margin-bottom:14px;">'
+        + '<span style="font-size:0.75em;color:#888;font-weight:600;display:block;margin-bottom:3px;">📸 Payment Screenshot *</span>'
+        + '<input type="file" id="cancelPayImg" accept="image/*" style="width:100%;font-size:0.85em;padding:6px 0;">'
+        + '</label>'
+        + '<p id="cancelPayMsg" style="font-size:0.82em;color:#e53e3e;margin-bottom:8px;"></p>'
+        + '<button id="cancelSubmitBtn" style="width:100%;padding:12px;background:linear-gradient(90deg,#dc2626,#ef4444);color:#fff;border:none;border-radius:10px;font-size:1em;font-weight:700;cursor:pointer;margin-bottom:8px;">✅ Submit & Booking Cancel Karo</button>'
         + '<button onclick="document.getElementById(\'cancelPayModal\').remove()" style="width:100%;padding:9px;background:#f3f4f6;color:#555;border:none;border-radius:10px;font-size:0.88em;cursor:pointer;">Wapas Jaao</button>'
+        + '</div>'
+        + '</div>'
         + '</div>';
       document.body.appendChild(payModal);
       payModal.addEventListener('click', function(e){ if(e.target===payModal) payModal.remove(); });
+
+      document.getElementById('cancelSubmitBtn').addEventListener('click', function() {
+        var utr     = document.getElementById('cancelUTR').value.trim();
+        var upiName = document.getElementById('cancelUpiName').value.trim();
+        var txnId   = document.getElementById('cancelTxnId').value.trim();
+        var imgFile = document.getElementById('cancelPayImg').files[0];
+        var msg     = document.getElementById('cancelPayMsg');
+
+        if (!utr)     { msg.textContent = '❌ UTR/Reference number zaroori hai.'; return; }
+        if (!upiName) { msg.textContent = '❌ UPI account name zaroori hai.'; return; }
+        if (!imgFile) { msg.textContent = '❌ Payment screenshot zaroori hai.'; return; }
+
+        msg.textContent = 'Processing...'; msg.style.color = '#888';
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          payModal.remove();
+          // Save cancellation request
+          var cancellations = JSON.parse(localStorage.getItem('bharlabCancellations') || '[]');
+          cancellations.unshift({
+            id: Date.now(), bookingId: id,
+            utr: utr, upiName: upiName, txnId: txnId, payImg: e.target.result,
+            amount: 10, status: 'pending',
+            createdAt: new Date().toISOString()
+          });
+          localStorage.setItem('bharlabCancellations', JSON.stringify(cancellations));
+
+          // Show pending message
+          var doneModal = document.createElement('div');
+          doneModal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+          doneModal.innerHTML = '<div style="background:#fff;border-radius:20px;max-width:360px;width:100%;padding:28px 24px;text-align:center;">'
+            + '<div style="font-size:2.5rem;margin-bottom:10px;">⏳</div>'
+            + '<h3 style="color:#4b3fa0;margin-bottom:8px;">Cancellation Request Bheja Gaya</h3>'
+            + '<p style="color:#888;font-size:0.88em;margin-bottom:16px;">Admin ₹10 payment verify karega.<br>Approval ke baad booking cancel ho jaayegi.</p>'
+            + '<button onclick="this.closest(\'div\').parentElement.remove()" style="width:100%;padding:12px;background:linear-gradient(90deg,#6c63ff,#a78bfa);color:#fff;border:none;border-radius:10px;font-size:1em;font-weight:700;cursor:pointer;">OK</button>'
+            + '</div>';
+          document.body.appendChild(doneModal);
+        };
+        reader.readAsDataURL(imgFile);
+      });
     };
 
     window.confirmCancelAfterPayment = function(id) {
@@ -388,6 +555,109 @@
         if (typeof renderHiringsList === 'function') renderHiringsList(window._allHirings);
       }
       alert('✅ Booking cancel ho gayi!');
+    };
+
+    window.retryPayment = function(bookingId) {
+      // Find booking details
+      var bookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+      var b = bookings.find(function(x){ return String(x.id) === String(bookingId); });
+      if (!b) return;
+
+      // Reset payment status to pending
+      for (var i = 0; i < bookings.length; i++) {
+        if (String(bookings[i].id) === String(bookingId)) {
+          bookings[i].paymentStatus = 'pending';
+          bookings[i].utr = '';
+          bookings[i].upiName = '';
+          bookings[i].txnId = '';
+          bookings[i].payImg = '';
+          bookings[i].paymentRejectReason = '';
+          break;
+        }
+      }
+      localStorage.setItem('bharlabBookings', JSON.stringify(bookings));
+
+      // Show payment scanner again
+      var upi    = 'himanshusaini6002@barodampay';
+      var amt    = b.advanceAmt || 0;
+      var upiUrl = 'upi://pay?pa=' + upi + '&pn=BharLab&am=' + amt + '&cu=INR&tn=BharLab+Worker+Booking';
+      var qrUrl  = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodeURIComponent(upiUrl);
+      var isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
+
+      var existing = document.getElementById('retryPayModal');
+      if (existing) existing.remove();
+      var modal = document.createElement('div');
+      modal.id = 'retryPayModal';
+      modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+      modal.innerHTML = '<div style="background:#fff;border-radius:20px;max-width:420px;width:100%;max-height:92vh;overflow-y:auto;">'
+        + '<div style="background:linear-gradient(135deg,#6c63ff,#a78bfa);padding:18px 24px;text-align:center;border-radius:20px 20px 0 0;">'
+        + '<div style="font-size:1.6rem;margin-bottom:4px;">🔄</div>'
+        + '<h3 style="color:#fff;margin-bottom:2px;">Retry Payment — ₹' + amt + '</h3>'
+        + '<p style="color:rgba(255,255,255,0.85);font-size:0.82em;">Sahi details ke saath dobara submit karein</p>'
+        + '</div>'
+        + '<div style="padding:20px 24px;">'
+        + '<div style="text-align:center;margin-bottom:14px;">'
+        + '<img src="' + qrUrl + '" style="width:160px;height:160px;border-radius:10px;border:1px solid #e5e7eb;">'
+        + '<div style="font-size:0.75em;color:#888;margin-top:6px;">📱 Phone se scan karein</div>'
+        + '</div>'
+        + '<div style="background:#f8f7ff;border-radius:10px;padding:10px 14px;margin-bottom:14px;text-align:center;">'
+        + '<div style="font-size:0.72em;color:#888;font-weight:600;">UPI ID</div>'
+        + '<div style="color:#4b3fa0;font-weight:700;">' + upi + '</div>'
+        + '</div>'
+        + (isMobile ? '<a href="' + upiUrl + '" style="display:block;width:100%;padding:10px;background:linear-gradient(90deg,#6c63ff,#a78bfa);color:#fff;border-radius:10px;font-weight:700;text-decoration:none;margin-bottom:14px;box-sizing:border-box;text-align:center;">📱 UPI App Se Pay Karein</a>' : '')
+        + '<div style="border-top:1px solid #f0eeff;padding-top:14px;">'
+        + '<div style="color:#4b3fa0;font-size:0.82em;font-weight:700;margin-bottom:10px;text-align:center;">PAYMENT DETAILS BHAREIN</div>'
+        + '<label style="display:block;margin-bottom:10px;">'
+        + '<span style="font-size:0.75em;color:#888;font-weight:600;display:block;margin-bottom:3px;">📋 UTR / Reference Number *</span>'
+        + '<input type="text" id="retryUTR" placeholder="12 digit UTR number" maxlength="30" style="width:100%;padding:9px 12px;border-radius:8px;border:1.5px solid #d1c9f5;font-size:0.9em;box-sizing:border-box;outline:none;">'
+        + '</label>'
+        + '<label style="display:block;margin-bottom:10px;">'
+        + '<span style="font-size:0.75em;color:#888;font-weight:600;display:block;margin-bottom:3px;">👤 UPI Account Name *</span>'
+        + '<input type="text" id="retryUpiName" placeholder="Jis naam se payment ki" maxlength="60" style="width:100%;padding:9px 12px;border-radius:8px;border:1.5px solid #d1c9f5;font-size:0.9em;box-sizing:border-box;outline:none;">'
+        + '</label>'
+        + '<label style="display:block;margin-bottom:10px;">'
+        + '<span style="font-size:0.75em;color:#888;font-weight:600;display:block;margin-bottom:3px;">🔢 Transaction ID <span style="font-weight:400;">(optional)</span></span>'
+        + '<input type="text" id="retryTxnId" placeholder="Transaction ID" style="width:100%;padding:9px 12px;border-radius:8px;border:1.5px solid #d1c9f5;font-size:0.9em;box-sizing:border-box;outline:none;">'
+        + '</label>'
+        + '<label style="display:block;margin-bottom:14px;">'
+        + '<span style="font-size:0.75em;color:#888;font-weight:600;display:block;margin-bottom:3px;">📸 Payment Screenshot *</span>'
+        + '<input type="file" id="retryPayImg" accept="image/*" style="width:100%;font-size:0.85em;padding:6px 0;">'
+        + '</label>'
+        + '<p id="retryMsg" style="font-size:0.82em;color:#e53e3e;margin-bottom:8px;"></p>'
+        + '<button id="retrySubmitBtn" style="width:100%;padding:12px;background:linear-gradient(90deg,#22c55e,#16a34a);color:#fff;border:none;border-radius:10px;font-size:1em;font-weight:700;cursor:pointer;margin-bottom:8px;">✅ Submit & Confirm</button>'
+        + '<button onclick="document.getElementById(\'retryPayModal\').remove()" style="width:100%;padding:9px;background:#f3f4f6;color:#555;border:none;border-radius:10px;font-size:0.88em;cursor:pointer;">Cancel</button>'
+        + '</div></div></div>';
+      document.body.appendChild(modal);
+      modal.addEventListener('click', function(e){ if(e.target===modal) modal.remove(); });
+
+      document.getElementById('retrySubmitBtn').addEventListener('click', function() {
+        var utr     = document.getElementById('retryUTR').value.trim();
+        var upiName = document.getElementById('retryUpiName').value.trim();
+        var txnId   = document.getElementById('retryTxnId').value.trim();
+        var imgFile = document.getElementById('retryPayImg').files[0];
+        var msg     = document.getElementById('retryMsg');
+        if (!utr)     { msg.textContent = '❌ UTR zaroori hai.'; return; }
+        if (!upiName) { msg.textContent = '❌ UPI name zaroori hai.'; return; }
+        if (!imgFile) { msg.textContent = '❌ Screenshot zaroori hai.'; return; }
+        msg.textContent = 'Processing...'; msg.style.color = '#888';
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          var bks = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+          for (var i = 0; i < bks.length; i++) {
+            if (String(bks[i].id) === String(bookingId)) {
+              bks[i].utr = utr; bks[i].upiName = upiName;
+              bks[i].txnId = txnId; bks[i].payImg = e.target.result;
+              bks[i].paymentStatus = 'pending';
+              break;
+            }
+          }
+          localStorage.setItem('bharlabBookings', JSON.stringify(bks));
+          modal.remove();
+          loadPastHirings();
+          alert('✅ Payment details submit ho gayi! Admin verify karega.');
+        };
+        reader.readAsDataURL(imgFile);
+      });
     };
 
     window.showHiringDetail = function(el) {
@@ -429,6 +699,37 @@
         + field('💳 Payment', b.paymentMethod === 'online' ? 'Online ₹' + (b.advanceAmt||0) : 'Cash on Hand')
         + field('🆔 Booking ID', '#' + String(b.id).slice(-6))
         + '</div>'
+        + (b.paymentMethod === 'online' ? (function(){
+            var ps = b.paymentStatus || 'pending';
+            var bg = ps === 'approved' ? '#f0fdf4' : ps === 'rejected' ? '#fef2f2' : '#fffbeb';
+            var bc = ps === 'approved' ? '#bbf7d0' : ps === 'rejected' ? '#fecaca' : '#fde68a';
+            var tc = ps === 'approved' ? '#166534' : ps === 'rejected' ? '#dc2626' : '#92400e';
+            var msg = ps === 'approved'
+              ? '✅ Payment Approved — Worker ka contact dekh sakte hain'
+              : ps === 'rejected'
+              ? '❌ Payment Rejected' + (b.paymentRejectReason ? '<br><span style="font-size:0.82em;color:#888;">Reason: ' + esc(b.paymentRejectReason) + '</span>' : '')
+              : '⏳ Verification Pending — Admin review kar raha hai';
+            var refundHtml = '';
+            if (ps === 'approved') {
+              var refunds = JSON.parse(localStorage.getItem('bharlabRefunds') || '[]');
+              var existingRefund = refunds.find(function(r){ return String(r.bookingId) === String(b.id); });
+              if (!existingRefund) {
+                refundHtml = '<button onclick="document.getElementById(\'hiringDetailModal\').remove();requestRefund(\'' + b.id + '\')" style="margin-top:8px;background:linear-gradient(90deg,#f97316,#fb923c);color:#fff;border:none;padding:7px 16px;border-radius:8px;font-size:0.82em;font-weight:700;cursor:pointer;width:100%;">💸 Refund Maango & Cancel Karo</button>';
+              } else if (existingRefund.status === 'pending') {
+                refundHtml = '<div style="margin-top:8px;background:#fef3c7;color:#92400e;padding:7px 12px;border-radius:8px;font-size:0.8em;font-weight:700;">⏳ Refund Request Pending</div>';
+              } else if (existingRefund.status === 'approved') {
+                refundHtml = '<div style="margin-top:8px;background:#dcfce7;color:#166534;padding:7px 12px;border-radius:8px;font-size:0.8em;font-weight:700;">✅ Refund Approved — ₹' + (existingRefund.refundAmt||b.advanceAmt||0) + ' wapas milega</div>';
+              } else if (existingRefund.status === 'rejected') {
+                refundHtml = '<div style="margin-top:8px;background:#fee2e2;color:#dc2626;padding:7px 12px;border-radius:8px;font-size:0.8em;font-weight:700;">❌ Refund Rejected' + (existingRefund.rejectReason ? ' — ' + existingRefund.rejectReason : '') + '</div>';
+              }
+            }
+            return '<div style="background:' + bg + ';border:1.5px solid ' + bc + ';border-radius:10px;padding:12px 14px;margin-bottom:14px;">'
+              + '<div style="font-size:0.72em;font-weight:700;color:' + tc + ';margin-bottom:4px;">💳 PAYMENT STATUS</div>'
+              + '<div style="font-weight:700;color:' + tc + ';font-size:0.9em;">' + msg + '</div>'
+              + (b.utr ? '<div style="font-size:0.78em;color:#888;margin-top:6px;">UTR: ' + esc(b.utr) + (b.upiName ? ' · Name: ' + esc(b.upiName) : '') + '</div>' : '')
+              + refundHtml
+              + '</div>';
+          })() : '')
         + (b.problemDetails ? '<div style="background:#f8f7ff;border-radius:10px;padding:12px 14px;margin-bottom:14px;">'
           + '<div style="font-size:0.72em;color:#6c63ff;font-weight:700;margin-bottom:4px;">📝 PROBLEM / KAAM KI ZAROORAT</div>'
           + '<div style="font-size:0.88em;color:#1F2937;">' + esc(b.problemDetails) + '</div>'
