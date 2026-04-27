@@ -130,6 +130,41 @@
     box.textContent = '';
   }
 
+  function showSuccessPopup(title, message, onClose) {
+    var existing = document.getElementById('successPopupModal');
+    if (existing) existing.remove();
+
+    var modal = document.createElement('div');
+    modal.id = 'successPopupModal';
+    modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:99999;';
+    
+    modal.innerHTML = `
+      <div style="background:#fff;border-radius:16px;padding:32px 28px;max-width:420px;width:90%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,0.25);animation:popupSlideIn 0.3s ease;">
+        <div style="font-size:3.5em;margin-bottom:12px;">✅</div>
+        <h2 style="font-size:1.5em;color:#16a34a;margin:0 0 12px 0;font-weight:700;">${escapeHtml(title)}</h2>
+        <p style="color:#555;font-size:1em;line-height:1.6;margin:0 0 24px 0;">${escapeHtml(message)}</p>
+        <button id="successPopupBtn" style="width:100%;padding:14px;background:linear-gradient(90deg,#16a34a,#22c55e);color:#fff;border:none;border-radius:10px;font-size:1.05em;font-weight:700;cursor:pointer;transition:transform 0.2s;">
+          Go to Login Page →
+        </button>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    document.getElementById('successPopupBtn').addEventListener('click', function() {
+      modal.remove();
+      if (onClose) onClose();
+    });
+
+    // Add animation keyframes
+    if (!document.getElementById('successPopupStyles')) {
+      var style = document.createElement('style');
+      style.id = 'successPopupStyles';
+      style.textContent = '@keyframes popupSlideIn { from { transform: translateY(-30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }';
+      document.head.appendChild(style);
+    }
+  }
+
   function escapeHtml(value) {
     return String(value || '')
       .replace(/&/g, '&amp;')
@@ -182,8 +217,9 @@
         || normalizedWorkerLocation.indexOf(normalizedRequestedCity) !== -1
         || normalizedRequestedCity.indexOf(normalizedWorkerLocation) !== -1;
 
-      // Pincode match - agar dono ke paas pincode hai to match karo, warna sirf city se kaam chalao
-      const pincodeMatches = !normalizedRequestedPin || !workerPin
+      // Pincode match - agar user ne pincode diya hai to strictly match karo
+      // Agar worker ka pincode nahi hai to city match pe fallback karo
+      const pincodeMatches = !normalizedRequestedPin
         ? true
         : workerPin === normalizedRequestedPin;
 
@@ -422,7 +458,10 @@
       sendRegistrationEmail(user);
 
       if (isWorkerRegisterPage) {
-        goToWorkerHome(user, false); // registration - login page pe bhejo
+        // Success popup dikhao aur phir login page pe bhejo
+        showSuccessPopup('✅ Successfully Registered!', 'Aapka worker account ban gaya hai. Ab login karein.', function() {
+          goToWorkerHome(user, false); // registration - login page pe bhejo
+        });
       } else {
         goToDashboard(user);
       }
@@ -1059,8 +1098,8 @@
 
   const searchPanel = document.querySelector('.worker-search');
   if (searchPanel) {
-    searchPanel.addEventListener('submit', function (event) {
-      event.preventDefault();
+
+    function runWorkerSearch(skipValidation) {
       const formData = new FormData(searchPanel);
       const workerType = String(formData.get('worker_type') || '').trim();
       const workDetails = String(formData.get('work_details') || '').trim();
@@ -1075,12 +1114,12 @@
       // Login check
       const session = JSON.parse(localStorage.getItem(sessionKey) || 'null');
       if (!session || !session.fullName) {
-        showLoginModal();
+        if (!skipValidation) showLoginModal();
         return;
       }
 
-      // Problem validation
-      if (!problemDetails) {
+      // Problem validation - sirf manual submit pe enforce karo
+      if (!skipValidation && !problemDetails) {
         result.hidden = false;
         result.innerHTML = '<span style="color:#e53e3e;font-weight:600;">❌ Kripya problem select karein (neeche chips mein se)</span>';
         return;
@@ -1095,11 +1134,12 @@
         const registeredMatches = getMatchingRegisteredWorkers(workerType, city, pincode);
 
         if (registeredMatches.length === 0) {
+          var areaLabel = pincode ? escapeHtml(city || 'aapke area') + ' (' + escapeHtml(pincode) + ')' : escapeHtml(city || 'aapke area');
           result.innerHTML = `
             <div class="no-service-msg">
               <span class="no-service-icon">😔</span>
-              <strong>Aapki city mein abhi ye service nahi aayi hai.</strong>
-              <p>Hum jald hi <em>${escapeHtml(city || 'aapke area')}</em> mein BharLab launch karenge. Tab tak thoda intezaar karein!</p>
+              <strong>Is pincode/city mein abhi koi verified worker nahi mila.</strong>
+              <p>Hum jald hi <em>${areaLabel}</em> mein BharLab launch karenge. Tab tak thoda intezaar karein!</p>
             </div>`;
           resultsBox.hidden = true;
           return;
@@ -1242,6 +1282,11 @@
             var cat   = btn.getAttribute('data-cat');
             _pgWorkDetails    = workDetails;
             _pgProblemDetails = problemDetails;
+            _pgCity           = city;
+            _pgPincode        = pincode;
+            _pgLandmark       = String(formData.get('landmark') || '').trim();
+            _pgAddress        = String(formData.get('address') || '').trim();
+            _pgWorkTime       = workTime || '';
             showPaymentModal(phone, name, 'call', cat);
           });
         });
@@ -1255,6 +1300,11 @@
             var cat   = btn.getAttribute('data-cat');
             _pgWorkDetails    = workDetails;
             _pgProblemDetails = problemDetails;
+            _pgCity           = city;
+            _pgPincode        = pincode;
+            _pgLandmark       = String(formData.get('landmark') || '').trim();
+            _pgAddress        = String(formData.get('address') || '').trim();
+            _pgWorkTime       = workTime || '';
             showPaymentModal(phone, name, 'hire', cat);
           });
         });
@@ -1269,7 +1319,25 @@
         });
         resultsBox.hidden = false;
       }, 700);
+    }
+
+    // Form submit pe full validation ke saath search
+    searchPanel.addEventListener('submit', function (event) {
+      event.preventDefault();
+      runWorkerSearch(false);
     });
+
+    // Pincode 6 digits hote hi auto search (skipValidation = true)
+    var livePincodeInput = document.getElementById('searchPincode');
+    if (livePincodeInput) {
+      livePincodeInput.addEventListener('input', function () {
+        var pin = this.value.replace(/\D/g, '').slice(0, 6);
+        this.value = pin;
+        if (pin.length === 6) {
+          runWorkerSearch(true);
+        }
+      });
+    }
   }
 
   // Payment Modal - Worker Book Karo (Online / Cash)
@@ -1401,6 +1469,11 @@
   var _pgDayRate = 0;
   var _pgWorkDetails = '';
   var _pgProblemDetails = '';
+  var _pgCity = '';
+  var _pgPincode = '';
+  var _pgLandmark = '';
+  var _pgAddress = '';
+  var _pgWorkTime = '';
 
   window.pgCalcTotal = function() {
     var dur = parseInt(document.getElementById('pgDuration').value) || 1;
@@ -1476,6 +1549,26 @@
       var eu = users.find(function(u){ return u.fullName === session.fullName; });
       if (eu) empPhone = eu.phone || '';
     }
+
+    // Save address to user profile for future auto-fill
+    if (session && session.phone) {
+      var users = getUsers();
+      var userIndex = users.findIndex(function(u){ return u.phone === session.phone; });
+      if (userIndex !== -1) {
+        users[userIndex].savedCity = _pgCity || users[userIndex].savedCity || '';
+        users[userIndex].savedPincode = _pgPincode || users[userIndex].savedPincode || '';
+        users[userIndex].savedLandmark = _pgLandmark || users[userIndex].savedLandmark || '';
+        users[userIndex].savedAddress = _pgAddress || users[userIndex].savedAddress || '';
+        saveUsers(users);
+        // Update session
+        session.savedCity = users[userIndex].savedCity;
+        session.savedPincode = users[userIndex].savedPincode;
+        session.savedLandmark = users[userIndex].savedLandmark;
+        session.savedAddress = users[userIndex].savedAddress;
+        setSession(session);
+      }
+    }
+
     bookings.unshift({
       id: Date.now(), workerPhone: phone, workerName: name,
       employerName: session ? session.fullName : 'Guest',
@@ -1484,6 +1577,11 @@
       paymentMethod: method, advanceAmt: amt,
       workDetails: _pgWorkDetails || '',
       problemDetails: _pgProblemDetails || '',
+      city: _pgCity || '',
+      pincode: _pgPincode || '',
+      landmark: _pgLandmark || '',
+      address: _pgAddress || '',
+      workTime: _pgWorkTime || '',
       utr: payDetails && payDetails.utr ? payDetails.utr : '',
       upiName: payDetails && payDetails.upiName ? payDetails.upiName : '',
       txnId: payDetails && payDetails.txnId ? payDetails.txnId : '',
@@ -1500,20 +1598,34 @@
     var BOT_TOKEN = '8603124227:AAFOLVy6DfzwYoUX45C7reg4Ogxi22e9PVU';
     var CHAT_ID   = '1757827312';
     var method    = b.paymentMethod === 'online' ? '📱 Online ₹' + (b.advanceAmt||0) : '💵 Cash on Hand';
+    
     var msg = '🔔 *New Worker Booking - BharLab*\n\n'
+      + '━━━━━━━━━━━━━━━━━━━━\n'
       + '🆔 *Booking ID:* #' + String(b.id).slice(-6) + '\n'
-      + '👤 *Employer:* ' + (b.employerName||'—') + '\n'
-      + '📞 *Employer Phone:* ' + (b.employerPhone||'—') + '\n'
-      + '👷 *Worker:* ' + (b.workerName||'—') + '\n'
-      + '📞 *Worker Phone:* ' + (b.workerPhone||'—') + '\n'
-      + '📅 *Kaam Ki Date:* ' + (b.workDate||'—') + '\n'
-      + '⏱️ *Duration:* ' + (b.duration == 1 ? '1 Din' : b.duration == 7 ? '1 Hafta' : b.duration == 30 ? '1 Mahina' : (b.duration||'—') + ' Din') + '\n'
-      + '💳 *Payment:* ' + method + '\n'
-      + (b.problemDetails ? '📝 *Problem:* ' + b.problemDetails + '\n' : '')
-      + (b.workDetails ? '🔧 *Kaam:* ' + b.workDetails + '\n' : '')
-      + (b.utr ? '🔢 *UTR:* ' + b.utr + '\n' : '')
-      + (b.upiName ? '👤 *UPI Name:* ' + b.upiName + '\n' : '')
-      + '🕐 *Time:* ' + new Date(b.createdAt).toLocaleString('en-IN');
+      + '━━━━━━━━━━━━━━━━━━━━\n\n'
+      + '👤 *EMPLOYER DETAILS*\n'
+      + '• Name: ' + (b.employerName||'—') + '\n'
+      + '• Phone: ' + (b.employerPhone||'—') + '\n\n'
+      + '👷 *WORKER DETAILS*\n'
+      + '• Name: ' + (b.workerName||'—') + '\n'
+      + '• Phone: ' + (b.workerPhone||'—') + '\n\n'
+      + '� *LOCATION DETAILS*\n'
+      + '• City: ' + (b.city||'—') + '\n'
+      + '• Pincode: ' + (b.pincode||'—') + '\n'
+      + (b.landmark ? '• Landmark: ' + b.landmark + '\n' : '')
+      + (b.address ? '• Full Address: ' + b.address + '\n' : '') + '\n'
+      + '📅 *WORK DETAILS*\n'
+      + '• Date: ' + (b.workDate||'—') + '\n'
+      + (b.workTime ? '• Time: ' + b.workTime + '\n' : '')
+      + '• Duration: ' + (b.duration == 1 ? '1 Din' : b.duration == 7 ? '1 Hafta' : b.duration == 30 ? '1 Mahina' : (b.duration||'—') + ' Din') + '\n'
+      + (b.workDetails ? '• Kaam: ' + b.workDetails + '\n' : '')
+      + (b.problemDetails ? '• Problem: ' + b.problemDetails + '\n' : '') + '\n'
+      + '💳 *PAYMENT DETAILS*\n'
+      + '• Method: ' + method + '\n'
+      + (b.utr ? '• UTR: ' + b.utr + '\n' : '')
+      + (b.upiName ? '• UPI Name: ' + b.upiName + '\n' : '')
+      + (b.txnId ? '• Transaction ID: ' + b.txnId + '\n' : '') + '\n'
+      + '🕐 *Booking Time:* ' + new Date(b.createdAt).toLocaleString('en-IN');
 
     fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage', {
       method: 'POST',
@@ -1999,3 +2111,27 @@
   }
 
 }());
+
+  // Auto-fill saved address on page load
+  (function autoFillSavedAddress() {
+    var session = JSON.parse(localStorage.getItem('bharlabSession') || 'null');
+    if (!session || !session.phone) return;
+
+    var cityInput = document.getElementById('searchCity');
+    var pincodeInput = document.getElementById('searchPincode');
+    var landmarkInput = document.querySelector('input[name="landmark"]');
+    var addressInput = document.getElementById('searchAddress');
+
+    if (cityInput && session.savedCity && !cityInput.value) {
+      cityInput.value = session.savedCity;
+    }
+    if (pincodeInput && session.savedPincode && !pincodeInput.value) {
+      pincodeInput.value = session.savedPincode;
+    }
+    if (landmarkInput && session.savedLandmark && !landmarkInput.value) {
+      landmarkInput.value = session.savedLandmark;
+    }
+    if (addressInput && session.savedAddress && !addressInput.value) {
+      addressInput.value = session.savedAddress;
+    }
+  })();
