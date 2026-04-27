@@ -139,6 +139,51 @@
     .qa-green  { background: #dcfce7; color: #166534; }
     .qa-orange { background: #fef3c7; color: #d97706; }
     .qa-blue   { background: #eff6ff; color: #1d4ed8; }
+
+    /* EMPLOYER NOTIFICATION BELL */
+    .emp-notif-wrap { position: relative; display: inline-flex; align-items: center; }
+    .emp-notif-btn {
+      background: rgba(255,255,255,0.18); border: none; color: #fff;
+      padding: 7px 14px; border-radius: 20px; cursor: pointer; font-size: 1.1em;
+      position: relative;
+    }
+    .emp-notif-badge {
+      position: absolute; top: -4px; right: -4px;
+      background: #ef4444; color: #fff; font-size: 0.65em; font-weight: 800;
+      min-width: 18px; height: 18px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid #4b3fa0; line-height: 1;
+    }
+    .emp-notif-badge.hidden { display: none; }
+    .emp-notif-panel {
+      position: fixed; top: 0; right: 0; width: 100%; max-width: 400px; height: 100vh;
+      background: #fff; z-index: 9999; box-shadow: -4px 0 24px rgba(0,0,0,0.15);
+      display: flex; flex-direction: column; transform: translateX(100%);
+      transition: transform 0.3s ease;
+    }
+    .emp-notif-panel.open { transform: translateX(0); }
+    .emp-notif-panel-header {
+      background: linear-gradient(90deg, #4b3fa0, #6c63ff);
+      padding: 16px 20px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .emp-notif-panel-header h3 { color: #fff; font-size: 1rem; margin: 0; }
+    .emp-notif-close-btn {
+      background: rgba(255,255,255,0.2); border: none; color: #fff;
+      width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 1.1em;
+    }
+    .emp-notif-list { flex: 1; overflow-y: auto; padding: 12px; }
+    .emp-notif-item {
+      border-radius: 14px; padding: 14px 16px; margin-bottom: 10px;
+      border: 1.5px solid #e5e7eb; background: #fff;
+    }
+    .emp-notif-item.unread { background: #f5f3ff; border-color: #c4b5fd; }
+    .emp-notif-item-title { font-weight: 700; color: #1F2937; font-size: 0.92em; margin-bottom: 4px; }
+    .emp-notif-item-msg { font-size: 0.82em; color: #555; line-height: 1.4; margin-bottom: 6px; }
+    .emp-notif-item-time { font-size: 0.72em; color: #aaa; }
+    .emp-notif-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 9998; display: none;
+    }
+    .emp-notif-overlay.open { display: block; }
   </style>
 </head>
 <body>
@@ -151,9 +196,32 @@
   </a>
   <div class="db-header-actions">
     <a href="index.html" class="btn-home">🏠 Home</a>
+    <div class="emp-notif-wrap">
+      <button class="emp-notif-btn" onclick="openEmpNotifPanel()" title="Notifications">
+        🔔
+        <span class="emp-notif-badge hidden" id="empNotifBadge">0</span>
+      </button>
+    </div>
     <button class="btn-logout" id="logoutBtn">Logout</button>
   </div>
 </header>
+
+<!-- Employer Notification Overlay -->
+<div class="emp-notif-overlay" id="empNotifOverlay" onclick="closeEmpNotifPanel()"></div>
+
+<!-- Employer Notification Panel -->
+<div class="emp-notif-panel" id="empNotifPanel">
+  <div class="emp-notif-panel-header">
+    <h3>🔔 Notifications</h3>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button onclick="empMarkAllRead()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;padding:5px 12px;border-radius:6px;font-size:0.78em;cursor:pointer;font-weight:600;">✓ Sab Read Karo</button>
+      <button class="emp-notif-close-btn" onclick="closeEmpNotifPanel()">✕</button>
+    </div>
+  </div>
+  <div class="emp-notif-list" id="empNotifList">
+    <p style="text-align:center;color:#aaa;padding:24px 0;font-size:0.88em;">Koi notification nahi hai.</p>
+  </div>
+</div>
 
 <div class="db-body">
 
@@ -216,6 +284,19 @@
         </div>
       </div>
 
+      <div class="db-card" style="margin-bottom:16px; background:linear-gradient(135deg, #fffbeb, #fef3c7); border:1.5px solid #fde68a;">
+        <h3 style="color:#d97706;">🎁 Refer & Earn</h3>
+        <p style="font-size:0.85em;color:#92400e;margin-bottom:12px;">Dost ko refer karo, dono ko ₹50 discount milega!</p>
+        <div style="background:#fff;border-radius:8px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;border:1.5px dashed #f59e0b;">
+          <span style="font-family:monospace;font-weight:bold;color:#1F2937;letter-spacing:1px;font-size:1.1em;" id="myReferralCode">—</span>
+          <button onclick="copyReferralCode()" id="copyRefBtn" style="background:#f59e0b;color:#fff;border:none;padding:5px 12px;border-radius:6px;font-size:0.8em;cursor:pointer;font-weight:bold;">Copy</button>
+        </div>
+        <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;font-size:0.9em;padding-top:10px;border-top:1px solid #fde68a;">
+          <span style="font-weight:600;color:#92400e;">Wallet Balance:</span>
+          <span style="font-weight:800;color:#166534;font-size:1.1em;" id="myWalletBalance">₹0</span>
+        </div>
+      </div>
+
       <div class="db-card">
         <h3>⚡ Quick Actions</h3>
         <div class="quick-actions">
@@ -274,6 +355,33 @@
     document.getElementById('infoPincode').textContent  = session.pincode  || '—';
     if (!session.location) document.getElementById('infoLocRow').style.display = 'none';
     if (!session.pincode)  document.getElementById('infoPincodeRow').style.display = 'none';
+
+    // Fetch fresh user data for referral code and wallet balance
+    var allUsers = JSON.parse(localStorage.getItem('bharlabUsers') || '[]');
+    var userIndex = allUsers.findIndex(function(u) { return String(u.phone) === String(session.phone); });
+    var freshUser = userIndex !== -1 ? allUsers[userIndex] : session;
+    
+    // Auto-generate referral code for legacy users who don't have one
+    if (userIndex !== -1 && !freshUser.referralCode && freshUser.phone) {
+      freshUser.referralCode = 'REF' + String(freshUser.phone).slice(-4) + Math.floor(1000 + Math.random() * 9000);
+      freshUser.walletBalance = freshUser.walletBalance || 0;
+      allUsers[userIndex] = freshUser;
+      localStorage.setItem('bharlabUsers', JSON.stringify(allUsers));
+    }
+
+    document.getElementById('myReferralCode').textContent = freshUser.referralCode || '—';
+    document.getElementById('myWalletBalance').textContent = '₹' + (freshUser.walletBalance || 0);
+
+    window.copyReferralCode = function() {
+      var code = document.getElementById('myReferralCode').textContent;
+      if (code && code !== '—') {
+        navigator.clipboard.writeText(code);
+        var btn = document.getElementById('copyRefBtn');
+        btn.textContent = 'Copied!';
+        btn.style.background = '#16a34a';
+        setTimeout(function() { btn.textContent = 'Copy'; btn.style.background = '#f59e0b'; }, 2000);
+      }
+    };
 
     // Logout
     document.getElementById('logoutBtn').addEventListener('click', function () {
@@ -358,7 +466,8 @@
           + '</div>'
           + '<div class="hiring-actions" onclick="event.stopPropagation()">'
           + '<a href="tel:' + esc(b.workerPhone||'') + '" class="btn-call">📞 Call Worker</a>'
-          + '<button onclick="cancelBooking(' + b.id + ')" class="btn-cancel">🗑 Cancel</button>'
+          + (bStatus === 'accepted' ? '<button onclick="openChat(' + b.id + ', \'' + esc(b.workerPhone) + '\', \'' + esc(b.workerName) + '\', \'employer\')" class="btn-call" style="background:#4b3fa0;margin-left:6px;border:none;">💬 Chat</button>' : '')
+          + '<button onclick="cancelBooking(' + b.id + ')" class="btn-cancel" style="margin-left:6px;">🗑 Cancel</button>'
           + '</div>'
           + '</div>';
       }).join('');
@@ -836,6 +945,120 @@
     }
 
     loadPastHirings();
+
+    // ─── EMPLOYER NOTIFICATION SYSTEM ─────────────────────────────────────────
+
+    function getEmpNotifications() {
+      var all = JSON.parse(localStorage.getItem('bharlabEmployerNotifications') || '[]');
+      return all.filter(function(n){ return String(n.employerPhone) === String(session.phone); });
+    }
+
+    function updateEmpNotifBadge() {
+      var notifs = getEmpNotifications();
+      var unread = notifs.filter(function(n){ return !n.read; }).length;
+      var badge = document.getElementById('empNotifBadge');
+      if (!badge) return;
+      if (unread > 0) {
+        badge.textContent = unread > 9 ? '9+' : unread;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function renderEmpNotifList() {
+      var notifs = getEmpNotifications();
+      var container = document.getElementById('empNotifList');
+      if (!container) return;
+      if (notifs.length === 0) {
+        container.innerHTML = '<div style="text-align:center;padding:40px 16px;"><div style="font-size:2.5rem;margin-bottom:10px;">🔔</div><p style="color:#aaa;font-size:0.88em;">Koi notification nahi hai.</p></div>';
+        return;
+      }
+      container.innerHTML = notifs.map(function(n) {
+        var timeStr = n.createdAt ? new Date(n.createdAt).toLocaleString('en-IN', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '';
+        var isAccepted = n.type === 'booking_accepted';
+        var borderColor = isAccepted ? '#86efac' : '#fca5a5';
+        var bg = isAccepted ? '#f0fdf4' : '#fff5f5';
+        return '<div class="emp-notif-item ' + (!n.read ? 'unread' : '') + '" style="border-color:' + borderColor + ';background:' + (n.read ? '#fff' : bg) + ';">'
+          + '<div class="emp-notif-item-title">' + esc(n.title) + '</div>'
+          + '<div class="emp-notif-item-msg">' + esc(n.message) + '</div>'
+          + (n.workerPhone ? '<a href="tel:' + esc(n.workerPhone) + '" style="font-size:0.78em;color:#4b3fa0;font-weight:600;text-decoration:none;display:inline-block;margin-bottom:4px;">📞 ' + esc(n.workerPhone) + '</a>' : '')
+          + '<div class="emp-notif-item-time">' + timeStr + '</div>'
+          + '</div>';
+      }).join('');
+    }
+
+    window.openEmpNotifPanel = function() {
+      var all = JSON.parse(localStorage.getItem('bharlabEmployerNotifications') || '[]');
+      var changed = false;
+      all.forEach(function(n){
+        if (String(n.employerPhone) === String(session.phone) && !n.read) {
+          n.read = true; changed = true;
+        }
+      });
+      if (changed) localStorage.setItem('bharlabEmployerNotifications', JSON.stringify(all));
+      updateEmpNotifBadge();
+      renderEmpNotifList();
+      document.getElementById('empNotifPanel').classList.add('open');
+      document.getElementById('empNotifOverlay').classList.add('open');
+    };
+
+    window.closeEmpNotifPanel = function() {
+      document.getElementById('empNotifPanel').classList.remove('open');
+      document.getElementById('empNotifOverlay').classList.remove('open');
+    };
+
+    window.empMarkAllRead = function() {
+      var all = JSON.parse(localStorage.getItem('bharlabEmployerNotifications') || '[]');
+      all.forEach(function(n){
+        if (String(n.employerPhone) === String(session.phone)) n.read = true;
+      });
+      localStorage.setItem('bharlabEmployerNotifications', JSON.stringify(all));
+      updateEmpNotifBadge();
+      renderEmpNotifList();
+    };
+
+    // Init badge on load
+    updateEmpNotifBadge();
+
+    // Listen for worker accept/reject from other tabs
+    window.addEventListener('storage', function(e) {
+      if (e.key === 'bharlabEmployerNotifications') {
+        updateEmpNotifBadge();
+        var notifs = getEmpNotifications();
+        var unread = notifs.filter(function(n){ return !n.read; });
+        if (unread.length > 0) showEmpNotifPopup(unread[0]);
+      }
+      if (e.key === 'bharlabBookings') {
+        loadPastHirings();
+      }
+    });
+
+    function showEmpNotifPopup(notif) {
+      var existing = document.getElementById('empNotifPopup');
+      if (existing) existing.remove();
+      var isAccepted = notif.type === 'booking_accepted';
+      var popup = document.createElement('div');
+      popup.id = 'empNotifPopup';
+      popup.style.cssText = 'position:fixed;top:80px;right:16px;background:#fff;border-radius:16px;padding:16px 18px;max-width:320px;width:calc(100vw - 32px);box-shadow:0 8px 32px rgba(0,0,0,0.18);z-index:9997;border-left:4px solid ' + (isAccepted ? '#22c55e' : '#ef4444') + ';animation:slideInRight 0.3s ease;';
+      popup.innerHTML = '<style>@keyframes slideInRight{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}</style>'
+        + '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">'
+        + '<div style="font-weight:700;color:#1F2937;font-size:0.92em;">' + esc(notif.title) + '</div>'
+        + '<button onclick="document.getElementById(\'empNotifPopup\').remove()" style="background:none;border:none;color:#aaa;cursor:pointer;font-size:1.1em;padding:0;line-height:1;">✕</button>'
+        + '</div>'
+        + '<div style="font-size:0.82em;color:#555;margin-bottom:10px;">' + esc(notif.message) + '</div>'
+        + '<div style="display:flex;gap:8px;">'
+        + '<button onclick="openEmpNotifPanel();document.getElementById(\'empNotifPopup\').remove();" style="flex:1;padding:8px;background:linear-gradient(90deg,#4b3fa0,#6c63ff);color:#fff;border:none;border-radius:8px;font-size:0.82em;font-weight:700;cursor:pointer;">👀 Dekho</button>'
+        + '<button onclick="document.getElementById(\'empNotifPopup\').remove()" style="flex:1;padding:8px;background:#f3f4f6;color:#555;border:none;border-radius:8px;font-size:0.82em;cursor:pointer;">Baad Mein</button>'
+        + '</div>';
+      document.body.appendChild(popup);
+      setTimeout(function(){ if(popup.parentNode) popup.remove(); }, 8000);
+    }
+
+    // Show popup for any unread notifications on page load
+    var initUnread = getEmpNotifications().filter(function(n){ return !n.read; });
+    if (initUnread.length > 0) showEmpNotifPopup(initUnread[0]);
+
   })();
 </script>
 </body>

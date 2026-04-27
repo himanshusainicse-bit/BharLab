@@ -6,101 +6,214 @@
   <title>Admin Panel - BharLab</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Segoe UI', sans-serif; background: #f0eeff; min-height: 100vh; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f1f5f9; min-height: 100vh; }
 
     /* LOGIN SCREEN */
     #loginScreen {
       display: flex; align-items: center; justify-content: center;
       min-height: 100vh;
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%);
     }
     .login-box {
-      background: #fff; border-radius: 18px; padding: 40px 36px;
-      box-shadow: 0 8px 32px rgba(108,99,255,0.13); width: 100%; max-width: 380px; text-align: center;
+      background: #fff; border-radius: 20px; padding: 44px 40px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.3); width: 100%; max-width: 400px; text-align: center;
     }
-    .login-box h2 { color: #4b3fa0; margin-bottom: 6px; font-size: 1.5rem; }
-    .login-box p { color: #888; font-size: 0.9em; margin-bottom: 24px; }
+    .login-box .login-logo { font-size: 2.5rem; margin-bottom: 8px; }
+    .login-box h2 { color: #1e1b4b; margin-bottom: 4px; font-size: 1.6rem; font-weight: 800; }
+    .login-box p { color: #94a3b8; font-size: 0.88em; margin-bottom: 28px; }
     .login-box input {
-      width: 100%; padding: 11px 14px; border-radius: 10px;
-      border: 1.5px solid #d1c9f5; font-size: 1em; margin-bottom: 14px; outline: none;
+      width: 100%; padding: 12px 16px; border-radius: 12px;
+      border: 1.5px solid #e2e8f0; font-size: 0.95em; margin-bottom: 14px; outline: none;
+      background: #f8fafc; transition: border-color 0.2s;
     }
-    .login-box input:focus { border-color: #6c63ff; }
+    .login-box input:focus { border-color: #6366f1; background: #fff; }
     .login-box button {
-      width: 100%; padding: 12px; background: linear-gradient(90deg,#6c63ff,#a78bfa);
-      color: #fff; border: none; border-radius: 10px; font-size: 1em;
-      font-weight: 600; cursor: pointer;
+      width: 100%; padding: 13px; background: linear-gradient(90deg,#6366f1,#8b5cf6);
+      color: #fff; border: none; border-radius: 12px; font-size: 1em;
+      font-weight: 700; cursor: pointer; box-shadow: 0 4px 16px rgba(99,102,241,0.35);
+      transition: transform 0.15s;
     }
-    #loginError { color: #e53e3e; font-size: 0.85em; margin-top: 10px; }
+    .login-box button:hover { transform: translateY(-1px); }
+    #loginError { color: #ef4444; font-size: 0.85em; margin-top: 12px; }
 
-    /* ADMIN PANEL */
+    /* ── ADMIN LAYOUT ── */
     #adminPanel { display: none; }
-    .admin-header {
-      background: linear-gradient(90deg,#4b3fa0,#6c63ff);
-      color: #fff; padding: 16px 28px;
+
+    .admin-layout {
+      display: flex; min-height: 100vh;
+    }
+
+    /* SIDEBAR */
+    .admin-sidebar {
+      width: 240px; flex-shrink: 0;
+      background: linear-gradient(180deg, #1e1b4b 0%, #312e81 100%);
+      display: flex; flex-direction: column;
+      position: fixed; top: 0; left: 0; height: 100vh;
+      z-index: 200; overflow-y: auto;
+      transition: transform 0.3s ease;
+    }
+    .sidebar-brand {
+      padding: 22px 20px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .sidebar-brand img { width: 38px; height: 38px; border-radius: 10px; }
+    .sidebar-brand-text { color: #fff; font-size: 1.05rem; font-weight: 800; }
+    .sidebar-brand-sub { color: rgba(255,255,255,0.5); font-size: 0.7em; display: block; margin-top: 1px; }
+
+    .sidebar-nav { flex: 1; padding: 14px 10px; }
+    .sidebar-section-label {
+      font-size: 0.65em; font-weight: 700; color: rgba(255,255,255,0.35);
+      text-transform: uppercase; letter-spacing: 0.1em;
+      padding: 10px 12px 6px;
+    }
+    .sidebar-btn {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; padding: 10px 14px; border-radius: 10px;
+      border: none; background: transparent; color: rgba(255,255,255,0.65);
+      font-size: 0.88em; font-weight: 600; cursor: pointer; text-align: left;
+      transition: all 0.18s; margin-bottom: 2px;
+    }
+    .sidebar-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .sidebar-btn.active { background: linear-gradient(90deg,#6366f1,#8b5cf6); color: #fff; box-shadow: 0 4px 12px rgba(99,102,241,0.35); }
+    .sidebar-btn .sb-icon { font-size: 1.05em; width: 20px; text-align: center; flex-shrink: 0; }
+    .sidebar-btn .sb-badge {
+      margin-left: auto; background: #ef4444; color: #fff;
+      font-size: 0.7em; font-weight: 800; padding: 2px 7px; border-radius: 20px;
+    }
+    .sidebar-btn .sb-badge.orange { background: #f97316; }
+    .sidebar-btn .sb-badge.green { background: #22c55e; }
+    .sidebar-btn .sb-badge.blue { background: #3b82f6; }
+
+    .sidebar-footer {
+      padding: 14px 10px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    .sidebar-logout-btn {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; padding: 10px 14px; border-radius: 10px;
+      border: none; background: rgba(239,68,68,0.15); color: #fca5a5;
+      font-size: 0.88em; font-weight: 600; cursor: pointer;
+      transition: background 0.18s;
+    }
+    .sidebar-logout-btn:hover { background: rgba(239,68,68,0.28); color: #fff; }
+
+    /* MAIN CONTENT */
+    .admin-main {
+      margin-left: 240px; flex: 1; display: flex; flex-direction: column; min-height: 100vh;
+    }
+
+    /* TOP BAR */
+    .admin-topbar {
+      background: #fff; padding: 14px 28px;
       display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      position: sticky; top: 0; z-index: 100;
     }
-    .admin-header h1 { font-size: 1.2rem; }
-    .admin-header button {
-      background: rgba(255,255,255,0.18); border: none; color: #fff;
-      padding: 7px 18px; border-radius: 8px; cursor: pointer; font-size: 0.9em;
+    .topbar-title { font-size: 1.1rem; font-weight: 800; color: #1e1b4b; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .topbar-settings-btn {
+      padding: 7px 16px; border-radius: 20px;
+      background: #f1f5f9; border: 1.5px solid #e2e8f0;
+      color: #475569; font-size: 0.85em; font-weight: 600; cursor: pointer;
+      transition: background 0.15s;
     }
+    .topbar-settings-btn:hover { background: #e2e8f0; }
 
-    .admin-body { padding: 24px; max-width: 1100px; margin: 0 auto; }
+    .admin-body { padding: 24px 28px; flex: 1; }
 
-    /* STATS */
-    .stats-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
+    /* STATS GRID */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 16px; margin-bottom: 28px;
+    }
     .stat-card {
-      background: #fff; border-radius: 14px; padding: 18px 24px;
-      flex: 1; min-width: 140px; box-shadow: 0 2px 12px rgba(108,99,255,0.08);
-      text-align: center;
+      background: #fff; border-radius: 16px; padding: 18px 20px;
+      box-shadow: 0 1px 8px rgba(0,0,0,0.06); border: 1.5px solid #f1f5f9;
+      transition: transform 0.2s, box-shadow 0.2s;
     }
-    .stat-card .stat-num { font-size: 2rem; font-weight: 700; color: #6c63ff; }
-    .stat-card .stat-label { font-size: 0.85em; color: #888; margin-top: 4px; }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.1); }
+    .stat-card-icon { font-size: 1.6rem; margin-bottom: 8px; }
+    .stat-card .stat-num { font-size: 2rem; font-weight: 800; color: #1e1b4b; line-height: 1; }
+    .stat-card .stat-label { font-size: 0.78em; color: #94a3b8; margin-top: 5px; font-weight: 600; }
+    .stat-card.accent-purple { border-color: #e0e7ff; background: linear-gradient(135deg,#f5f3ff,#ede9fe); }
+    .stat-card.accent-purple .stat-num { color: #6366f1; }
+    .stat-card.accent-orange { border-color: #ffedd5; background: linear-gradient(135deg,#fff7ed,#ffedd5); }
+    .stat-card.accent-orange .stat-num { color: #f97316; }
+    .stat-card.accent-green { border-color: #dcfce7; background: linear-gradient(135deg,#f0fdf4,#dcfce7); }
+    .stat-card.accent-green .stat-num { color: #16a34a; }
+    .stat-card.accent-blue { border-color: #dbeafe; background: linear-gradient(135deg,#eff6ff,#dbeafe); }
+    .stat-card.accent-blue .stat-num { color: #2563eb; }
+    .stat-card.accent-red { border-color: #fee2e2; background: linear-gradient(135deg,#fff5f5,#fee2e2); }
+    .stat-card.accent-red .stat-num { color: #dc2626; }
+    .stat-card.accent-yellow { border-color: #fef9c3; background: linear-gradient(135deg,#fefce8,#fef9c3); }
+    .stat-card.accent-yellow .stat-num { color: #ca8a04; }
 
-    /* TABS */
-    .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-    .tab-btn {
-      padding: 8px 20px; border-radius: 20px; border: 2px solid #6c63ff;
-      background: #fff; color: #6c63ff; font-weight: 600; cursor: pointer; font-size: 0.9em;
+    /* CONTENT PANEL */
+    .content-panel {
+      background: #fff; border-radius: 16px;
+      box-shadow: 0 1px 8px rgba(0,0,0,0.06); overflow: hidden;
     }
-    .tab-btn.active { background: #6c63ff; color: #fff; }
+    .panel-header {
+      padding: 16px 20px; border-bottom: 1px solid #f1f5f9;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    .panel-header h3 { font-size: 0.95rem; font-weight: 700; color: #1e1b4b; }
+
+    /* SEARCH */
+    .search-bar {
+      width: 100%; padding: 10px 16px; border-radius: 10px;
+      border: 1.5px solid #e2e8f0; font-size: 0.92em; margin-bottom: 16px; outline: none;
+      background: #f8fafc; transition: border-color 0.2s;
+    }
+    .search-bar:focus { border-color: #6366f1; background: #fff; }
 
     /* TABLE */
-    .table-wrap { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 12px rgba(108,99,255,0.08); overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88em; }
-    thead { background: linear-gradient(90deg,#6c63ff,#a78bfa); color: #fff; }
-    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid #f0eeff; }
+    .table-wrap { background: #fff; border-radius: 0; overflow: hidden; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86em; }
+    thead { background: linear-gradient(90deg,#1e1b4b,#4338ca); color: #fff; }
+    th { padding: 12px 14px; text-align: left; font-weight: 600; font-size: 0.82em; text-transform: uppercase; letter-spacing: 0.04em; }
+    td { padding: 11px 14px; border-bottom: 1px solid #f1f5f9; color: #374151; }
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background: #f8f7ff; }
+    tr:hover td { background: #f8fafc; }
     .badge {
       display: inline-block; padding: 3px 10px; border-radius: 20px;
-      font-size: 0.8em; font-weight: 600;
+      font-size: 0.78em; font-weight: 700;
     }
-    .badge-worker { background: #ede9fe; color: #6c63ff; }
+    .badge-worker { background: #ede9fe; color: #6366f1; }
     .badge-member { background: #dcfce7; color: #16a34a; }
     .badge-pending { background: #fef3c7; color: #d97706; }
     .badge-verified { background: #dcfce7; color: #16a34a; }
 
-    /* SEARCH */
-    .search-bar {
-      width: 100%; padding: 10px 14px; border-radius: 10px;
-      border: 1.5px solid #d1c9f5; font-size: 0.95em; margin-bottom: 16px; outline: none;
+    /* TABS (hidden — replaced by sidebar) */
+    .tabs { display: none; }
+
+    /* CATEGORY FILTER */
+    #categoryFilterWrap {
+      padding: 0 20px 14px;
     }
-    .search-bar:focus { border-color: #6c63ff; }
+    #categoryFilterWrap label { font-size: 0.88em; color: #475569; font-weight: 600; margin-right: 10px; }
+    #categoryFilter {
+      padding: 8px 14px; border-radius: 10px; border: 1.5px solid #e2e8f0;
+      font-size: 0.88em; outline: none; background: #f8fafc; cursor: pointer;
+    }
+    #categoryFilter:focus { border-color: #6366f1; }
 
     /* DELETE BTN */
     .del-btn {
       background: #fee2e2; color: #dc2626; border: none;
-      padding: 4px 12px; border-radius: 6px; cursor: pointer; font-size: 0.82em; font-weight: 600;
+      padding: 5px 12px; border-radius: 8px; cursor: pointer; font-size: 0.8em; font-weight: 700;
+      transition: background 0.15s;
     }
     .del-btn:hover { background: #fca5a5; }
 
     /* DOC IMAGE */
-    .doc-thumb { width: 48px; height: 36px; object-fit: cover; border-radius: 5px; cursor: pointer; border: 1px solid #ddd; }
+    .doc-thumb { width: 48px; height: 36px; object-fit: cover; border-radius: 6px; cursor: pointer; border: 1px solid #e2e8f0; }
 
     /* MODAL */
     #imgModal {
       display: none; position: fixed; inset: 0;
-      background: rgba(0,0,0,0.7); z-index: 999;
+      background: rgba(0,0,0,0.75); z-index: 999;
       align-items: center; justify-content: center;
     }
     #imgModal.open { display: flex; }
@@ -113,7 +226,7 @@
     /* WORKER DETAIL MODAL */
     #workerModal {
       display: none; position: fixed; inset: 0;
-      background: rgba(0,0,0,0.55); z-index: 998;
+      background: rgba(0,0,0,0.6); z-index: 998;
       align-items: center; justify-content: center; padding: 16px;
     }
     #workerModal.open { display: flex; }
@@ -123,7 +236,7 @@
       box-shadow: 0 24px 56px rgba(0,0,0,0.22); position: relative;
     }
     .wm-header {
-      background: linear-gradient(90deg,#4b3fa0,#6c63ff);
+      background: linear-gradient(90deg,#1e1b4b,#4338ca);
       padding: 22px 24px 18px; border-radius: 20px 20px 0 0;
       display: flex; align-items: center; gap: 16px;
     }
@@ -145,21 +258,22 @@
     .wm-body { padding: 20px 24px; }
     .wm-section { margin-bottom: 18px; }
     .wm-section-title {
-      font-size: 0.75em; font-weight: 700; color: #6c63ff;
+      font-size: 0.75em; font-weight: 700; color: #6366f1;
       text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px;
     }
     .wm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .wm-field {
-      background: #f8f7ff; border-radius: 10px; padding: 10px 14px;
+      background: #f8fafc; border-radius: 10px; padding: 10px 14px;
+      border: 1px solid #f1f5f9;
     }
-    .wm-field label { display: block; font-size: 0.75em; color: #888; margin-bottom: 3px; }
+    .wm-field label { display: block; font-size: 0.75em; color: #94a3b8; margin-bottom: 3px; font-weight: 600; }
     .wm-field span { color: #1F2937; font-weight: 600; font-size: 0.92em; word-break: break-all; }
     .wm-images { display: flex; gap: 12px; }
     .wm-img-box { flex: 1; text-align: center; }
     .wm-img-box p { font-size: 0.75em; color: #888; margin-bottom: 6px; font-weight: 600; text-transform: uppercase; }
     .wm-img-box img {
       width: 100%; max-height: 130px; object-fit: cover;
-      border-radius: 10px; cursor: pointer; border: 1px solid #e5e7eb;
+      border-radius: 10px; cursor: pointer; border: 1px solid #e2e8f0;
     }
     .wm-img-box .no-img { color: #ddd; font-size: 2.5rem; padding: 20px 0; }
     .wm-avail-badge {
@@ -170,21 +284,34 @@
       padding: 14px 24px 20px; display: flex; gap: 10px; justify-content: flex-end;
     }
     .wm-del-btn {
-      padding: 9px 20px; border-radius: 8px; border: none;
+      padding: 9px 20px; border-radius: 10px; border: none;
       background: #fee2e2; color: #dc2626; font-weight: 700; cursor: pointer;
     }
     .wm-del-btn:hover { background: #fca5a5; }
     .wm-close-btn {
-      padding: 9px 20px; border-radius: 8px; border: none;
-      background: #ede9fe; color: #6c63ff; font-weight: 700; cursor: pointer;
+      padding: 9px 20px; border-radius: 10px; border: none;
+      background: #ede9fe; color: #6366f1; font-weight: 700; cursor: pointer;
     }
 
     /* clickable row */
     tbody tr { cursor: pointer; }
 
-    @media(max-width:600px) {
-      .admin-body { padding: 12px; }
-      th, td { padding: 8px 8px; }
+    /* MOBILE SIDEBAR TOGGLE */
+    .sidebar-toggle {
+      display: none; position: fixed; bottom: 20px; right: 20px;
+      width: 52px; height: 52px; border-radius: 50%;
+      background: linear-gradient(135deg,#6366f1,#8b5cf6);
+      color: #fff; font-size: 1.4rem; border: none; cursor: pointer;
+      box-shadow: 0 4px 16px rgba(99,102,241,0.4); z-index: 300;
+    }
+
+    @media(max-width:768px) {
+      .admin-sidebar { transform: translateX(-100%); }
+      .admin-sidebar.open { transform: translateX(0); }
+      .admin-main { margin-left: 0; }
+      .admin-body { padding: 16px; }
+      .sidebar-toggle { display: flex; align-items: center; justify-content: center; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
       .wm-grid { grid-template-columns: 1fr; }
       .wm-images { flex-direction: column; }
     }
@@ -195,96 +322,194 @@
 <!-- LOGIN SCREEN -->
 <div id="loginScreen">
   <div class="login-box">
-    <h2>🔐 Admin Login</h2>
-    <p>BharLab Admin Panel — Sirf authorized access</p>
+    <div class="login-logo">⚙️</div>
+    <h2>BharLab Admin</h2>
+    <p>Authorized access only — Enter credentials</p>
     <input type="text" id="adminUser" placeholder="Username" autocomplete="off">
     <input type="password" id="adminPass" placeholder="Password">
-    <button onclick="adminLogin()">Login</button>
+    <button onclick="adminLogin()">Login to Panel</button>
     <div id="loginError"></div>
   </div>
 </div>
 
 <!-- ADMIN PANEL -->
 <div id="adminPanel">
-  <div class="admin-header">
-    <h1>⚙️ BharLab Admin Panel</h1>
-    <div>
-      <button onclick="openSettings()" style="background:rgba(255,255,255,0.18);border:none;color:#fff;padding:7px 18px;border-radius:8px;cursor:pointer;font-size:0.9em;margin-right:8px;">⚙️ Settings</button>
-      <button onclick="adminLogout()">Logout</button>
-    </div>
-  </div>
+  <div class="admin-layout">
 
-  <div class="admin-body">
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar" id="adminSidebar">
+      <div class="sidebar-brand">
+        <img src="images/logo.png" alt="BharLab">
+        <div>
+          <div class="sidebar-brand-text">BharLab</div>
+          <span class="sidebar-brand-sub">Admin Panel</span>
+        </div>
+      </div>
 
-    <!-- Stats -->
-    <div class="stats-row">
-      <div class="stat-card">
-        <div class="stat-num" id="statTotal">0</div>
-        <div class="stat-label">Total Users</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-num" id="statWorkers">0</div>
-        <div class="stat-label">Workers</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-num" id="statMembers">0</div>
-        <div class="stat-label">Members</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-num" id="statPending">0</div>
-        <div class="stat-label">Doc Pending</div>
-      </div>
-      <div class="stat-card" style="background:linear-gradient(135deg,#fffbeb,#fef3c7);border:2px solid #f59e0b;">
-        <div class="stat-num" id="statPendingVerification" style="color:#d97706;">0</div>
-        <div class="stat-label" style="color:#92400e;font-weight:700;">🔍 Pending Verification</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-num" id="statVerified">0</div>
-        <div class="stat-label">Doc Verified</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-num" id="statMessages">0</div>
-        <div class="stat-label">Contact Messages</div>
-      </div>
-      <div class="stat-card" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:2px solid #22c55e;">
-        <div class="stat-num" id="statNewReg" style="color:#16a34a;">0</div>
-        <div class="stat-label" style="color:#166534;font-weight:700;">🆕 New Registrations</div>
-      </div>
-      <div class="stat-card" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border:2px solid #3b82f6;">
-        <div class="stat-num" id="statBookings" style="color:#1d4ed8;">0</div>
-        <div class="stat-label" style="color:#1e40af;font-weight:700;">📦 Total Bookings</div>
-      </div>
-      <div class="stat-card" style="background:linear-gradient(135deg,#fefce8,#fef9c3);border:2px solid #eab308;">
-        <div class="stat-num" id="statPendingPay" style="color:#854d0e;">0</div>
-        <div class="stat-label" style="color:#854d0e;font-weight:700;">💳 Pending Payments</div>
-      </div>
-      <div class="stat-card" style="background:linear-gradient(135deg,#fff7ed,#ffedd5);border:2px solid #f97316;">
-        <div class="stat-num" id="statPendingRefunds" style="color:#ea580c;">0</div>
-        <div class="stat-label" style="color:#9a3412;font-weight:700;">💸 Refund Requests</div>
-      </div>
-      <div class="stat-card" style="background:linear-gradient(135deg,#fff7ed,#ffedd5);border:2px solid #f97316;">
-        <div class="stat-num" id="statPendingReviews" style="color:#ea580c;">0</div>
-        <div class="stat-label" style="color:#9a3412;font-weight:700;">⭐ Pending Reviews</div>
-      </div>
-    </div>
+      <nav class="sidebar-nav">
+        <div class="sidebar-section-label">Overview</div>
+        <button class="sidebar-btn active" onclick="switchTab('all', this)" id="sb-all">
+          <span class="sb-icon">👥</span> All Users
+        </button>
+        <button class="sidebar-btn" onclick="switchTab('worker', this)" id="sb-worker">
+          <span class="sb-icon">👷</span> Workers
+        </button>
+        <button class="sidebar-btn" onclick="switchTab('member', this)" id="sb-member">
+          <span class="sb-icon">🏢</span> Members
+        </button>
 
-    <!-- Tabs -->
-    <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('all', this)">All Users</button>
-      <button class="tab-btn" onclick="switchTab('worker', this)">Workers</button>
-      <button class="tab-btn" onclick="switchTab('member', this)">Members</button>
-      <button class="tab-btn" onclick="switchTab('pending', this)">Doc Pending</button>
-      <button class="tab-btn" onclick="switchTab('verification', this)" style="background:linear-gradient(135deg,#fef3c7,#fed7aa);color:#92400e;font-weight:700;border-color:#f59e0b;">🔍 Pending Verification</button>
-      <button class="tab-btn" onclick="switchTab('messages', this)">📩 Contact Messages</button>
-      <button class="tab-btn" onclick="switchTab('reviews', this)">⭐ Customer Reviews</button>
-      <button class="tab-btn" onclick="switchTab('workerreviews', this)" style="background:linear-gradient(135deg,#fffbeb,#fef3c7);color:#92400e;font-weight:700;border-color:#f59e0b;">👷 Worker Reviews</button>
-      <button class="tab-btn" onclick="switchTab('newreg', this)" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);color:#166534;font-weight:700;border-color:#22c55e;">🆕 New Registrations</button>
-      <button class="tab-btn" onclick="switchTab('pricing', this)" style="background:linear-gradient(135deg,#fdf4ff,#f3e8ff);color:#7e22ce;font-weight:700;border-color:#a855f7;">💰 Labor Pricing</button>
-      <button class="tab-btn" onclick="switchTab('bookings', this)" style="background:linear-gradient(135deg,#eff6ff,#dbeafe);color:#1d4ed8;font-weight:700;border-color:#3b82f6;">📦 Bookings</button>
-      <button class="tab-btn" onclick="switchTab('payments', this)" style="background:linear-gradient(135deg,#fefce8,#fef9c3);color:#854d0e;font-weight:700;border-color:#eab308;">💳 Payments</button>
-      <button class="tab-btn" onclick="switchTab('refunds', this)" style="background:linear-gradient(135deg,#fff7ed,#ffedd5);color:#9a3412;font-weight:700;border-color:#f97316;">💸 Refund Requests</button>
-      <button class="tab-btn" onclick="switchTab('workerpay', this)" style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);color:#166534;font-weight:700;border-color:#22c55e;">👷 Worker Payments</button>
-    </div>
+        <div class="sidebar-section-label">Verification</div>
+        <button class="sidebar-btn" onclick="switchTab('pending', this)" id="sb-pending">
+          <span class="sb-icon">⚠️</span> Doc Pending
+        </button>
+        <button class="sidebar-btn" onclick="switchTab('verification', this)" id="sb-verification">
+          <span class="sb-icon">🔍</span> Pending Review
+          <span class="sb-badge orange" id="sbBadgeVerif">0</span>
+        </button>
+        <button class="sidebar-btn" onclick="switchTab('newreg', this)" id="sb-newreg">
+          <span class="sb-icon">🆕</span> New Registrations
+          <span class="sb-badge green" id="sbBadgeNewReg">0</span>
+        </button>
+
+        <div class="sidebar-section-label">Bookings & Payments</div>
+        <button class="sidebar-btn" onclick="switchTab('bookings', this)" id="sb-bookings">
+          <span class="sb-icon">📦</span> Bookings
+          <span class="sb-badge blue" id="sbBadgeBookings">0</span>
+        </button>
+        <button class="sidebar-btn" onclick="switchTab('payments', this)" id="sb-payments">
+          <span class="sb-icon">💳</span> Payments
+          <span class="sb-badge orange" id="sbBadgePay">0</span>
+        </button>
+        <button class="sidebar-btn" onclick="switchTab('refunds', this)" id="sb-refunds">
+          <span class="sb-icon">💸</span> Refund Requests
+          <span class="sb-badge" id="sbBadgeRefunds">0</span>
+        </button>
+        <button class="sidebar-btn" onclick="switchTab('workerpay', this)" id="sb-workerpay">
+          <span class="sb-icon">👷</span> Worker Payments
+        </button>
+        <button class="sidebar-btn" onclick="switchTab('withdrawals', this)" id="sb-withdrawals">
+          <span class="sb-icon">🏦</span> Withdrawals
+        </button>
+
+        <div class="sidebar-section-label">Content</div>
+        <button class="sidebar-btn" onclick="switchTab('messages', this)" id="sb-messages">
+          <span class="sb-icon">📩</span> Messages
+          <span class="sb-badge blue" id="sbBadgeMsgs">0</span>
+        </button>
+        <button class="sidebar-btn" onclick="switchTab('reviews', this)" id="sb-reviews">
+          <span class="sb-icon">⭐</span> Customer Reviews
+          <span class="sb-badge orange" id="sbBadgeReviews">0</span>
+        </button>
+        <button class="sidebar-btn" onclick="switchTab('workerreviews', this)" id="sb-workerreviews">
+          <span class="sb-icon">🌟</span> Worker Reviews
+        </button>
+        <button class="sidebar-btn" onclick="switchTab('pricing', this)" id="sb-pricing">
+          <span class="sb-icon">💰</span> Labor Pricing
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="sidebar-logout-btn" onclick="adminLogout()">
+          <span>🚪</span> Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="admin-main">
+
+      <!-- TOP BAR -->
+      <div class="admin-topbar">
+        <div class="topbar-title" id="topbarTitle">📊 Dashboard Overview</div>
+        <div class="topbar-right">
+          <button class="topbar-settings-btn" onclick="openSettings()">⚙️ Settings</button>
+        </div>
+      </div>
+
+      <div class="admin-body">
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+          <div class="stat-card accent-purple">
+            <div class="stat-card-icon">👥</div>
+            <div class="stat-num" id="statTotal">0</div>
+            <div class="stat-label">Total Users</div>
+          </div>
+          <div class="stat-card accent-blue">
+            <div class="stat-card-icon">👷</div>
+            <div class="stat-num" id="statWorkers">0</div>
+            <div class="stat-label">Workers</div>
+          </div>
+          <div class="stat-card accent-green">
+            <div class="stat-card-icon">🏢</div>
+            <div class="stat-num" id="statMembers">0</div>
+            <div class="stat-label">Members</div>
+          </div>
+          <div class="stat-card accent-yellow">
+            <div class="stat-card-icon">⚠️</div>
+            <div class="stat-num" id="statPending">0</div>
+            <div class="stat-label">Doc Pending</div>
+          </div>
+          <div class="stat-card accent-orange">
+            <div class="stat-card-icon">🔍</div>
+            <div class="stat-num" id="statPendingVerification">0</div>
+            <div class="stat-label">Pending Verification</div>
+          </div>
+          <div class="stat-card accent-green">
+            <div class="stat-card-icon">✅</div>
+            <div class="stat-num" id="statVerified">0</div>
+            <div class="stat-label">Doc Verified</div>
+          </div>
+          <div class="stat-card accent-blue">
+            <div class="stat-card-icon">📩</div>
+            <div class="stat-num" id="statMessages">0</div>
+            <div class="stat-label">Messages</div>
+          </div>
+          <div class="stat-card accent-green">
+            <div class="stat-card-icon">🆕</div>
+            <div class="stat-num" id="statNewReg">0</div>
+            <div class="stat-label">New Registrations</div>
+          </div>
+          <div class="stat-card accent-blue">
+            <div class="stat-card-icon">📦</div>
+            <div class="stat-num" id="statBookings">0</div>
+            <div class="stat-label">Total Bookings</div>
+          </div>
+          <div class="stat-card accent-yellow">
+            <div class="stat-card-icon">💳</div>
+            <div class="stat-num" id="statPendingPay">0</div>
+            <div class="stat-label">Pending Payments</div>
+          </div>
+          <div class="stat-card accent-red">
+            <div class="stat-card-icon">💸</div>
+            <div class="stat-num" id="statPendingRefunds">0</div>
+            <div class="stat-label">Refund Requests</div>
+          </div>
+          <div class="stat-card accent-orange">
+            <div class="stat-card-icon">⭐</div>
+            <div class="stat-num" id="statPendingReviews">0</div>
+            <div class="stat-label">Pending Reviews</div>
+          </div>
+        </div>
+
+        <!-- Hidden tab-btn elements for backward compat -->
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('all', this)">All Users</button>
+          <button class="tab-btn" onclick="switchTab('worker', this)">Workers</button>
+          <button class="tab-btn" onclick="switchTab('member', this)">Members</button>
+          <button class="tab-btn" onclick="switchTab('pending', this)">Doc Pending</button>
+          <button class="tab-btn" onclick="switchTab('verification', this)">🔍 Pending Verification</button>
+          <button class="tab-btn" onclick="switchTab('messages', this)">📩 Contact Messages</button>
+          <button class="tab-btn" onclick="switchTab('reviews', this)">⭐ Customer Reviews</button>
+          <button class="tab-btn" onclick="switchTab('workerreviews', this)">👷 Worker Reviews</button>
+          <button class="tab-btn" onclick="switchTab('newreg', this)">🆕 New Registrations</button>
+          <button class="tab-btn" onclick="switchTab('pricing', this)">💰 Labor Pricing</button>
+          <button class="tab-btn" onclick="switchTab('bookings', this)">📦 Bookings</button>
+          <button class="tab-btn" onclick="switchTab('payments', this)">💳 Payments</button>
+          <button class="tab-btn" onclick="switchTab('refunds', this)">💸 Refund Requests</button>
+          <button class="tab-btn" onclick="switchTab('workerpay', this)">👷 Worker Payments</button>
+          <button class="tab-btn" onclick="switchTab('withdrawals', this)">💸 Withdrawals</button>
+        </div>
 
     <!-- Search -->
     <input class="search-bar" id="searchInput" placeholder="🔍 Name, email, phone se search karo..." oninput="renderTable()">
@@ -460,6 +685,19 @@
       </div>
     </div>
 
+    <!-- Withdrawals Panel -->
+    <div id="withdrawalsPanel" style="display:none;">
+      <div style="background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(108,99,255,0.08);overflow:hidden;">
+        <div style="padding:14px 18px;background:linear-gradient(90deg,#0369a1,#0ea5e9);color:#fff;">
+          <h3 style="font-size:1rem;margin-bottom:2px;">💸 Worker Withdrawal Requests</h3>
+          <p style="font-size:0.78em;opacity:0.85;">Workers ke wallet withdrawal requests — approve ya reject karo</p>
+        </div>
+        <div id="withdrawalsListWrap" style="padding:16px;">
+          <p style="text-align:center;color:#aaa;padding:24px;">Loading...</p>
+        </div>
+      </div>
+    </div>
+
     <!-- Refund Requests Panel -->
     <div id="refundPanel" style="display:none;">
       <div style="background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(108,99,255,0.08);overflow:hidden;">
@@ -530,8 +768,14 @@
       </table>
     </div>
 
-  </div>
-</div>
+      </div><!-- /admin-body -->
+    </div><!-- /admin-main -->
+  </div><!-- /admin-layout -->
+
+  <!-- Mobile Sidebar Toggle -->
+  <button class="sidebar-toggle" onclick="document.getElementById('adminSidebar').classList.toggle('open')">☰</button>
+
+</div><!-- /adminPanel -->
 
 <!-- Image Modal -->
 <div id="imgModal">
@@ -722,13 +966,50 @@
       return u.createdAt && new Date(u.createdAt) >= sevenDaysAgo;
     }).length;
     document.getElementById('statNewReg').textContent = newRegCount;
+
+    // Update sidebar badges
+    var sbVerif = document.getElementById('sbBadgeVerif');
+    var sbNewReg = document.getElementById('sbBadgeNewReg');
+    var sbBookings = document.getElementById('sbBadgeBookings');
+    var sbPay = document.getElementById('sbBadgePay');
+    var sbRefunds = document.getElementById('sbBadgeRefunds');
+    var sbMsgs = document.getElementById('sbBadgeMsgs');
+    var sbReviews = document.getElementById('sbBadgeReviews');
+    if (sbVerif) sbVerif.textContent = pendingVerification.length;
+    if (sbNewReg) sbNewReg.textContent = newRegCount;
+    if (sbBookings) sbBookings.textContent = allBookings.length;
+    if (sbPay) sbPay.textContent = pendingPay;
+    if (sbRefunds) sbRefunds.textContent = pendingRefundsCount;
+    if (sbMsgs) sbMsgs.textContent = messages.length;
+    if (sbReviews) sbReviews.textContent = pendingReviewCount;
   }
 
   function switchTab(tab, btn) {
     currentTab = tab;
     document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
     btn.classList.add('active');
-    
+
+    // Update sidebar active state
+    document.querySelectorAll('.sidebar-btn').forEach(function(b) { b.classList.remove('active'); });
+    var sbBtn = document.getElementById('sb-' + tab);
+    if (sbBtn) sbBtn.classList.add('active');
+
+    // Update topbar title
+    var titles = {
+      all: '👥 All Users', worker: '👷 Workers', member: '🏢 Members',
+      pending: '⚠️ Doc Pending', verification: '🔍 Pending Verification',
+      newreg: '🆕 New Registrations', bookings: '📦 Bookings',
+      payments: '💳 Payments', refunds: '💸 Refund Requests',
+      workerpay: '👷 Worker Payments', withdrawals: '🏦 Withdrawals',
+      messages: '📩 Contact Messages', reviews: '⭐ Customer Reviews',
+      workerreviews: '🌟 Worker Reviews', pricing: '💰 Labor Pricing'
+    };
+    var titleEl = document.getElementById('topbarTitle');
+    if (titleEl) titleEl.textContent = titles[tab] || '📊 Dashboard';
+
+    // Close mobile sidebar
+    document.getElementById('adminSidebar').classList.remove('open');
+
     // Show/hide category filter based on tab
     var categoryWrap = document.getElementById('categoryFilterWrap');
     var isWorkerTab = (tab === 'worker' || tab === 'pending' || tab === 'verification');
@@ -750,6 +1031,7 @@
       document.getElementById('bookingsPanel').style.display = 'none';
       document.getElementById('paymentsPanel').style.display = 'none';
       document.getElementById('workerpayPanel').style.display = 'none';
+      document.getElementById('withdrawalsPanel').style.display = 'none';
       document.getElementById('refundPanel').style.display = 'none';
       renderMessages();
     } else if (tab === 'reviews') {
@@ -763,6 +1045,7 @@
       document.getElementById('bookingsPanel').style.display = 'none';
       document.getElementById('paymentsPanel').style.display = 'none';
       document.getElementById('workerpayPanel').style.display = 'none';
+      document.getElementById('withdrawalsPanel').style.display = 'none';
       document.getElementById('refundPanel').style.display = 'none';
       renderReviews();
     } else if (tab === 'workerreviews') {
@@ -776,6 +1059,7 @@
       document.getElementById('bookingsPanel').style.display = 'none';
       document.getElementById('paymentsPanel').style.display = 'none';
       document.getElementById('workerpayPanel').style.display = 'none';
+      document.getElementById('withdrawalsPanel').style.display = 'none';
       document.getElementById('refundPanel').style.display = 'none';
       renderWorkerReviews();
     } else if (tab === 'newreg') {
@@ -789,6 +1073,7 @@
       document.getElementById('bookingsPanel').style.display = 'none';
       document.getElementById('paymentsPanel').style.display = 'none';
       document.getElementById('workerpayPanel').style.display = 'none';
+      document.getElementById('withdrawalsPanel').style.display = 'none';
       document.getElementById('refundPanel').style.display = 'none';
       renderNewReg();
     } else if (tab === 'pricing') {
@@ -802,6 +1087,7 @@
       document.getElementById('bookingsPanel').style.display = 'none';
       document.getElementById('paymentsPanel').style.display = 'none';
       document.getElementById('workerpayPanel').style.display = 'none';
+      document.getElementById('withdrawalsPanel').style.display = 'none';
       document.getElementById('refundPanel').style.display = 'none';
       renderPricing();
     } else if (tab === 'bookings') {
@@ -815,6 +1101,7 @@
       document.getElementById('bookingsPanel').style.display = 'block';
       document.getElementById('paymentsPanel').style.display = 'none';
       document.getElementById('workerpayPanel').style.display = 'none';
+      document.getElementById('withdrawalsPanel').style.display = 'none';
       document.getElementById('refundPanel').style.display = 'none';
       renderBookings();
     } else if (tab === 'payments') {
@@ -828,6 +1115,7 @@
       document.getElementById('bookingsPanel').style.display = 'none';
       document.getElementById('paymentsPanel').style.display = 'none';
       document.getElementById('workerpayPanel').style.display = 'none';
+      document.getElementById('withdrawalsPanel').style.display = 'none';
       document.getElementById('refundPanel').style.display = 'none';
       document.getElementById('paymentsPanel').style.display = 'block';
       renderPayments();
@@ -842,6 +1130,7 @@
       document.getElementById('bookingsPanel').style.display = 'none';
       document.getElementById('paymentsPanel').style.display = 'none';
       document.getElementById('workerpayPanel').style.display = 'none';
+      document.getElementById('withdrawalsPanel').style.display = 'none';
       document.getElementById('refundPanel').style.display = 'block';
       renderRefunds();
     } else if (tab === 'workerpay') {
@@ -857,6 +1146,21 @@
       document.getElementById('refundPanel').style.display = 'none';
       document.getElementById('workerpayPanel').style.display = 'block';
       renderWorkerPayments();
+    } else if (tab === 'withdrawals') {
+      document.getElementById('searchInput').style.display = 'none';
+      document.getElementById('userTableWrap').style.display = 'none';
+      document.getElementById('messagesTableWrap').style.display = 'none';
+      document.getElementById('reviewsTableWrap').style.display = 'none';
+      document.getElementById('workerreviewsTableWrap').style.display = 'none';
+      document.getElementById('newregTableWrap').style.display = 'none';
+      document.getElementById('pricingPanel').style.display = 'none';
+      document.getElementById('bookingsPanel').style.display = 'none';
+      document.getElementById('paymentsPanel').style.display = 'none';
+      document.getElementById('refundPanel').style.display = 'none';
+      document.getElementById('workerpayPanel').style.display = 'none';
+      document.getElementById('withdrawalsPanel').style.display = 'none';
+      document.getElementById('withdrawalsPanel').style.display = 'block';
+      renderWithdrawals();
     } else {
       document.getElementById('searchInput').style.display = 'block';
       document.getElementById('userTableWrap').style.display = 'block';
@@ -868,6 +1172,7 @@
       document.getElementById('bookingsPanel').style.display = 'none';
       document.getElementById('paymentsPanel').style.display = 'none';
       document.getElementById('workerpayPanel').style.display = 'none';
+      document.getElementById('withdrawalsPanel').style.display = 'none';
       document.getElementById('refundPanel').style.display = 'none';
       renderTable();
     }
@@ -1786,6 +2091,92 @@
   };
 
   function renderRefunds(filter) { window.renderRefunds(filter); }
+
+  // ── Withdrawal Requests ──────────────────────────────────────────
+  var _wdFilter = 'all';
+  window.renderWithdrawals = function(filter) {
+    if (filter !== undefined) _wdFilter = filter;
+    var withdrawals = JSON.parse(localStorage.getItem('bharlabWithdrawals') || '[]');
+    var pending = withdrawals.filter(function(w){ return w.status === 'pending'; });
+    var wrap = document.getElementById('withdrawalsListWrap');
+    if (!wrap) return;
+
+    var filterHtml = '<div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">'
+      + '<button onclick="renderWithdrawals(\'all\')" style="padding:6px 16px;border-radius:20px;border:2px solid #0ea5e9;background:' + (_wdFilter==='all'?'#0ea5e9':'#fff') + ';color:' + (_wdFilter==='all'?'#fff':'#0ea5e9') + ';font-weight:700;cursor:pointer;font-size:0.82em;">All (' + withdrawals.length + ')</button>'
+      + '<button onclick="renderWithdrawals(\'pending\')" style="padding:6px 16px;border-radius:20px;border:2px solid #f59e0b;background:' + (_wdFilter==='pending'?'#f59e0b':'#fff') + ';color:' + (_wdFilter==='pending'?'#fff':'#d97706') + ';font-weight:700;cursor:pointer;font-size:0.82em;">⏳ Pending (' + pending.length + ')</button>'
+      + '<button onclick="renderWithdrawals(\'approved\')" style="padding:6px 16px;border-radius:20px;border:2px solid #22c55e;background:' + (_wdFilter==='approved'?'#22c55e':'#fff') + ';color:' + (_wdFilter==='approved'?'#fff':'#16a34a') + ';font-weight:700;cursor:pointer;font-size:0.82em;">✅ Approved</button>'
+      + '<button onclick="renderWithdrawals(\'rejected\')" style="padding:6px 16px;border-radius:20px;border:2px solid #dc2626;background:' + (_wdFilter==='rejected'?'#dc2626':'#fff') + ';color:' + (_wdFilter==='rejected'?'#fff':'#dc2626') + ';font-weight:700;cursor:pointer;font-size:0.82em;">❌ Rejected</button>'
+      + '</div>';
+
+    var filtered = _wdFilter === 'all' ? withdrawals : withdrawals.filter(function(w){ return w.status === _wdFilter; });
+
+    if (filtered.length === 0) {
+      wrap.innerHTML = filterHtml + '<p style="text-align:center;color:#aaa;padding:24px;">Koi withdrawal request nahi hai.</p>';
+      return;
+    }
+
+    var rows = filtered.map(function(w) {
+      var statusBadge = w.status === 'approved'
+        ? '<span style="background:#dcfce7;color:#16a34a;padding:3px 10px;border-radius:12px;font-size:0.78em;font-weight:700;">✅ Approved</span>'
+        : w.status === 'rejected'
+        ? '<span style="background:#fee2e2;color:#dc2626;padding:3px 10px;border-radius:12px;font-size:0.78em;font-weight:700;">❌ Rejected</span>'
+        : '<span style="background:#fef3c7;color:#d97706;padding:3px 10px;border-radius:12px;font-size:0.78em;font-weight:700;">⏳ Pending</span>';
+
+      var actions = w.status === 'pending'
+        ? '<button onclick="approveWithdrawal(' + w.id + ')" style="background:#dcfce7;color:#16a34a;border:none;padding:5px 12px;border-radius:6px;cursor:pointer;font-size:0.8em;font-weight:700;margin-right:4px;">✅ Approve</button>'
+          + '<button onclick="rejectWithdrawal(' + w.id + ')" style="background:#fee2e2;color:#dc2626;border:none;padding:5px 12px;border-radius:6px;cursor:pointer;font-size:0.8em;font-weight:700;">❌ Reject</button>'
+        : (w.status === 'approved' ? '<span style="font-size:0.78em;color:#16a34a;">Paid ✓</span>' : '<span style="font-size:0.78em;color:#dc2626;">Rejected</span>');
+
+      return '<tr>'
+        + '<td><strong>#' + String(w.id).slice(-6) + '</strong></td>'
+        + '<td>' + (w.workerName||'—') + '<br><span style="font-size:0.78em;color:#888;">' + (w.phone||'—') + '</span></td>'
+        + '<td>' + (w.workerCategory||'—') + '</td>'
+        + '<td><strong style="color:#16a34a;">₹' + (w.amount||0) + '</strong></td>'
+        + '<td>' + (w.upiId||'—') + '<br><span style="font-size:0.78em;color:#888;">' + (w.upiName||'—') + '</span></td>'
+        + '<td>' + statusBadge + '</td>'
+        + '<td>' + new Date(w.createdAt).toLocaleDateString('en-IN') + '</td>'
+        + '<td>' + actions + '</td>'
+        + '</tr>';
+    }).join('');
+
+    wrap.innerHTML = filterHtml + '<div class="table-wrap"><table>'
+      + '<thead><tr><th>ID</th><th>Worker</th><th>Category</th><th>Amount</th><th>UPI Details</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>'
+      + '<tbody>' + rows + '</tbody></table></div>';
+  };
+
+  window.approveWithdrawal = function(id) {
+    if (!confirm('Withdrawal approve karo? Worker ko UPI pe payment bhejein.')) return;
+    var withdrawals = JSON.parse(localStorage.getItem('bharlabWithdrawals') || '[]');
+    var idx = withdrawals.findIndex(function(w){ return w.id === id; });
+    if (idx === -1) return;
+    withdrawals[idx].status = 'approved';
+    withdrawals[idx].approvedAt = new Date().toISOString();
+    localStorage.setItem('bharlabWithdrawals', JSON.stringify(withdrawals));
+    renderWithdrawals();
+    renderStats();
+    alert('✅ Withdrawal approved! Worker ko ₹' + withdrawals[idx].amount + ' UPI pe bhejein: ' + withdrawals[idx].upiId);
+  };
+
+  window.rejectWithdrawal = function(id) {
+    var reason = prompt('Rejection reason (optional):') || '';
+    var withdrawals = JSON.parse(localStorage.getItem('bharlabWithdrawals') || '[]');
+    var idx = withdrawals.findIndex(function(w){ return w.id === id; });
+    if (idx === -1) return;
+    var w = withdrawals[idx];
+    withdrawals[idx].status = 'rejected';
+    withdrawals[idx].rejectionReason = reason;
+    // Refund wallet
+    var users = JSON.parse(localStorage.getItem('bharlabUsers') || '[]');
+    var uIdx = users.findIndex(function(u){ return u.phone === w.phone; });
+    if (uIdx !== -1) {
+      users[uIdx].walletBalance = (users[uIdx].walletBalance || 0) + w.amount;
+      localStorage.setItem('bharlabUsers', JSON.stringify(users));
+    }
+    localStorage.setItem('bharlabWithdrawals', JSON.stringify(withdrawals));
+    renderWithdrawals();
+    renderStats();
+    alert('❌ Withdrawal rejected. ₹' + w.amount + ' worker ke wallet mein wapas aa gaye.');
+  };
 
   function showCancelDetail(id) {
     var cancellations = JSON.parse(localStorage.getItem('bharlabCancellations') || '[]');

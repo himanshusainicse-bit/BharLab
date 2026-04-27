@@ -6,176 +6,302 @@
   <title>Worker Dashboard - BharLab</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Segoe UI', sans-serif; background: #f0fff4; min-height: 100vh; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f8fafc; min-height: 100vh; }
 
-    /* DASHBOARD */
     #workerDashboard { display: none; }
 
-    .worker-header {
-      background: linear-gradient(90deg, #138808, #22c55e);
-      color: #fff; padding: 16px 28px;
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    /* ── SIDEBAR LAYOUT ── */
+    .worker-layout { display: flex; min-height: 100vh; }
+
+    /* SIDEBAR */
+    .worker-sidebar {
+      width: 230px; flex-shrink: 0;
+      background: linear-gradient(180deg, #FF9933 0%, #FF7A00 60%, #e86c00 100%);
+      display: flex; flex-direction: column;
+      position: fixed; top: 0; left: 0; height: 100vh;
+      z-index: 200; overflow-y: auto;
+      transition: transform 0.3s ease;
     }
-    .worker-header-left { display: flex; align-items: center; gap: 14px; }
-    .worker-header-left img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.5); }
-    .worker-header h1 { font-size: 1.1rem; }
-    .worker-header p { font-size: 0.82em; opacity: 0.85; }
-    .worker-header button {
-      background: rgba(255,255,255,0.18); border: none; color: #fff;
-      padding: 7px 18px; border-radius: 8px; cursor: pointer; font-size: 0.9em;
+    .sidebar-brand {
+      padding: 20px 18px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .sidebar-brand img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.5); }
+    .sidebar-brand-name { color: #fff; font-size: 0.95rem; font-weight: 800; line-height: 1.2; }
+    .sidebar-brand-cat { color: rgba(255,255,255,0.75); font-size: 0.72em; display: block; margin-top: 2px; }
+
+    .sidebar-nav { flex: 1; padding: 12px 10px; }
+    .sidebar-section-label {
+      font-size: 0.62em; font-weight: 700; color: rgba(255,255,255,0.5);
+      text-transform: uppercase; letter-spacing: 0.1em; padding: 10px 12px 5px;
+    }
+    .sb-btn {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; padding: 10px 14px; border-radius: 10px;
+      border: none; background: transparent; color: rgba(255,255,255,0.8);
+      font-size: 0.86em; font-weight: 600; cursor: pointer; text-align: left;
+      transition: all 0.18s; margin-bottom: 2px;
+    }
+    .sb-btn:hover { background: rgba(255,255,255,0.18); color: #fff; }
+    .sb-btn.active { background: rgba(255,255,255,0.28); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .sb-btn .sb-icon { font-size: 1.05em; width: 20px; text-align: center; flex-shrink: 0; }
+    .sb-btn .sb-badge {
+      margin-left: auto; background: #ef4444; color: #fff;
+      font-size: 0.68em; font-weight: 800; padding: 2px 7px; border-radius: 20px;
     }
 
-    .worker-body { padding: 24px; max-width: 960px; margin: 0 auto; }
+    .sidebar-footer { padding: 12px 10px; border-top: 1px solid rgba(255,255,255,0.2); }
+    .sb-logout-btn {
+      display: flex; align-items: center; gap: 10px;
+      width: 100%; padding: 10px 14px; border-radius: 10px;
+      border: none; background: rgba(0,0,0,0.15); color: rgba(255,255,255,0.9);
+      font-size: 0.86em; font-weight: 600; cursor: pointer; transition: background 0.18s;
+    }
+    .sb-logout-btn:hover { background: rgba(0,0,0,0.28); color: #fff; }
 
-    /* PROFILE CARD */
-    .profile-card {
-      background: #fff; border-radius: 18px; padding: 24px 28px;
-      box-shadow: 0 2px 16px rgba(19,136,8,0.10); margin-bottom: 24px;
-      display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap;
+    /* MAIN CONTENT */
+    .worker-main { margin-left: 230px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* TOP BAR */
+    .worker-topbar {
+      background: #fff; padding: 13px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .topbar-title { font-size: 1rem; font-weight: 800; color: #1e293b; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+
+    /* NOTIFICATION BELL */
+    .notif-bell-wrap { position: relative; display: inline-flex; align-items: center; }
+    .notif-bell-btn {
+      background: #fff7ed; border: 1.5px solid #fed7aa; color: #FF7A00;
+      padding: 7px 13px; border-radius: 20px; cursor: pointer; font-size: 1.05em;
+      position: relative; transition: background 0.2s;
+    }
+    .notif-bell-btn:hover { background: #ffedd5; }
+    .notif-badge {
+      position: absolute; top: -4px; right: -4px;
+      background: #ef4444; color: #fff; font-size: 0.65em; font-weight: 800;
+      min-width: 18px; height: 18px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid #fff; line-height: 1;
+    }
+    .notif-badge.hidden { display: none; }
+
+    /* NOTIFICATION PANEL */
+    .notif-panel {
+      position: fixed; top: 0; right: 0; width: 100%; max-width: 400px; height: 100vh;
+      background: #fff; z-index: 9999; box-shadow: -4px 0 24px rgba(0,0,0,0.15);
+      display: flex; flex-direction: column; transform: translateX(100%);
+      transition: transform 0.3s ease;
+    }
+    .notif-panel.open { transform: translateX(0); }
+    .notif-panel-header {
+      background: linear-gradient(90deg, #FF9933, #FF7A00);
+      padding: 16px 20px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .notif-panel-header h3 { color: #fff; font-size: 1rem; margin: 0; font-weight: 700; }
+    .notif-close-btn {
+      background: rgba(255,255,255,0.2); border: none; color: #fff;
+      width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 1.1em;
+    }
+    .notif-list { flex: 1; overflow-y: auto; padding: 12px; }
+    .notif-item {
+      border-radius: 14px; padding: 14px 16px; margin-bottom: 10px;
+      border: 1.5px solid #e5e7eb; background: #fff; cursor: pointer;
+      transition: box-shadow 0.2s;
+    }
+    .notif-item.unread { background: #fff7ed; border-color: #fed7aa; }
+    .notif-item:hover { box-shadow: 0 4px 14px rgba(255,122,0,0.12); }
+    .notif-item-title { font-weight: 700; color: #1F2937; font-size: 0.92em; margin-bottom: 4px; }
+    .notif-item-msg { font-size: 0.82em; color: #555; line-height: 1.4; margin-bottom: 8px; }
+    .notif-item-time { font-size: 0.72em; color: #aaa; }
+    .notif-item-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .notif-accept-btn {
+      flex: 1; padding: 9px 14px; background: linear-gradient(90deg,#138808,#22c55e);
+      color: #fff; border: none; border-radius: 8px; font-weight: 700; font-size: 0.85em; cursor: pointer;
+    }
+    .notif-reject-btn {
+      flex: 1; padding: 9px 14px; background: #fee2e2;
+      color: #dc2626; border: none; border-radius: 8px; font-weight: 700; font-size: 0.85em; cursor: pointer;
+    }
+    .notif-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 9998; display: none; }
+    .notif-overlay.open { display: block; }
+
+    /* CONTENT AREA */
+    .worker-content { padding: 22px 24px; flex: 1; }
+
+    /* SECTION PANELS */
+    .content-section { display: none; }
+    .content-section.active { display: block; }
+
+    /* PROFILE HERO */
+    .profile-hero {
+      background: linear-gradient(135deg, #FF9933 0%, #FF7A00 60%, #e86c00 100%);
+      border-radius: 20px; padding: 24px 28px;
+      box-shadow: 0 8px 32px rgba(255,122,0,0.2); margin-bottom: 20px;
+      display: flex; gap: 20px; align-items: center; flex-wrap: wrap;
+      position: relative; overflow: hidden;
+    }
+    .profile-hero::before {
+      content: ''; position: absolute; top: -50px; right: -50px;
+      width: 220px; height: 220px; border-radius: 50%;
+      background: rgba(255,255,255,0.07);
     }
     .profile-avatar {
-      width: 90px; height: 90px; border-radius: 50%; object-fit: cover;
-      border: 3px solid #22c55e; flex-shrink: 0;
+      width: 88px; height: 88px; border-radius: 50%; object-fit: cover;
+      border: 3px solid rgba(255,255,255,0.6); flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
     }
     .profile-avatar-placeholder {
-      width: 90px; height: 90px; border-radius: 50%;
-      background: linear-gradient(135deg, #138808, #22c55e);
+      width: 88px; height: 88px; border-radius: 50%;
+      background: rgba(255,255,255,0.25);
       display: flex; align-items: center; justify-content: center;
       color: white; font-size: 2rem; font-weight: 700; flex-shrink: 0;
+      border: 3px solid rgba(255,255,255,0.5);
     }
-    .profile-info { flex: 1; min-width: 200px; }
-    .profile-info h2 { color: #1F2937; font-size: 1.4rem; margin-bottom: 4px; }
+    .profile-info { flex: 1; min-width: 180px; }
+    .profile-info h2 { color: #fff; font-size: 1.4rem; font-weight: 800; margin-bottom: 4px; }
     .profile-info .category-badge {
-      display: inline-block; padding: 4px 12px; border-radius: 20px;
-      background: #dcfce7; color: #166534; font-size: 0.82em; font-weight: 700; margin-bottom: 10px;
+      display: inline-block; padding: 3px 12px; border-radius: 20px;
+      background: rgba(255,255,255,0.25); color: #fff; font-size: 0.8em; font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.3); margin-bottom: 10px;
     }
-    .profile-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    .profile-meta { display: flex; flex-wrap: wrap; gap: 7px; }
     .profile-meta span {
       display: flex; align-items: center; gap: 5px;
-      color: #4B5563; font-size: 0.88em;
-      background: #f9fafb; padding: 6px 12px; border-radius: 8px;
-      border: 1px solid #e5e7eb;
+      color: rgba(255,255,255,0.9); font-size: 0.82em;
+      background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 8px;
     }
 
-    /* STATS */
-    .stats-row { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 24px; }
+    /* STATS GRID */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap: 14px; margin-bottom: 20px; }
     .stat-card {
-      background: #fff; border-radius: 14px; padding: 16px 20px;
-      flex: 1; min-width: 120px; box-shadow: 0 2px 12px rgba(19,136,8,0.08);
-      text-align: center;
+      background: #fff; border-radius: 14px; padding: 16px 18px;
+      box-shadow: 0 1px 8px rgba(0,0,0,0.06); border: 1.5px solid #f1f5f9;
+      text-align: center; transition: transform 0.2s, box-shadow 0.2s;
     }
-    .stat-card .stat-num { font-size: 1.8rem; font-weight: 700; color: #138808; }
-    .stat-card .stat-label { font-size: 0.82em; color: #888; margin-top: 4px; }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(255,122,0,0.12); }
+    .stat-card .stat-icon { font-size: 1.5rem; margin-bottom: 6px; }
+    .stat-card .stat-num { font-size: 1.6rem; font-weight: 800; color: #FF7A00; line-height: 1; }
+    .stat-card .stat-label { font-size: 0.75em; color: #94a3b8; margin-top: 5px; font-weight: 600; }
+
+    /* SECTION CARD */
+    .section-card {
+      background: #fff; border-radius: 16px; padding: 20px 22px;
+      box-shadow: 0 1px 8px rgba(0,0,0,0.06); margin-bottom: 18px;
+      border: 1.5px solid #f1f5f9;
+    }
+    .section-card h3 {
+      color: #1e293b; font-size: 0.95rem; margin-bottom: 16px; font-weight: 700;
+      display: flex; align-items: center; gap: 8px;
+      padding-bottom: 12px; border-bottom: 1.5px solid #f1f5f9;
+    }
 
     /* AVAILABILITY */
-    .section-card {
-      background: #fff; border-radius: 14px; padding: 20px 24px;
-      box-shadow: 0 2px 12px rgba(19,136,8,0.08); margin-bottom: 20px;
-    }
-    .section-card h3 { color: #1F2937; font-size: 1rem; margin-bottom: 14px; font-weight: 700; }
-
-    .avail-options { display: flex; gap: 12px; flex-wrap: wrap; }
+    .avail-options { display: flex; gap: 10px; flex-wrap: wrap; }
     .avail-btn {
-      padding: 10px 20px; border-radius: 20px; border: 2px solid #d1d5db;
-      background: #fff; color: #4B5563; font-weight: 600; cursor: pointer; font-size: 0.9em;
+      padding: 9px 20px; border-radius: 20px; border: 2px solid #e2e8f0;
+      background: #fff; color: #64748b; font-weight: 600; cursor: pointer; font-size: 0.88em;
       transition: all 0.2s;
     }
+    .avail-btn:hover { border-color: #FF9933; color: #FF7A00; }
     .avail-btn.active-available { border-color: #22c55e; background: #dcfce7; color: #166534; }
     .avail-btn.active-working   { border-color: #f59e0b; background: #fef3c7; color: #d97706; }
     .avail-btn.active-not       { border-color: #ef4444; background: #fee2e2; color: #dc2626; }
 
     /* DOCUMENT */
-    .doc-section { display: flex; gap: 16px; flex-wrap: wrap; }
+    .doc-section { display: flex; gap: 14px; flex-wrap: wrap; }
     .doc-box {
-      flex: 1; min-width: 180px; padding: 14px; border-radius: 10px;
-      border: 1.5px solid #e5e7eb; text-align: center;
+      flex: 1; min-width: 160px; padding: 14px; border-radius: 12px;
+      border: 1.5px solid #e2e8f0; text-align: center; background: #f8fafc;
     }
-    .doc-box p { font-size: 0.82em; color: #888; margin-bottom: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
-    .doc-box img { width: 100%; max-height: 140px; object-fit: cover; border-radius: 8px; cursor: pointer; }
-    .doc-box .no-doc { color: #ccc; font-size: 2rem; }
+    .doc-box p { font-size: 0.78em; color: #94a3b8; margin-bottom: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+    .doc-box img { width: 100%; max-height: 130px; object-fit: cover; border-radius: 8px; cursor: pointer; }
+    .doc-box .no-doc { color: #cbd5e1; font-size: 2rem; }
     .upload-label {
       display: inline-flex; align-items: center; gap: 6px;
-      margin-top: 10px; padding: 7px 16px; border-radius: 20px;
-      background: #f0fdf4; border: 1.5px dashed #22c55e;
-      color: #138808; font-size: 0.82em; font-weight: 600;
+      margin-top: 10px; padding: 7px 14px; border-radius: 20px;
+      background: #fff7ed; border: 1.5px dashed #FF9933;
+      color: #FF7A00; font-size: 0.8em; font-weight: 600;
       cursor: pointer; transition: background 0.2s;
     }
-    .upload-label:hover { background: #dcfce7; }
+    .upload-label:hover { background: #ffedd5; }
     .upload-label input[type=file] { display: none; }
-    .upload-spinner { display: none; font-size: 0.8em; color: #138808; margin-top: 6px; }
-    .upload-ok { display: none; font-size: 0.8em; color: #22c55e; margin-top: 6px; font-weight: 600; }
-
-    /* PENDING ALERT BANNER */
-    .pending-alert {
-      display: none;
-      background: linear-gradient(90deg, #fffbeb, #fef3c7);
-      border: 2px solid #f59e0b;
-      border-radius: 14px;
-      padding: 16px 20px;
-      margin-bottom: 20px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-    .pending-alert.hidden { display: none !important; }
-    .pending-alert-icon { font-size: 2rem; flex-shrink: 0; }
-    .pending-alert-text { flex: 1; min-width: 180px; }
-    .pending-alert-text strong { display: block; color: #92400e; font-size: 1rem; margin-bottom: 3px; }
-    .pending-alert-text span { color: #b45309; font-size: 0.88em; }
-    .pending-alert-btn {
-      padding: 9px 20px; border-radius: 20px;
-      background: #f59e0b; color: #fff; border: none;
-      font-weight: 700; font-size: 0.9em; cursor: pointer;
-      white-space: nowrap;
-    }
-    .pending-alert-btn:hover { background: #d97706; }
-
-    /* doc-box pending highlight */
+    .upload-spinner { display: none; font-size: 0.78em; color: #FF7A00; margin-top: 6px; }
+    .upload-ok { display: none; font-size: 0.78em; color: #22c55e; margin-top: 6px; font-weight: 600; }
     .doc-box.needs-upload { border-color: #f59e0b; background: #fffbeb; }
 
+    /* PENDING ALERT */
+    .pending-alert {
+      background: linear-gradient(90deg, #fffbeb, #fef3c7);
+      border: 2px solid #f59e0b; border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 18px;
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .pending-alert.hidden { display: none !important; }
+    .pending-alert-icon { font-size: 1.8rem; flex-shrink: 0; }
+    .pending-alert-text { flex: 1; min-width: 160px; }
+    .pending-alert-text strong { display: block; color: #92400e; font-size: 0.92rem; margin-bottom: 2px; }
+    .pending-alert-text span { color: #b45309; font-size: 0.82em; }
+    .pending-alert-btn {
+      padding: 8px 18px; border-radius: 20px;
+      background: linear-gradient(90deg,#FF9933,#FF7A00); color: #fff; border: none;
+      font-weight: 700; font-size: 0.85em; cursor: pointer; white-space: nowrap;
+    }
+
     /* DOC INFO FORM */
-    .doc-info-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-    .doc-info-form label { display: block; font-size: 0.82em; color: #4B5563; font-weight: 600; margin-bottom: 4px; }
+    .doc-info-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .doc-info-form label { display: block; font-size: 0.8em; color: #475569; font-weight: 600; margin-bottom: 4px; }
     .doc-info-form input, .doc-info-form select {
-      width: 100%; padding: 10px 12px; border-radius: 8px;
-      border: 1.5px solid #d1fae5; font-size: 0.9em; outline: none; background: #fff;
+      width: 100%; padding: 9px 12px; border-radius: 8px;
+      border: 1.5px solid #e2e8f0; font-size: 0.88em; outline: none; background: #fff;
     }
-    .doc-info-form input:focus, .doc-info-form select:focus { border-color: #138808; }
+    .doc-info-form input:focus, .doc-info-form select:focus { border-color: #FF7A00; }
     .doc-info-save-btn {
-      padding: 10px 22px; border-radius: 20px;
-      background: linear-gradient(90deg,#138808,#22c55e);
-      color: #fff; border: none; font-weight: 700; font-size: 0.9em; cursor: pointer;
+      padding: 9px 20px; border-radius: 20px;
+      background: linear-gradient(90deg,#FF9933,#FF7A00);
+      color: #fff; border: none; font-weight: 700; font-size: 0.88em; cursor: pointer;
     }
-    .doc-info-msg { font-size: 0.82em; margin-top: 6px; }
+    .doc-info-msg { font-size: 0.8em; margin-top: 5px; }
     .doc-info-msg.ok  { color: #22c55e; }
     .doc-info-msg.err { color: #e53e3e; }
 
-    /* VERIFICATION STATUS BANNER */
+    /* VERIFY STATUS */
     .verify-status {
-      border-radius: 12px; padding: 12px 16px; margin-top: 14px;
-      font-size: 0.88em; font-weight: 600; display: flex; align-items: center; gap: 8px;
+      border-radius: 10px; padding: 10px 14px; margin-top: 12px;
+      font-size: 0.85em; font-weight: 600; display: flex; align-items: center; gap: 8px;
     }
-    .verify-status.pending-review {
-      background: #eff6ff; border: 1.5px solid #93c5fd; color: #1d4ed8;
-    }
-    .verify-status.verified {
-      background: #dcfce7; border: 1.5px solid #86efac; color: #166534;
-    }
-    .verify-status.rejected {
-      background: #fee2e2; border: 1.5px solid #fca5a5; color: #dc2626;
-    }
-    .badge {
-      display: inline-block; padding: 3px 10px; border-radius: 20px;
-      font-size: 0.8em; font-weight: 600;
-    }
+    .verify-status.pending-review { background: #eff6ff; border: 1.5px solid #93c5fd; color: #1d4ed8; }
+    .verify-status.verified { background: #dcfce7; border: 1.5px solid #86efac; color: #166534; }
+    .verify-status.rejected { background: #fee2e2; border: 1.5px solid #fca5a5; color: #dc2626; }
+
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.78em; font-weight: 600; }
     .badge-verified { background: #dcfce7; color: #16a34a; }
     .badge-pending  { background: #fef3c7; color: #d97706; }
+
+    /* PASS FORM */
+    .pass-form { display: flex; flex-direction: column; gap: 12px; max-width: 360px; }
+    .pass-form input {
+      padding: 10px 14px; border-radius: 10px;
+      border: 1.5px solid #e2e8f0; font-size: 0.92em; outline: none;
+    }
+    .pass-form input:focus { border-color: #FF7A00; }
+    .pass-form button {
+      padding: 11px; background: linear-gradient(90deg,#FF9933,#FF7A00);
+      color: #fff; border: none; border-radius: 10px; font-size: 0.92em;
+      font-weight: 700; cursor: pointer;
+    }
+    #passMsg { font-size: 0.82em; margin-top: 2px; }
+    #passMsg.ok  { color: #22c55e; }
+    #passMsg.err { color: #e53e3e; }
 
     /* MODAL */
     #imgModal {
       display: none; position: fixed; inset: 0;
-      background: rgba(0,0,0,0.7); z-index: 999;
+      background: rgba(0,0,0,0.75); z-index: 9999;
       align-items: center; justify-content: center;
     }
     #imgModal.open { display: flex; }
@@ -185,25 +311,25 @@
       color: #fff; font-size: 2rem; cursor: pointer; font-weight: 700;
     }
 
-    /* CHANGE PASSWORD */
-    .pass-form { display: flex; flex-direction: column; gap: 12px; max-width: 380px; }
-    .pass-form input {
-      padding: 11px 14px; border-radius: 10px;
-      border: 1.5px solid #bbf7d0; font-size: 0.95em; outline: none;
+    /* MOBILE TOGGLE */
+    .sidebar-toggle {
+      display: none; position: fixed; bottom: 20px; right: 20px;
+      width: 50px; height: 50px; border-radius: 50%;
+      background: linear-gradient(135deg,#FF9933,#FF7A00);
+      color: #fff; font-size: 1.3rem; border: none; cursor: pointer;
+      box-shadow: 0 4px 16px rgba(255,122,0,0.4); z-index: 300;
+      align-items: center; justify-content: center;
     }
-    .pass-form input:focus { border-color: #138808; }
-    .pass-form button {
-      padding: 11px; background: linear-gradient(90deg,#138808,#22c55e);
-      color: #fff; border: none; border-radius: 10px; font-size: 0.95em;
-      font-weight: 600; cursor: pointer;
-    }
-    #passMsg { font-size: 0.85em; margin-top: 4px; }
-    #passMsg.ok  { color: #22c55e; }
-    #passMsg.err { color: #e53e3e; }
 
-    @media(max-width:600px) {
-      .worker-body { padding: 12px; }
-      .profile-card { flex-direction: column; align-items: center; text-align: center; }
+    @media(max-width:768px) {
+      .worker-sidebar { transform: translateX(-100%); }
+      .worker-sidebar.open { transform: translateX(0); }
+      .worker-main { margin-left: 0; }
+      .worker-content { padding: 14px; }
+      .sidebar-toggle { display: flex; }
+      .stats-grid { grid-template-columns: repeat(2,1fr); }
+      .doc-info-form { grid-template-columns: 1fr; }
+      .profile-hero { flex-direction: column; align-items: center; text-align: center; }
       .profile-meta { justify-content: center; }
     }
   </style>
@@ -212,187 +338,205 @@
 
 <!-- WORKER DASHBOARD -->
 <div id="workerDashboard">
+<div class="worker-layout">
 
-  <!-- Header -->
-  <div class="worker-header">
-    <div class="worker-header-left">
+  <!-- SIDEBAR -->
+  <aside class="worker-sidebar" id="workerSidebar">
+    <div class="sidebar-brand">
       <img id="headerAvatar" src="images/logo.png" alt="avatar">
       <div>
-        <h1 id="headerName">Worker</h1>
-        <p id="headerCategory">—</p>
+        <div class="sidebar-brand-name" id="headerName">Worker</div>
+        <span class="sidebar-brand-cat" id="headerCategory">—</span>
       </div>
     </div>
-    <button onclick="workerLogout()">Logout</button>
-  </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Main</div>
+      <button class="sb-btn active" onclick="showSection('overview',this)"><span class="sb-icon">🏠</span> Overview</button>
+      <button class="sb-btn" onclick="showSection('hirings',this)"><span class="sb-icon">💼</span> My Hirings <span class="sb-badge hidden" id="sbHiringBadge">0</span></button>
+      <button class="sb-btn" onclick="showSection('reviews',this)"><span class="sb-icon">⭐</span> My Reviews</button>
+      <div class="sidebar-section-label">Account</div>
+      <button class="sb-btn" onclick="showSection('availability',this)"><span class="sb-icon">🟢</span> Availability</button>
+      <button class="sb-btn" onclick="showSection('documents',this)"><span class="sb-icon">📄</span> Documents</button>
+      <button class="sb-btn" onclick="showSection('wallet',this)"><span class="sb-icon">💰</span> Wallet & Refer</button>
+      <button class="sb-btn" onclick="showSection('password',this)"><span class="sb-icon">🔒</span> Password</button>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="sb-logout-btn" onclick="workerLogout()"><span>🚪</span> Logout</button>
+    </div>
+  </aside>
 
-  <div class="worker-body">
-
-    <!-- Profile Card -->
-    <div class="profile-card" id="profileCard">
-      <div class="profile-avatar-placeholder" id="profileAvatarPlaceholder">?</div>
-      <div class="profile-info">
-        <h2 id="profileName">—</h2>
-        <span class="category-badge" id="profileCategory">—</span>
-        <div class="profile-meta">
-          <span>📧 <span id="profileEmail">—</span></span>
-          <span>📞 <span id="profilePhone">—</span></span>
-          <span>📍 <span id="profileLocation">—</span></span>
-          <span>🎂 <span id="profileAge">—</span> saal</span>
-          <span id="profileDocStatus">—</span>
+  <!-- MAIN -->
+  <div class="worker-main">
+    <div class="worker-topbar">
+      <div class="topbar-title" id="topbarSectionTitle">🏠 Overview</div>
+      <div class="topbar-right">
+        <div class="notif-bell-wrap">
+          <button class="notif-bell-btn" onclick="openNotifPanel()">🔔<span class="notif-badge hidden" id="notifBadge">0</span></button>
         </div>
       </div>
     </div>
 
-    <!-- Doc Pending Alert Banner -->
-    <div class="pending-alert hidden" id="pendingAlert">
-      <div class="pending-alert-icon">⚠️</div>
-      <div class="pending-alert-text">
-        <strong>Document Pending Hai!</strong>
-        <span id="pendingAlertMsg">Aapka profile verify nahi hoga jab tak documents upload nahi hote. Abhi upload karein.</span>
+    <!-- Notification Overlay & Panel -->
+    <div class="notif-overlay" id="notifOverlay" onclick="closeNotifPanel()"></div>
+    <div class="notif-panel" id="notifPanel">
+      <div class="notif-panel-header">
+        <h3>🔔 Notifications</h3>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button onclick="markAllRead()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;padding:5px 12px;border-radius:6px;font-size:0.78em;cursor:pointer;font-weight:600;">✓ Sab Read Karo</button>
+          <button class="notif-close-btn" onclick="closeNotifPanel()">✕</button>
+        </div>
       </div>
-      <button class="pending-alert-btn" onclick="scrollToDocuments()">📤 Abhi Upload Karein</button>
+      <div class="notif-list" id="notifList"><p style="text-align:center;color:#aaa;padding:24px 0;font-size:0.88em;">Koi notification nahi hai.</p></div>
     </div>
 
-    <!-- Stats -->
-    <div class="stats-row">
-      <div class="stat-card">
-        <div class="stat-num" id="statJoined">—</div>
-        <div class="stat-label">Member Since</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-num" id="statDocStat">—</div>
-        <div class="stat-label">Document Status</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-num" id="statAvail">—</div>
-        <div class="stat-label">Availability</div>
-      </div>
-    </div>
+    <div class="worker-content">
 
-    <!-- Availability -->
-    <div class="section-card">
-      <h3>🟢 Apni Availability Set Karein</h3>
-      <div class="avail-options">
-        <button class="avail-btn" id="btnAvailable" onclick="setAvailability('available')">✅ Available</button>
-        <button class="avail-btn" id="btnWorking"   onclick="setAvailability('working')">⏳ Working</button>
-        <button class="avail-btn" id="btnNotAvail"  onclick="setAvailability('not_available')">❌ Not Available</button>
-      </div>
-    </div>
-
-    <!-- Documents -->
-    <div class="section-card" id="documentsSection">
-      <h3>📄 Aapke Documents</h3>
-
-      <!-- Aadhaar & Document Info Form -->
-      <div style="margin-bottom:18px;">
-        <div style="font-size:0.78em;font-weight:700;color:#138808;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;">📋 Document Information</div>
-        <div class="doc-info-form">
-          <div>
-            <label>Aadhaar Card Number</label>
-            <input type="text" id="inputAadhaar" maxlength="12" inputmode="numeric" placeholder="12 digit Aadhaar number">
-          </div>
-          <div>
-            <label>Document Type</label>
-            <select id="inputDocType">
-              <option value="">-- Select --</option>
-              <option value="Aadhaar Card">Aadhaar Card</option>
-              <option value="PAN Card">PAN Card</option>
-              <option value="Voter ID">Voter ID</option>
-              <option value="Driving License">Driving License</option>
-              <option value="Passport">Passport</option>
-            </select>
-          </div>
-          <div>
-            <label>Document Number</label>
-            <input type="text" id="inputDocNumber" placeholder="Document number daalen">
-          </div>
-          <div style="display:flex;align-items:flex-end;">
-            <div style="width:100%;">
-              <label>&nbsp;</label>
-              <button class="doc-info-save-btn" onclick="saveDocInfo()">💾 Save Info</button>
-            </div>
+    <!-- OVERVIEW -->
+    <div class="content-section active" id="section-overview">
+      <div class="profile-hero" id="profileCard">
+        <div class="profile-avatar-placeholder" id="profileAvatarPlaceholder">?</div>
+        <div class="profile-info">
+          <h2 id="profileName">—</h2>
+          <span class="category-badge" id="profileCategory">—</span>
+          <div class="profile-meta">
+            <span>📧 <span id="profileEmail">—</span></span>
+            <span>📞 <span id="profilePhone">—</span></span>
+            <span>📍 <span id="profileLocation">—</span></span>
+            <span>🎂 <span id="profileAge">—</span> saal</span>
+            <span id="profileDocStatus">—</span>
           </div>
         </div>
-        <div class="doc-info-msg" id="docInfoMsg"></div>
       </div>
-
-      <!-- Image Upload -->
-      <div style="font-size:0.78em;font-weight:700;color:#138808;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;">🖼️ Document Images</div>
-      <div class="doc-section">
-        <div class="doc-box" id="profileDocBox">
-          <p>Profile Image</p>
-          <div id="profileImgWrap"></div>
-          <label class="upload-label">
-            🖼️ Upload / Change
-            <input type="file" id="profileImgInput" accept="image/*" onchange="uploadImage('profile', this)">
-          </label>
-          <div class="upload-spinner" id="profileSpinner">⏳ Uploading...</div>
-          <div class="upload-ok" id="profileOk">✅ Saved!</div>
+      <div class="pending-alert hidden" id="pendingAlert">
+        <div class="pending-alert-icon">⚠️</div>
+        <div class="pending-alert-text">
+          <strong>Document Pending Hai!</strong>
+          <span id="pendingAlertMsg">Abhi upload karein warna profile verify nahi hoga.</span>
         </div>
-        <div class="doc-box" id="documentDocBox">
-          <p>Document Image</p>
-          <div id="docImgWrap"></div>
-          <label class="upload-label">
-            📄 Upload / Change
-            <input type="file" id="docImgInput" accept="image/*" onchange="uploadImage('document', this)">
-          </label>
-          <div class="upload-spinner" id="docSpinner">⏳ Uploading...</div>
-          <div class="upload-ok" id="docOk">✅ Saved!</div>
+        <button class="pending-alert-btn" onclick="showSection('documents',null);scrollToDocuments()">📤 Abhi Upload Karein</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon">📅</div><div class="stat-num" id="statJoined">—</div><div class="stat-label">Member Since</div></div>
+        <div class="stat-card"><div class="stat-icon">📋</div><div class="stat-num" id="statDocStat">—</div><div class="stat-label">Document Status</div></div>
+        <div class="stat-card"><div class="stat-icon">🟢</div><div class="stat-num" id="statAvail">—</div><div class="stat-label">Availability</div></div>
+        <div class="stat-card" style="border-color:#fff3e0;background:linear-gradient(135deg,#fff7ed,#ffedd5);"><div class="stat-icon">💰</div><div class="stat-num" style="color:#FF7A00;" id="statWallet">₹0</div><div class="stat-label">Wallet Balance</div></div>
+      </div>
+      <div class="section-card">
+        <h3>⚡ Quick Actions</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;">
+          <button onclick="showSection('hirings',null)" style="padding:14px;border-radius:12px;background:#fff7ed;border:1.5px solid #fed7aa;color:#FF7A00;font-weight:700;font-size:0.85em;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;"><span style="font-size:1.5rem;">💼</span>My Hirings</button>
+          <button onclick="showSection('availability',null)" style="padding:14px;border-radius:12px;background:#f0fdf4;border:1.5px solid #bbf7d0;color:#16a34a;font-weight:700;font-size:0.85em;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;"><span style="font-size:1.5rem;">🟢</span>Availability</button>
+          <button onclick="showSection('documents',null)" style="padding:14px;border-radius:12px;background:#eff6ff;border:1.5px solid #bfdbfe;color:#2563eb;font-weight:700;font-size:0.85em;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;"><span style="font-size:1.5rem;">📄</span>Documents</button>
+          <button onclick="showSection('wallet',null)" style="padding:14px;border-radius:12px;background:#fefce8;border:1.5px solid #fde68a;color:#ca8a04;font-weight:700;font-size:0.85em;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;"><span style="font-size:1.5rem;">🎁</span>Refer & Earn</button>
         </div>
       </div>
-
-      <!-- Verification Status -->
-      <div id="verifyStatusBox"></div>
-
     </div>
 
-    <!-- Change Password -->
-    <div class="section-card">
-      <h3>🔒 Password Change Karein</h3>
-      <div class="pass-form">
-        <input type="password" id="oldPass" placeholder="Purana password">
-        <input type="password" id="newPass" placeholder="Naya password (min 6 chars)">
-        <input type="password" id="confirmPass" placeholder="Naya password confirm karein">
-        <button onclick="changePassword()">Password Update Karein</button>
-        <div id="passMsg"></div>
-      </div>
-    </div>
-
-    <!-- My Hirings Section -->
-    <div class="section-card" id="myHiringsSection">
-      <h3 style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-        <span>💼 Mujhe Kisne Hire Kiya</span>
-        <div style="display:flex;gap:8px;">
-          <span id="hiringStatBadge" style="background:#dcfce7;color:#166534;padding:3px 12px;border-radius:20px;font-size:0.78em;font-weight:700;"></span>
-          <button onclick="currentWorker && loadMyHirings(currentWorker.phone)" style="background:#f0fdf4;border:1.5px solid #22c55e;color:#138808;padding:5px 14px;border-radius:8px;cursor:pointer;font-size:0.8em;font-weight:600;">🔄 Refresh</button>
+    <!-- HIRINGS -->
+    <div class="content-section" id="section-hirings">
+      <div class="section-card">
+        <h3 style="justify-content:space-between;"><span>💼 Mujhe Kisne Hire Kiya</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span id="hiringStatBadge" style="background:#fff7ed;color:#FF7A00;padding:3px 12px;border-radius:20px;font-size:0.75em;font-weight:700;border:1px solid #fed7aa;"></span>
+            <button onclick="currentWorker&&loadMyHirings(currentWorker.phone)" style="background:#fff7ed;border:1.5px solid #fed7aa;color:#FF7A00;padding:5px 14px;border-radius:8px;cursor:pointer;font-size:0.8em;font-weight:600;">🔄 Refresh</button>
+          </div>
+        </h3>
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+          <button id="tabPresent" onclick="switchHiringTab('present')" style="padding:6px 16px;border-radius:20px;border:2px solid #FF9933;background:#FF9933;color:#fff;font-weight:700;cursor:pointer;font-size:0.82em;">⚡ Present</button>
+          <button id="tabPast" onclick="switchHiringTab('past')" style="padding:6px 16px;border-radius:20px;border:2px solid #e2e8f0;background:#fff;color:#64748b;font-weight:700;cursor:pointer;font-size:0.82em;">📋 Past</button>
+          <button id="tabAll" onclick="switchHiringTab('all')" style="padding:6px 16px;border-radius:20px;border:2px solid #e2e8f0;background:#fff;color:#64748b;font-weight:700;cursor:pointer;font-size:0.82em;">📂 All</button>
         </div>
-      </h3>
-
-      <!-- Tabs -->
-      <div style="display:flex;gap:8px;margin:12px 0;flex-wrap:wrap;">
-        <button id="tabPresent" onclick="switchHiringTab('present')" style="padding:6px 16px;border-radius:20px;border:2px solid #22c55e;background:#22c55e;color:#fff;font-weight:700;cursor:pointer;font-size:0.82em;">⚡ Present</button>
-        <button id="tabPast" onclick="switchHiringTab('past')" style="padding:6px 16px;border-radius:20px;border:2px solid #d1d5db;background:#fff;color:#555;font-weight:700;cursor:pointer;font-size:0.82em;">📋 Past</button>
-        <button id="tabAll" onclick="switchHiringTab('all')" style="padding:6px 16px;border-radius:20px;border:2px solid #d1d5db;background:#fff;color:#555;font-weight:700;cursor:pointer;font-size:0.82em;">📂 All</button>
-      </div>
-
-      <div id="myHiringsList" style="margin-top:4px;">
-        <p style="color:#aaa;font-size:0.88em;text-align:center;padding:12px 0;">Load ho raha hai...</p>
+        <div id="myHiringsList"><p style="color:#aaa;font-size:0.88em;text-align:center;padding:16px 0;">Load ho raha hai...</p></div>
       </div>
     </div>
 
-    <!-- My Reviews Section -->
-    <div class="section-card" id="myReviewsSection">
-      <h3 style="display:flex;align-items:center;justify-content:space-between;">
-        <span>⭐ Mujhe Mile Reviews</span>
-        <button onclick="currentWorker && loadMyReviews(currentWorker.phone)" style="background:#f0fdf4;border:1.5px solid #22c55e;color:#138808;padding:5px 14px;border-radius:8px;cursor:pointer;font-size:0.8em;font-weight:600;">🔄 Refresh</button>
-      </h3>
-      <div id="myReviewsList" style="margin-top:8px;">
-        <p style="color:#aaa;font-size:0.88em;">Koi review nahi mila abhi tak.</p>
+    <!-- REVIEWS -->
+    <div class="content-section" id="section-reviews">
+      <div class="section-card">
+        <h3 style="justify-content:space-between;"><span>⭐ Mujhe Mile Reviews</span>
+          <button onclick="currentWorker&&loadMyReviews(currentWorker.phone)" style="background:#fff7ed;border:1.5px solid #fed7aa;color:#FF7A00;padding:5px 14px;border-radius:8px;cursor:pointer;font-size:0.8em;font-weight:600;">🔄 Refresh</button>
+        </h3>
+        <div id="myReviewsList"><p style="color:#aaa;font-size:0.88em;">Koi review nahi mila abhi tak.</p></div>
       </div>
     </div>
 
-  </div>
-</div>
+    <!-- AVAILABILITY -->
+    <div class="content-section" id="section-availability">
+      <div class="section-card">
+        <h3>🟢 Apni Availability Set Karein</h3>
+        <div class="avail-options">
+          <button class="avail-btn" id="btnAvailable" onclick="setAvailability('available')">✅ Available</button>
+          <button class="avail-btn" id="btnWorking" onclick="setAvailability('working')">⏳ Working</button>
+          <button class="avail-btn" id="btnNotAvail" onclick="setAvailability('not_available')">❌ Not Available</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOCUMENTS -->
+    <div class="content-section" id="section-documents">
+      <div class="section-card" id="documentsSection">
+        <h3>📄 Aapke Documents</h3>
+        <div style="margin-bottom:18px;">
+          <div style="font-size:0.75em;font-weight:700;color:#FF7A00;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;">📋 Document Information</div>
+          <div class="doc-info-form">
+            <div><label>Aadhaar Card Number</label><input type="text" id="inputAadhaar" maxlength="12" inputmode="numeric" placeholder="12 digit Aadhaar number"></div>
+            <div><label>Document Type</label><select id="inputDocType"><option value="">-- Select --</option><option value="Aadhaar Card">Aadhaar Card</option><option value="PAN Card">PAN Card</option><option value="Voter ID">Voter ID</option><option value="Driving License">Driving License</option><option value="Passport">Passport</option></select></div>
+            <div><label>Document Number</label><input type="text" id="inputDocNumber" placeholder="Document number daalen"></div>
+            <div style="display:flex;align-items:flex-end;"><div style="width:100%;"><label>&nbsp;</label><button class="doc-info-save-btn" onclick="saveDocInfo()">💾 Save Info</button></div></div>
+          </div>
+          <div class="doc-info-msg" id="docInfoMsg"></div>
+        </div>
+        <div style="font-size:0.75em;font-weight:700;color:#FF7A00;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;">🖼️ Document Images</div>
+        <div class="doc-section">
+          <div class="doc-box" id="profileDocBox"><p>Profile Image</p><div id="profileImgWrap"></div><label class="upload-label">🖼️ Upload / Change<input type="file" id="profileImgInput" accept="image/*" onchange="uploadImage('profile',this)"></label><div class="upload-spinner" id="profileSpinner">⏳ Uploading...</div><div class="upload-ok" id="profileOk">✅ Saved!</div></div>
+          <div class="doc-box" id="documentDocBox"><p>Document Image</p><div id="docImgWrap"></div><label class="upload-label">📄 Upload / Change<input type="file" id="docImgInput" accept="image/*" onchange="uploadImage('document',this)"></label><div class="upload-spinner" id="docSpinner">⏳ Uploading...</div><div class="upload-ok" id="docOk">✅ Saved!</div></div>
+        </div>
+        <div id="verifyStatusBox"></div>
+      </div>
+    </div>
+
+    <!-- WALLET -->
+    <div class="content-section" id="section-wallet">
+      <div class="section-card" style="background:linear-gradient(135deg,#fffbeb,#fef3c7);border-color:#fde68a;">
+        <h3 style="color:#d97706;border-bottom-color:#fde68a;justify-content:space-between;">
+          <span>🎁 Refer & Earn</span>
+          <span style="font-size:0.88em;color:#166534;font-weight:800;background:#dcfce7;padding:4px 12px;border-radius:20px;border:1px solid #86efac;">💰 Wallet: <span id="myWalletBalance">₹0</span></span>
+        </h3>
+        <p style="font-size:0.85em;color:#92400e;margin-bottom:14px;">Dost ko refer karo — dono ko <strong>₹50 bonus</strong> milega!</p>
+        <div style="background:#fff;border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border:1.5px dashed #f59e0b;max-width:420px;margin-bottom:14px;">
+          <div><div style="font-size:0.7em;color:#888;font-weight:600;margin-bottom:2px;">AAPKA REFERRAL CODE</div><span style="font-family:monospace;font-weight:bold;color:#1F2937;letter-spacing:2px;font-size:1.3em;" id="myReferralCode">—</span></div>
+          <div style="display:flex;gap:8px;"><button onclick="copyReferralCode()" id="copyRefBtn" style="background:#f59e0b;color:#fff;border:none;padding:7px 14px;border-radius:8px;font-size:0.82em;cursor:pointer;font-weight:bold;">📋 Copy</button><button onclick="shareReferralCode()" style="background:#25D366;color:#fff;border:none;padding:7px 14px;border-radius:8px;font-size:0.82em;cursor:pointer;font-weight:bold;">📤 Share</button></div>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <div style="background:#fff;border-radius:10px;padding:10px 16px;flex:1;min-width:90px;text-align:center;border:1px solid #fde68a;"><div style="font-size:1.5em;font-weight:800;color:#d97706;" id="refTotalCount">0</div><div style="font-size:0.72em;color:#888;">Total Referrals</div></div>
+          <div style="background:#fff;border-radius:10px;padding:10px 16px;flex:1;min-width:90px;text-align:center;border:1px solid #fde68a;"><div style="font-size:1.5em;font-weight:800;color:#16a34a;" id="refTotalEarned">₹0</div><div style="font-size:0.72em;color:#888;">Total Earned</div></div>
+          <div style="background:#fff;border-radius:10px;padding:10px 16px;flex:1;min-width:90px;text-align:center;border:1px solid #fde68a;"><div style="font-size:1.5em;font-weight:800;color:#6c63ff;" id="refWithdrawn">₹0</div><div style="font-size:0.72em;color:#888;">Withdrawn</div></div>
+        </div>
+        <button onclick="openWithdrawModal()" id="withdrawBtn" style="width:100%;max-width:420px;padding:12px;background:linear-gradient(90deg,#16a34a,#22c55e);color:#fff;border:none;border-radius:10px;font-size:1em;font-weight:700;cursor:pointer;">💸 Wallet se Withdraw Karo</button>
+        <div id="withdrawMsg" style="font-size:0.82em;margin-top:8px;"></div>
+        <div id="refHistoryWrap" style="margin-top:14px;display:none;"><div style="font-size:0.8em;font-weight:700;color:#92400e;margin-bottom:6px;">📋 Referral History</div><div id="refHistoryList"></div></div>
+      </div>
+    </div>
+
+    <!-- PASSWORD -->
+    <div class="content-section" id="section-password">
+      <div class="section-card">
+        <h3>🔒 Password Change Karein</h3>
+        <div class="pass-form">
+          <input type="password" id="oldPass" placeholder="Purana password">
+          <input type="password" id="newPass" placeholder="Naya password (min 6 chars)">
+          <input type="password" id="confirmPass" placeholder="Naya password confirm karein">
+          <button onclick="changePassword()">Password Update Karein</button>
+          <div id="passMsg"></div>
+        </div>
+      </div>
+    </div>
+
+    </div><!-- /worker-content -->
+  </div><!-- /worker-main -->
+</div><!-- /worker-layout -->
+<button class="sidebar-toggle" onclick="document.getElementById('workerSidebar').classList.toggle('open')">☰</button>
+</div><!-- /workerDashboard -->
 
 <!-- Image Modal -->
 <div id="imgModal">
@@ -449,6 +593,31 @@
     location.reload();
   }
 
+  // ── SECTION NAVIGATION ──
+  window.showSection = function(name, btn) {
+    document.querySelectorAll('.content-section').forEach(function(s){ s.classList.remove('active'); });
+    var sec = document.getElementById('section-' + name);
+    if (sec) sec.classList.add('active');
+
+    document.querySelectorAll('.sb-btn').forEach(function(b){ b.classList.remove('active'); });
+    if (btn) btn.classList.add('active');
+
+    var titles = {
+      overview: '🏠 Overview', hirings: '💼 My Hirings', reviews: '⭐ My Reviews',
+      availability: '🟢 Availability', documents: '📄 Documents',
+      wallet: '💰 Wallet & Refer', password: '🔒 Password'
+    };
+    var titleEl = document.getElementById('topbarSectionTitle');
+    if (titleEl) titleEl.textContent = titles[name] || name;
+
+    // Close mobile sidebar
+    document.getElementById('workerSidebar').classList.remove('open');
+
+    // Load data when switching to section
+    if (name === 'hirings' && currentWorker) loadMyHirings(currentWorker.phone);
+    if (name === 'reviews' && currentWorker) loadMyReviews(currentWorker.phone);
+  };
+
   function showDashboard(worker) {
     // normalize profileImage field (registration profileImageBase64 naam se save karta hai)
     if (!worker.profileImage && worker.profileImageBase64) {
@@ -457,7 +626,7 @@
     currentWorker = worker;
     document.getElementById('workerDashboard').style.display = 'block';
 
-    // Header
+    // Sidebar brand
     document.getElementById('headerName').textContent = worker.fullName || '—';
     document.getElementById('headerCategory').textContent = worker.workerCategory || '—';
     if (worker.profileImage) {
@@ -494,8 +663,164 @@
     var vs = worker.verificationStatus || 'pending';
     document.getElementById('statDocStat').textContent = vs === 'verified' ? '✅' : vs === 'pending_review' ? '🔍' : '⚠️';
 
-    var avail = worker.availability || 'available';
+    // Fetch fresh user data for referral code and wallet balance
+    var allUsers = JSON.parse(localStorage.getItem('bharlabUsers') || '[]');
+    var userIndex = allUsers.findIndex(function(u) { return String(u.phone) === String(worker.phone); });
+    var freshUser = userIndex !== -1 ? allUsers[userIndex] : worker;
+
+    var avail = freshUser.availability || 'available';
     updateAvailUI(avail);
+
+    // Auto-generate referral code for legacy users
+    if (userIndex !== -1 && !freshUser.referralCode && freshUser.phone) {
+      freshUser.referralCode = 'REF' + String(freshUser.phone).slice(-4) + Math.floor(1000 + Math.random() * 9000);
+      freshUser.walletBalance = freshUser.walletBalance || 0;
+      allUsers[userIndex] = freshUser;
+      localStorage.setItem('bharlabUsers', JSON.stringify(allUsers));
+    }
+
+    document.getElementById('myReferralCode').textContent = freshUser.referralCode || '—';
+    document.getElementById('myWalletBalance').textContent = '₹' + (freshUser.walletBalance || 0);
+    if (document.getElementById('statWallet')) document.getElementById('statWallet').textContent = '₹' + (freshUser.walletBalance || 0);
+
+    // Referral stats
+    var allUsersForRef = JSON.parse(localStorage.getItem('bharlabUsers') || '[]');
+    var myCode = freshUser.referralCode || '';
+    var referredUsers = myCode ? allUsersForRef.filter(function(u){ return u.usedReferralCode && u.usedReferralCode.toUpperCase() === myCode.toUpperCase(); }) : [];
+    var totalEarned = referredUsers.length * 50;
+    var withdrawals = JSON.parse(localStorage.getItem('bharlabWithdrawals') || '[]');
+    var myWithdrawals = withdrawals.filter(function(w){ return w.phone === freshUser.phone && w.status === 'approved'; });
+    var totalWithdrawn = myWithdrawals.reduce(function(s,w){ return s + (w.amount||0); }, 0);
+
+    document.getElementById('refTotalCount').textContent = referredUsers.length;
+    document.getElementById('refTotalEarned').textContent = '₹' + totalEarned;
+    document.getElementById('refWithdrawn').textContent = '₹' + totalWithdrawn;
+
+    // Referral history
+    if (referredUsers.length > 0) {
+      var histWrap = document.getElementById('refHistoryWrap');
+      var histList = document.getElementById('refHistoryList');
+      histWrap.style.display = 'block';
+      histList.innerHTML = referredUsers.map(function(u){
+        return '<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#fff;border-radius:8px;margin-bottom:5px;border:1px solid #fde68a;">'
+          + '<span style="font-size:0.85em;color:#1F2937;font-weight:600;">👤 ' + esc(u.fullName || 'User') + '</span>'
+          + '<span style="font-size:0.8em;color:#16a34a;font-weight:700;">+₹50</span>'
+          + '</div>';
+      }).join('');
+    }
+
+    window.copyReferralCode = function() {
+      var code = document.getElementById('myReferralCode').textContent;
+      if (code && code !== '—') {
+        navigator.clipboard.writeText(code);
+        var btn = document.getElementById('copyRefBtn');
+        btn.textContent = '✅ Copied!';
+        btn.style.background = '#16a34a';
+        setTimeout(function() { btn.textContent = '📋 Copy'; btn.style.background = '#f59e0b'; }, 2000);
+      }
+    };
+
+    window.shareReferralCode = function() {
+      var code = document.getElementById('myReferralCode').textContent;
+      var msg = '🎉 BharLab pe join karo aur ₹50 bonus pao!\n\nMera referral code use karo: *' + code + '*\n\nRegister karo: https://bharlab.in/worker-register.html';
+      var wa = 'https://wa.me/?text=' + encodeURIComponent(msg);
+      window.open(wa, '_blank');
+    };
+
+    // Withdraw Modal
+    window.openWithdrawModal = function() {
+      var balance = freshUser.walletBalance || 0;
+      var existing = document.getElementById('withdrawModal');
+      if (existing) existing.remove();
+
+      var modal = document.createElement('div');
+      modal.id = 'withdrawModal';
+      modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px;box-sizing:border-box;';
+      modal.innerHTML = '<div style="background:#fff;border-radius:18px;padding:28px 24px;max-width:400px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,0.2);">'
+        + '<h3 style="color:#16a34a;margin-bottom:4px;font-size:1.2em;">💸 Wallet Withdrawal</h3>'
+        + '<p style="color:#888;font-size:0.85em;margin-bottom:18px;">Available Balance: <strong style="color:#16a34a;">₹' + balance + '</strong></p>'
+        + (balance < 50 ? '<div style="background:#fee2e2;color:#dc2626;padding:12px;border-radius:10px;font-size:0.88em;margin-bottom:14px;">❌ Minimum ₹50 wallet balance chahiye withdrawal ke liye.</div>' : '')
+        + '<label style="display:block;margin-bottom:12px;font-size:0.88em;font-weight:600;color:#374151;">Withdrawal Amount (₹)<br>'
+        + '<input type="number" id="wdAmount" min="50" max="' + balance + '" placeholder="Min ₹50" style="width:100%;padding:10px 12px;border-radius:8px;border:1.5px solid #d1c9f5;font-size:1em;margin-top:4px;box-sizing:border-box;outline:none;"></label>'
+        + '<label style="display:block;margin-bottom:12px;font-size:0.88em;font-weight:600;color:#374151;">UPI ID<br>'
+        + '<input type="text" id="wdUpi" placeholder="yourname@upi" style="width:100%;padding:10px 12px;border-radius:8px;border:1.5px solid #d1c9f5;font-size:1em;margin-top:4px;box-sizing:border-box;outline:none;"></label>'
+        + '<label style="display:block;margin-bottom:16px;font-size:0.88em;font-weight:600;color:#374151;">UPI Account Name<br>'
+        + '<input type="text" id="wdName" placeholder="Account holder name" style="width:100%;padding:10px 12px;border-radius:8px;border:1.5px solid #d1c9f5;font-size:1em;margin-top:4px;box-sizing:border-box;outline:none;"></label>'
+        + '<div id="wdMsg" style="font-size:0.82em;margin-bottom:10px;"></div>'
+        + '<div style="display:flex;gap:10px;">'
+        + (balance >= 50 ? '<button onclick="submitWithdrawal()" style="flex:1;padding:12px;background:linear-gradient(90deg,#16a34a,#22c55e);color:#fff;border:none;border-radius:10px;font-size:1em;font-weight:700;cursor:pointer;">Submit Request</button>' : '')
+        + '<button onclick="document.getElementById(\'withdrawModal\').remove()" style="flex:1;padding:12px;background:#f3f4f6;color:#374151;border:none;border-radius:10px;font-size:1em;font-weight:600;cursor:pointer;">Cancel</button>'
+        + '</div>'
+        + '</div>';
+      document.body.appendChild(modal);
+    };
+
+    window.submitWithdrawal = function() {
+      var amt = parseInt(document.getElementById('wdAmount').value) || 0;
+      var upi = document.getElementById('wdUpi').value.trim();
+      var name = document.getElementById('wdName').value.trim();
+      var msg = document.getElementById('wdMsg');
+      var balance = freshUser.walletBalance || 0;
+
+      if (!amt || amt < 50) { msg.style.color='#dc2626'; msg.textContent='❌ Minimum ₹50 withdraw kar sakte ho.'; return; }
+      if (amt > balance) { msg.style.color='#dc2626'; msg.textContent='❌ Balance se zyada withdraw nahi kar sakte.'; return; }
+      if (!upi || !upi.includes('@')) { msg.style.color='#dc2626'; msg.textContent='❌ Valid UPI ID daalo (jaise name@upi).'; return; }
+      if (!name) { msg.style.color='#dc2626'; msg.textContent='❌ UPI account name daalo.'; return; }
+
+      // Save withdrawal request
+      var withdrawals = JSON.parse(localStorage.getItem('bharlabWithdrawals') || '[]');
+      var req = {
+        id: Date.now(),
+        phone: freshUser.phone,
+        workerName: freshUser.fullName,
+        workerCategory: freshUser.workerCategory || '',
+        amount: amt,
+        upiId: upi,
+        upiName: name,
+        status: 'pending',
+        createdAt: new Date().toISOString()
+      };
+      withdrawals.unshift(req);
+      localStorage.setItem('bharlabWithdrawals', JSON.stringify(withdrawals));
+
+      // Deduct from wallet (hold)
+      var allU = JSON.parse(localStorage.getItem('bharlabUsers') || '[]');
+      var idx = allU.findIndex(function(u){ return u.phone === freshUser.phone; });
+      if (idx !== -1) {
+        allU[idx].walletBalance = (allU[idx].walletBalance || 0) - amt;
+        allU[idx].walletBalance = Math.max(0, allU[idx].walletBalance);
+        localStorage.setItem('bharlabUsers', JSON.stringify(allU));
+        freshUser.walletBalance = allU[idx].walletBalance;
+      }
+
+      // Telegram notification
+      sendWithdrawalTelegram(req);
+
+      msg.style.color = '#16a34a';
+      msg.textContent = '✅ Withdrawal request submit ho gayi! Admin 24 ghante mein process karenge.';
+      document.getElementById('myWalletBalance').textContent = '₹' + (freshUser.walletBalance || 0);
+      setTimeout(function(){ document.getElementById('withdrawModal').remove(); }, 2500);
+    };
+
+    function sendWithdrawalTelegram(req) {
+      var BOT_TOKEN = '8603124227:AAFOLVy6DfzwYoUX45C7reg4Ogxi22e9PVU';
+      var CHAT_ID = '1757827312';
+      var msg = '💸 *New Withdrawal Request - BharLab*\n\n'
+        + '━━━━━━━━━━━━━━━━━━━━\n'
+        + '🆔 *Request ID:* #' + String(req.id).slice(-6) + '\n'
+        + '👷 *Worker:* ' + req.workerName + '\n'
+        + '📞 *Phone:* ' + req.phone + '\n'
+        + '🔧 *Category:* ' + (req.workerCategory || '—') + '\n\n'
+        + '💰 *Amount:* ₹' + req.amount + '\n'
+        + '📱 *UPI ID:* ' + req.upiId + '\n'
+        + '👤 *UPI Name:* ' + req.upiName + '\n\n'
+        + '🕐 *Time:* ' + new Date(req.createdAt).toLocaleString('en-IN');
+      fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: CHAT_ID, text: msg, parse_mode: 'Markdown' })
+      }).catch(function(){});
+    }
 
     // Documents
     var profileWrap = document.getElementById('profileImgWrap');
@@ -518,6 +843,13 @@
     // Load worker's received reviews
     loadMyReviews(worker.phone);
     loadMyHirings(worker.phone);
+    updateNotifBadge(worker.phone);
+
+    // Check for unread notifications on load
+    var unreadNotifs = getMyNotifications(worker.phone).filter(function(n){ return !n.read; });
+    if (unreadNotifs.length > 0) {
+      showNewBookingPopup(unreadNotifs[0]);
+    }
   }
 
   function updateDocStatusBadge(worker) {
@@ -572,6 +904,8 @@
     msgEl.textContent = '✅ Information save ho gayi!';
     setTimeout(function() { msgEl.textContent = ''; }, 2500);
   }
+
+  function updatePendingBanner(worker) {
     var missingProfile = !worker.profileImage;
     var missingDoc     = !worker.documentImage;
     var banner = document.getElementById('pendingAlert');
@@ -590,7 +924,7 @@
     } else {
       banner.classList.add('hidden');
     }
-  
+  }
 
   function scrollToDocuments() {
     document.getElementById('documentsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -763,29 +1097,38 @@
 
   window.acceptBooking = function(id) {
     var bookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+    var booking = null;
     for (var i = 0; i < bookings.length; i++) {
       if (String(bookings[i].id) === String(id)) {
         bookings[i].status = 'accepted';
         bookings[i].acceptedAt = new Date().toISOString();
+        booking = bookings[i];
         break;
       }
     }
     localStorage.setItem('bharlabBookings', JSON.stringify(bookings));
+    if (booking) createEmployerNotification(booking, 'accepted');
     loadMyHirings(currentWorker.phone);
-    alert('✅ Booking accept kar li! Employer ko call karke confirm karo.');
+    showToast('✅ Booking accept kar li! Employer ko call karke confirm karo.', 'success');
   };
 
   window.rejectBooking = function(id) {
-    if (!confirm('Kya aap ye booking reject karna chahte hain?')) return;
-    var bookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
-    for (var i = 0; i < bookings.length; i++) {
-      if (String(bookings[i].id) === String(id)) {
-        bookings[i].status = 'rejected';
-        break;
+    showRejectModal(id, function(reason) {
+      var bookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+      var booking = null;
+      for (var i = 0; i < bookings.length; i++) {
+        if (String(bookings[i].id) === String(id)) {
+          bookings[i].status = 'rejected';
+          bookings[i].rejectReason = reason || '';
+          booking = bookings[i];
+          break;
+        }
       }
-    }
-    localStorage.setItem('bharlabBookings', JSON.stringify(bookings));
-    loadMyHirings(currentWorker.phone);
+      localStorage.setItem('bharlabBookings', JSON.stringify(bookings));
+      if (booking) createEmployerNotification(booking, 'rejected');
+      loadMyHirings(currentWorker.phone);
+      showToast('Booking reject kar di.', 'info');
+    });
   };
   window.addEventListener('storage', function(e) {
     if (e.key === 'bharlabWorkerReviews' && currentWorker) {
@@ -880,6 +1223,7 @@
           + (b.problemDetails ? '<div style="margin-top:4px;"><span style="color:#f59e0b;font-weight:600;">📝 Problem:</span> ' + esc(b.problemDetails) + '</div>' : '')
           + '</div>' : '')
         + (b.employerPhone ? '<a href="tel:' + esc(b.employerPhone) + '" style="display:inline-block;background:#138808;color:#fff;padding:7px 16px;border-radius:8px;font-size:0.82em;font-weight:700;text-decoration:none;">📞 Employer ko Call Karo</a>' : '')
+        + (bStatus === 'accepted' && b.employerPhone ? ' <button onclick="openChat(' + b.id + ', \'' + esc(b.employerPhone) + '\', \'' + esc(b.employerName) + '\', \'worker\')" style="background:#4b3fa0;color:#fff;border:none;padding:7px 16px;border-radius:8px;font-size:0.82em;font-weight:700;cursor:pointer;margin-left:6px;">💬 Chat</button>' : '')
         + (bStatus === 'pending' && isActive
             ? ' <button onclick="acceptBooking(' + b.id + ')" style="background:#22c55e;color:#fff;border:none;padding:7px 16px;border-radius:8px;font-size:0.82em;font-weight:700;cursor:pointer;margin-left:6px;">✅ Accept</button>'
             + ' <button onclick="rejectBooking(' + b.id + ')" style="background:#fee2e2;color:#dc2626;border:none;padding:7px 16px;border-radius:8px;font-size:0.82em;font-weight:700;cursor:pointer;margin-left:6px;">❌ Reject</button>'
@@ -889,6 +1233,249 @@
   }
 
   // Enter key support removed (no login screen here)
+
+  // ─── NOTIFICATION SYSTEM ───────────────────────────────────────────────────
+
+  function getMyNotifications(workerPhone) {
+    var all = JSON.parse(localStorage.getItem('bharlabNotifications') || '[]');
+    return all.filter(function(n){ return String(n.workerPhone) === String(workerPhone); });
+  }
+
+  function updateNotifBadge(workerPhone) {
+    var notifs = getMyNotifications(workerPhone);
+    var unread = notifs.filter(function(n){ return !n.read; }).length;
+    var badge = document.getElementById('notifBadge');
+    if (!badge) return;
+    if (unread > 0) {
+      badge.textContent = unread > 9 ? '9+' : unread;
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
+  }
+
+  function renderNotifList(workerPhone) {
+    var notifs = getMyNotifications(workerPhone);
+    var container = document.getElementById('notifList');
+    if (!container) return;
+
+    if (notifs.length === 0) {
+      container.innerHTML = '<div style="text-align:center;padding:40px 16px;"><div style="font-size:2.5rem;margin-bottom:10px;">🔔</div><p style="color:#aaa;font-size:0.88em;">Koi notification nahi hai.</p></div>';
+      return;
+    }
+
+    var bookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+
+    container.innerHTML = notifs.map(function(n) {
+      var booking = bookings.find(function(b){ return String(b.id) === String(n.bookingId); });
+      var bStatus = booking ? (booking.status || 'pending') : 'unknown';
+      var timeStr = n.createdAt ? new Date(n.createdAt).toLocaleString('en-IN', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '';
+      var workDate = n.workDate ? new Date(n.workDate).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) : '—';
+      var dur = n.duration == 1 ? '1 Din' : n.duration == 7 ? '1 Hafta' : n.duration == 30 ? '1 Mahina' : (n.duration||'—') + ' Din';
+      var payInfo = n.paymentMethod === 'online' ? '📱 Online ₹' + (n.advanceAmt||0) : '💵 Cash';
+
+      var actionBtns = '';
+      if (bStatus === 'pending') {
+        actionBtns = '<div class="notif-item-actions">'
+          + '<button class="notif-accept-btn" onclick="acceptFromNotif(' + n.bookingId + ', ' + JSON.stringify(n.id) + ')">✅ Accept Karo</button>'
+          + '<button class="notif-reject-btn" onclick="rejectFromNotif(' + n.bookingId + ', ' + JSON.stringify(n.id) + ')">❌ Reject Karo</button>'
+          + '</div>';
+      } else if (bStatus === 'accepted') {
+        actionBtns = '<div style="margin-top:8px;background:#dcfce7;color:#166534;padding:7px 12px;border-radius:8px;font-size:0.82em;font-weight:700;">✅ Aapne Accept Kar Liya</div>';
+      } else if (bStatus === 'rejected') {
+        actionBtns = '<div style="margin-top:8px;background:#fee2e2;color:#dc2626;padding:7px 12px;border-radius:8px;font-size:0.82em;font-weight:700;">❌ Aapne Reject Kar Diya</div>';
+      }
+
+      return '<div class="notif-item ' + (!n.read ? 'unread' : '') + '" id="notif-' + n.id + '">'
+        + '<div class="notif-item-title">' + esc(n.title || '🔔 Notification') + '</div>'
+        + '<div class="notif-item-msg">' + esc(n.message) + '</div>'
+        + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">'
+        + '<span style="background:#f0fdf4;color:#166534;padding:3px 10px;border-radius:20px;font-size:0.75em;font-weight:700;">📅 ' + workDate + '</span>'
+        + '<span style="background:#f0fdf4;color:#166534;padding:3px 10px;border-radius:20px;font-size:0.75em;font-weight:700;">⏱️ ' + dur + '</span>'
+        + '<span style="background:#ede9fe;color:#6c63ff;padding:3px 10px;border-radius:20px;font-size:0.75em;font-weight:700;">' + payInfo + '</span>'
+        + '</div>'
+        + (n.employerPhone ? '<a href="tel:' + esc(n.employerPhone) + '" style="font-size:0.78em;color:#138808;font-weight:600;text-decoration:none;">📞 ' + esc(n.employerPhone) + '</a>' : '')
+        + actionBtns
+        + '<div class="notif-item-time">' + timeStr + '</div>'
+        + '</div>';
+    }).join('');
+  }
+
+  window.openNotifPanel = function() {
+    if (!currentWorker) return;
+    // Mark all as read when panel opens
+    var all = JSON.parse(localStorage.getItem('bharlabNotifications') || '[]');
+    var changed = false;
+    all.forEach(function(n){
+      if (String(n.workerPhone) === String(currentWorker.phone) && !n.read) {
+        n.read = true; changed = true;
+      }
+    });
+    if (changed) localStorage.setItem('bharlabNotifications', JSON.stringify(all));
+    updateNotifBadge(currentWorker.phone);
+    renderNotifList(currentWorker.phone);
+    document.getElementById('notifPanel').classList.add('open');
+    document.getElementById('notifOverlay').classList.add('open');
+  };
+
+  window.closeNotifPanel = function() {
+    document.getElementById('notifPanel').classList.remove('open');
+    document.getElementById('notifOverlay').classList.remove('open');
+  };
+
+  window.markAllRead = function() {
+    if (!currentWorker) return;
+    var all = JSON.parse(localStorage.getItem('bharlabNotifications') || '[]');
+    all.forEach(function(n){
+      if (String(n.workerPhone) === String(currentWorker.phone)) n.read = true;
+    });
+    localStorage.setItem('bharlabNotifications', JSON.stringify(all));
+    updateNotifBadge(currentWorker.phone);
+    renderNotifList(currentWorker.phone);
+  };
+
+  window.acceptFromNotif = function(bookingId, notifId) {
+    var bookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+    var booking = null;
+    for (var i = 0; i < bookings.length; i++) {
+      if (String(bookings[i].id) === String(bookingId)) {
+        bookings[i].status = 'accepted';
+        bookings[i].acceptedAt = new Date().toISOString();
+        booking = bookings[i];
+        break;
+      }
+    }
+    localStorage.setItem('bharlabBookings', JSON.stringify(bookings));
+
+    // Employer ko notification bhejo
+    if (booking) createEmployerNotification(booking, 'accepted');
+
+    renderNotifList(currentWorker.phone);
+    loadMyHirings(currentWorker.phone);
+    showToast('✅ Booking accept kar li! Employer ko call karke confirm karo.', 'success');
+  };
+
+  window.rejectFromNotif = function(bookingId, notifId) {
+    showRejectModal(bookingId, function(reason) {
+      var bookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+      var booking = null;
+      for (var i = 0; i < bookings.length; i++) {
+        if (String(bookings[i].id) === String(bookingId)) {
+          bookings[i].status = 'rejected';
+          bookings[i].rejectReason = reason || '';
+          booking = bookings[i];
+          break;
+        }
+      }
+      localStorage.setItem('bharlabBookings', JSON.stringify(bookings));
+
+      // Employer ko notification bhejo
+      if (booking) createEmployerNotification(booking, 'rejected');
+
+      renderNotifList(currentWorker.phone);
+      loadMyHirings(currentWorker.phone);
+      showToast('Booking reject kar di.', 'info');
+    });
+  };
+
+  function createEmployerNotification(booking, action) {
+    var empNotifs = JSON.parse(localStorage.getItem('bharlabEmployerNotifications') || '[]');
+    var workerName = booking.workerName || 'Worker';
+    var workDate = booking.workDate ? new Date(booking.workDate).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) : '—';
+    empNotifs.unshift({
+      id: Date.now(),
+      bookingId: booking.id,
+      employerPhone: booking.employerPhone,
+      type: action === 'accepted' ? 'booking_accepted' : 'booking_rejected',
+      title: action === 'accepted' ? '✅ Worker ne Accept Kar Liya!' : '❌ Worker ne Reject Kar Diya',
+      message: action === 'accepted'
+        ? workerName + ' ne aapki ' + workDate + ' ki booking accept kar li. Unhe call karke confirm karo!'
+        : workerName + ' ne aapki ' + workDate + ' ki booking reject kar di. Doosra worker dhundho.',
+      workerName: workerName,
+      workerPhone: booking.workerPhone || '',
+      workDate: booking.workDate,
+      read: false,
+      createdAt: new Date().toISOString()
+    });
+    localStorage.setItem('bharlabEmployerNotifications', JSON.stringify(empNotifs));
+  }
+
+  function showRejectModal(bookingId, onConfirm) {
+    var existing = document.getElementById('rejectReasonModal');
+    if (existing) existing.remove();
+    var modal = document.createElement('div');
+    modal.id = 'rejectReasonModal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;';
+    modal.innerHTML = '<div style="background:#fff;border-radius:20px;max-width:380px;width:100%;padding:0;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.2);">'
+      + '<div style="background:linear-gradient(135deg,#dc2626,#ef4444);padding:18px 24px;text-align:center;">'
+      + '<div style="font-size:2rem;margin-bottom:4px;">❌</div>'
+      + '<h3 style="color:#fff;margin-bottom:2px;">Booking Reject Karein?</h3>'
+      + '<p style="color:rgba(255,255,255,0.85);font-size:0.82em;">Employer ko reason batao</p>'
+      + '</div>'
+      + '<div style="padding:20px 24px;">'
+      + '<label style="display:block;margin-bottom:12px;">'
+      + '<span style="font-size:0.82em;color:#555;font-weight:600;display:block;margin-bottom:6px;">Reject karne ka reason (optional)</span>'
+      + '<textarea id="rejectReasonInput" rows="3" placeholder="e.g. Us din available nahi hoon, doosra kaam hai..." style="width:100%;padding:10px 12px;border-radius:8px;border:1.5px solid #fca5a5;font-size:0.88em;box-sizing:border-box;outline:none;resize:none;font-family:inherit;"></textarea>'
+      + '</label>'
+      + '<div style="display:flex;gap:10px;">'
+      + '<button id="confirmRejectBtn" style="flex:1;padding:11px;background:linear-gradient(90deg,#dc2626,#ef4444);color:#fff;border:none;border-radius:10px;font-size:0.95em;font-weight:700;cursor:pointer;">❌ Reject Karo</button>'
+      + '<button onclick="document.getElementById(\'rejectReasonModal\').remove()" style="flex:1;padding:11px;background:#f3f4f6;color:#555;border:none;border-radius:10px;font-size:0.9em;cursor:pointer;">Wapas Jaao</button>'
+      + '</div>'
+      + '</div></div>';
+    document.body.appendChild(modal);
+    modal.addEventListener('click', function(e){ if(e.target===modal) modal.remove(); });
+    document.getElementById('confirmRejectBtn').addEventListener('click', function() {
+      var reason = document.getElementById('rejectReasonInput').value.trim();
+      modal.remove();
+      onConfirm(reason);
+    });
+  }
+
+  function showToast(msg, type) {
+    var existing = document.getElementById('workerToast');
+    if (existing) existing.remove();
+    var toast = document.createElement('div');
+    toast.id = 'workerToast';
+    var bg = type === 'success' ? '#16a34a' : type === 'error' ? '#dc2626' : '#4b3fa0';
+    toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:' + bg + ';color:#fff;padding:12px 24px;border-radius:12px;font-size:0.9em;font-weight:700;z-index:99999;box-shadow:0 4px 20px rgba(0,0,0,0.2);max-width:90vw;text-align:center;';
+    toast.textContent = msg;
+    document.body.appendChild(toast);
+    setTimeout(function(){ if(toast.parentNode) toast.remove(); }, 3500);
+  }
+
+  // Listen for new bookings from other tabs
+  window.addEventListener('storage', function(e) {
+    if (e.key === 'bharlabNotifications' && currentWorker) {
+      updateNotifBadge(currentWorker.phone);
+      // Show popup if new unread notification
+      var notifs = getMyNotifications(currentWorker.phone);
+      var unread = notifs.filter(function(n){ return !n.read; });
+      if (unread.length > 0) {
+        showNewBookingPopup(unread[0]);
+      }
+    }
+  });
+
+  function showNewBookingPopup(notif) {
+    var existing = document.getElementById('newBookingPopup');
+    if (existing) existing.remove();
+    var workDate = notif.workDate ? new Date(notif.workDate).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) : '—';
+    var popup = document.createElement('div');
+    popup.id = 'newBookingPopup';
+    popup.style.cssText = 'position:fixed;top:80px;right:16px;background:#fff;border-radius:16px;padding:16px 18px;max-width:320px;width:calc(100vw - 32px);box-shadow:0 8px 32px rgba(0,0,0,0.18);z-index:9997;border-left:4px solid #22c55e;animation:slideInRight 0.3s ease;';
+    popup.innerHTML = '<style>@keyframes slideInRight{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}</style>'
+      + '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">'
+      + '<div style="font-weight:700;color:#1F2937;font-size:0.92em;">🎉 Naya Hire Request!</div>'
+      + '<button onclick="document.getElementById(\'newBookingPopup\').remove()" style="background:none;border:none;color:#aaa;cursor:pointer;font-size:1.1em;padding:0;line-height:1;">✕</button>'
+      + '</div>'
+      + '<div style="font-size:0.82em;color:#555;margin-bottom:10px;">' + esc(notif.employerName||'Employer') + ' ne aapko ' + workDate + ' ke liye hire kiya!</div>'
+      + '<div style="display:flex;gap:8px;">'
+      + '<button onclick="openNotifPanel();document.getElementById(\'newBookingPopup\').remove();" style="flex:1;padding:8px;background:linear-gradient(90deg,#138808,#22c55e);color:#fff;border:none;border-radius:8px;font-size:0.82em;font-weight:700;cursor:pointer;">👀 Dekho</button>'
+      + '<button onclick="document.getElementById(\'newBookingPopup\').remove()" style="flex:1;padding:8px;background:#f3f4f6;color:#555;border:none;border-radius:8px;font-size:0.82em;cursor:pointer;">Baad Mein</button>'
+      + '</div>';
+    document.body.appendChild(popup);
+    setTimeout(function(){ if(popup.parentNode) popup.remove(); }, 8000);
+  }
 </script>
 </body>
 </html>

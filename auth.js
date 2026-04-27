@@ -365,10 +365,11 @@
         }
       }
 
-      completeWorkerRegistration(fullName, email, phone, age, location, finalWorkerCategory, password, profileImageFile, isWorkerRegisterPage, String(formData.get('pincode') || '').trim(), String(formData.get('security_question') || ''), String(formData.get('security_answer') || '').trim().toLowerCase(), String(formData.get('document_type') || ''), String(formData.get('document_number') || '').trim());
+      const referralCode = String(formData.get('referral_code') || '').trim();
+      completeWorkerRegistration(fullName, email, phone, age, location, finalWorkerCategory, password, profileImageFile, isWorkerRegisterPage, String(formData.get('pincode') || '').trim(), String(formData.get('security_question') || ''), String(formData.get('security_answer') || '').trim().toLowerCase(), String(formData.get('document_type') || ''), String(formData.get('document_number') || '').trim(), referralCode);
     });
 
-    function completeWorkerRegistration(fullName, email, phone, age, location, workerCategory, password, profileImageFile, isWorkerRegisterPage, pincode, securityQuestion, securityAnswer, documentType, documentNumber) {
+    function completeWorkerRegistration(fullName, email, phone, age, location, workerCategory, password, profileImageFile, isWorkerRegisterPage, pincode, securityQuestion, securityAnswer, documentType, documentNumber, usedReferralCode) {
       const existingUsers = getUsers();
 
       // Email duplicate check - email ho to strict match
@@ -384,6 +385,17 @@
       }
 
       const isWorker = isWorkerRegisterPage;
+      const myReferralCode = 'REF' + phone.slice(-4) + Math.floor(100 + Math.random() * 900);
+      let initialWallet = isWorker ? 2500 : 0;
+      
+      if (usedReferralCode) {
+        let referrerIndex = existingUsers.findIndex(function(u) { return u.referralCode && u.referralCode.toUpperCase() === usedReferralCode.toUpperCase(); });
+        if (referrerIndex !== -1) {
+          existingUsers[referrerIndex].walletBalance = (existingUsers[referrerIndex].walletBalance || 0) + 50;
+          initialWallet += 50;
+        }
+      }
+
       const user = {
         fullName,
         email,
@@ -399,6 +411,8 @@
         profileImageName: isWorker && profileImageFile ? profileImageFile.name : '',
         documentType: documentType || '',
         documentNumber: documentNumber || '',
+        referralCode: myReferralCode,
+        usedReferralCode: usedReferralCode || '',
         createdAt: new Date().toISOString(),
         jobs: isWorker ? [
           {
@@ -415,7 +429,7 @@
           }
         ] : [],
         walletDeposit: isWorker ? 2500 : 0,
-        walletBalance: isWorker ? 2500 : 0,
+        walletBalance: initialWallet,
         lastWithdrawal: ''
       };
 
@@ -1526,11 +1540,33 @@
     var duration = document.getElementById('pgDuration').value;
     var modal    = document.getElementById('paymentGateModal');
     if (_pgMethod === 'online') {
-      var amt = (document.getElementById('pgCustomAmt') && document.getElementById('pgCustomAmt').value) || '499';
-      if (isNaN(amt) || Number(amt) < 1) { alert('Valid amount daalo.'); return; }
+      var rawAmt = (document.getElementById('pgCustomAmt') && document.getElementById('pgCustomAmt').value) || '499';
+      if (isNaN(rawAmt) || Number(rawAmt) < 1) { alert('Valid amount daalo.'); return; }
+      var amt = Number(rawAmt);
+      
+      var session = JSON.parse(localStorage.getItem('bharlabSession') || '{}');
+      var allUsers = JSON.parse(localStorage.getItem('bharlabUsers') || '[]');
+      var userIndex = allUsers.findIndex(function(u){ return u.phone === session.phone; });
+      var wallet = userIndex !== -1 ? (allUsers[userIndex].walletBalance || 0) : 0;
+      var discount = Math.min(amt, wallet);
+      var finalAmt = amt - discount;
+
       if (modal) modal.remove();
-      // Show QR scanner + payment details form
-      pgShowPaymentScanner(phone, name, date, duration, amt);
+
+      if (finalAmt <= 0) {
+        // Fully paid by wallet
+        if (userIndex !== -1) {
+          allUsers[userIndex].walletBalance -= amt;
+          saveUsers(allUsers);
+        }
+        var payDetails = { utr: 'WALLET-' + Date.now(), upiName: 'Wallet Discount', txnId: 'WALLET' };
+        pgSaveBooking(phone, name, date, duration, 'online', amt, payDetails);
+        pgShowContact(phone, name, date, duration, 'online', amt);
+        alert('Booking confirmed! Wallet se ₹' + amt + ' deduct ho gaye.');
+      } else {
+        if (discount > 0) alert('Aapke wallet se ₹' + discount + ' ka discount apply hua hai. Bacha hua ₹' + finalAmt + ' pay karein.');
+        pgShowPaymentScanner(phone, name, date, duration, finalAmt, discount, amt, userIndex);
+      }
     } else {
       if (modal) modal.remove();
       pgSaveBooking(phone, name, date, duration, 'cash', 0, {});
@@ -1589,6 +1625,9 @@
       status: 'pending', createdAt: new Date().toISOString()
     });
     localStorage.setItem('bharlabBookings', JSON.stringify(bookings));
+
+    // Worker ko notification create karo
+    createWorkerNotification(bookings[0]);
 
     // Telegram notification
     sendBookingTelegram(bookings[0]);
@@ -1653,7 +1692,31 @@
     }
   }
 
-  function pgShowPaymentScanner(phone, name, date, duration, amt) {
+  function createWorkerNotification(booking) {
+    var notifications = JSON.parse(localStorage.getItem('bharlabNotifications') || '[]');
+    var session = JSON.parse(localStorage.getItem('bharlabSession') || 'null');
+    var empName = session ? session.fullName : (booking.employerName || 'Employer');
+    var workDate = booking.workDate ? new Date(booking.workDate).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) : '—';
+    notifications.unshift({
+      id: booking.id,
+      bookingId: booking.id,
+      workerPhone: booking.workerPhone,
+      type: 'new_booking',
+      title: '🎉 Aapko Hire Kiya Gaya!',
+      message: empName + ' ne aapko ' + workDate + ' ke liye hire kiya hai. Accept ya Reject karein.',
+      employerName: empName,
+      employerPhone: booking.employerPhone || '',
+      workDate: booking.workDate,
+      duration: booking.duration,
+      paymentMethod: booking.paymentMethod,
+      advanceAmt: booking.advanceAmt || 0,
+      read: false,
+      createdAt: new Date().toISOString()
+    });
+    localStorage.setItem('bharlabNotifications', JSON.stringify(notifications));
+  }
+
+  function pgShowPaymentScanner(phone, name, date, duration, amt, discount, originalAmt, userIndex) {
     var existing = document.getElementById('pgScannerModal');
     if (existing) existing.remove();
     var upi = 'himanshusaini6002@barodampay';
@@ -1743,10 +1806,17 @@
       var reader = new FileReader();
       reader.onload = function(e) {
         modal.remove();
+        if (discount && discount > 0 && userIndex !== undefined && userIndex !== -1) {
+          var allUsers = JSON.parse(localStorage.getItem('bharlabUsers') || '[]');
+          if (allUsers[userIndex]) {
+            allUsers[userIndex].walletBalance -= discount;
+            saveUsers(allUsers);
+          }
+        }
         var payDetails = { utr: utr, upiName: upiName, txnId: txnId, payImg: e.target.result };
-        pgSaveBooking(phone, name, date, duration, 'online', amt, payDetails);
+        pgSaveBooking(phone, name, date, duration, 'online', originalAmt || amt, payDetails);
         // Show pending approval message
-        pgShowPendingApproval(phone, name, date, duration, amt);
+        pgShowPendingApproval(phone, name, date, duration, originalAmt || amt);
       };
       reader.readAsDataURL(imgFile);
     });
@@ -2135,3 +2205,113 @@
       addressInput.value = session.savedAddress;
     }
   })();
+
+  // ==========================================
+  // REAL-TIME CHAT FEATURE
+  // ==========================================
+  window.openChat = function(bookingId, otherPartyPhone, otherPartyName, userRole) {
+    var session = JSON.parse(localStorage.getItem('bharlabSession') || '{}');
+    var myPhone = session.phone || '';
+    if (!myPhone) return;
+
+    var existing = document.getElementById('chatModal');
+    if (existing) existing.remove();
+
+    var modal = document.createElement('div');
+    modal.id = 'chatModal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:10000;display:flex;align-items:center;justify-content:center;padding:12px;backdrop-filter:blur(3px);';
+
+    modal.innerHTML = '<div style="background:#fff;width:100%;max-width:450px;height:85vh;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,0.2);">'
+        + '<!-- Header -->'
+        + '<div style="background:linear-gradient(135deg,#6c63ff,#4b3fa0);color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;">'
+          + '<div style="display:flex;align-items:center;gap:12px;">'
+            + '<div style="width:40px;height:40px;background:#fff;color:#6c63ff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:1.2em;">'
+              + String(otherPartyName || 'U').charAt(0).toUpperCase()
+            + '</div>'
+            + '<div>'
+              + '<div style="font-weight:700;font-size:1.1em;">' + escapeHtml(otherPartyName || 'User') + '</div>'
+              + '<div style="font-size:0.75em;opacity:0.8;">' + (userRole === 'employer' ? 'Worker' : 'Employer') + '</div>'
+            + '</div>'
+          + '</div>'
+          + '<button onclick="document.getElementById(&quot;chatModal&quot;).remove()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-weight:bold;">✕</button>'
+        + '</div>'
+        + '<!-- Messages Area -->'
+        + '<div id="chatMessagesBox" style="flex:1;padding:16px;background:#f8f9fa;overflow-y:auto;display:flex;flex-direction:column;gap:12px;">'
+        + '</div>'
+        + '<!-- Input Area -->'
+        + '<div style="padding:14px;background:#fff;border-top:1px solid #e5e7eb;display:flex;gap:10px;align-items:center;">'
+          + '<input type="text" id="chatInput" placeholder="Type a message..." style="flex:1;padding:12px 16px;border-radius:24px;border:1.5px solid #d1c9f5;outline:none;font-size:0.95em;">'
+          + '<button id="chatSendBtn" style="background:linear-gradient(135deg,#6c63ff,#4b3fa0);color:#fff;border:none;width:45px;height:45px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;">'
+            + '<span style="font-size:1.2em;">➤</span>'
+          + '</button>'
+        + '</div>'
+      + '</div>';
+
+    document.body.appendChild(modal);
+
+    function escapeHtml(unsafe) {
+      return (unsafe||'').toString().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+
+    var msgBox = document.getElementById('chatMessagesBox');
+    var input = document.getElementById('chatInput');
+    var sendBtn = document.getElementById('chatSendBtn');
+
+    function renderMessages() {
+      var chats = JSON.parse(localStorage.getItem('bharlabChats') || '[]');
+      var myChats = chats.filter(function(c) { return String(c.bookingId) === String(bookingId); });
+      
+      if (myChats.length === 0) {
+        msgBox.innerHTML = '<div style="text-align:center;color:#aaa;font-size:0.85em;margin-top:20px;">No messages yet. Say hi! 👋</div>';
+        return;
+      }
+
+      msgBox.innerHTML = myChats.map(function(c) {
+        var isMe = c.senderPhone === myPhone;
+        var time = new Date(c.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        return '<div style="display:flex;flex-direction:column;align-items:' + (isMe ? 'flex-end' : 'flex-start') + ';">'
+            + '<div style="max-width:80%;padding:10px 14px;border-radius:14px;font-size:0.95em;line-height:1.4;'
+              + (isMe 
+                ? 'background:linear-gradient(135deg,#6c63ff,#4b3fa0);color:#fff;border-bottom-right-radius:4px;' 
+                : 'background:#fff;color:#1F2937;border:1.5px solid #e5e7eb;border-bottom-left-radius:4px;') + '">'
+              + escapeHtml(c.text)
+            + '</div>'
+            + '<div style="font-size:0.65em;color:#888;margin-top:4px;margin-' + (isMe ? 'right' : 'left') + ':4px;">' + time + '</div>'
+          + '</div>';
+      }).join('');
+      
+      msgBox.scrollTop = msgBox.scrollHeight;
+    }
+
+    renderMessages();
+
+    function sendMessage() {
+      var text = input.value.trim();
+      if (!text) return;
+      
+      var chats = JSON.parse(localStorage.getItem('bharlabChats') || '[]');
+      chats.push({
+        id: Date.now(),
+        bookingId: bookingId,
+        senderPhone: myPhone,
+        senderType: userRole,
+        text: text,
+        timestamp: new Date().toISOString()
+      });
+      localStorage.setItem('bharlabChats', JSON.stringify(chats));
+      
+      input.value = '';
+      renderMessages();
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    input.addEventListener('keypress', function(e) { if (e.key === 'Enter') sendMessage(); });
+
+    // Store listener so we can remove it later if modal is closed (clean up)
+    window._chatStorageListener = function(e) {
+      if (e.key === 'bharlabChats' && document.getElementById('chatModal')) {
+        renderMessages();
+      }
+    };
+    window.addEventListener('storage', window._chatStorageListener);
+  };

@@ -4,164 +4,327 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Worker Register - BharLab</title>
-  <link rel="stylesheet" href="style/style.css">
-  
-  <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; min-height: 100vh; background: #0d1b2a; display: flex; }
+
+    /* LEFT */
+    .reg-left { flex: 1; position: relative; overflow: hidden; display: none; }
+    @media(min-width:900px) { .reg-left { display: block; } }
+    .reg-left-bg { position: absolute; inset: 0; background: linear-gradient(135deg, #0a1628, #0d2b1a, #1a3a0a); }
+    .reg-left-overlay { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(19,136,8,0.4) 0%, rgba(34,197,94,0.2) 50%, rgba(255,153,51,0.2) 100%); }
+    .circle { position: absolute; border-radius: 50%; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); }
+    .c1 { width: 350px; height: 350px; top: -100px; right: -100px; }
+    .c2 { width: 200px; height: 200px; top: 40%; left: -60px; }
+    .c3 { width: 140px; height: 140px; bottom: 20%; right: 12%; }
+    .c4 { width: 90px; height: 90px; top: 25%; right: 18%; }
+    .reg-left-content { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 52px; }
+    .reg-left-badge { display: inline-flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.18); padding: 10px 18px; border-radius: 50px; margin-bottom: 28px; width: fit-content; }
+    .reg-left-badge img { width: 32px; height: 32px; border-radius: 50%; }
+    .reg-left-badge span { color: #fff; font-weight: 700; font-size: 0.95em; }
+    .reg-left-title { color: #fff; font-size: 2.5rem; font-weight: 800; line-height: 1.2; margin-bottom: 16px; text-shadow: 0 2px 20px rgba(0,0,0,0.5); }
+    .reg-left-title span { color: #22c55e; }
+    .reg-left-desc { color: rgba(255,255,255,0.6); font-size: 0.93rem; line-height: 1.7; max-width: 360px; margin-bottom: 30px; }
+    .reg-benefits { display: flex; flex-direction: column; gap: 12px; }
+    .benefit-item { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.07); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.1); padding: 13px 16px; border-radius: 12px; }
+    .benefit-icon { font-size: 1.3rem; flex-shrink: 0; }
+    .benefit-text strong { display: block; color: #fff; font-size: 0.88em; margin-bottom: 2px; }
+    .benefit-text span { color: rgba(255,255,255,0.5); font-size: 0.78em; }
+
+    /* RIGHT */
+    .reg-right { width: 100%; max-width: 520px; flex-shrink: 0; background: #0d1b2a; display: flex; flex-direction: column; padding: 32px 44px 40px; min-height: 100vh; overflow-y: auto; }
+    @media(max-width:899px) { .reg-right { max-width: 100%; padding: 24px 20px 36px; } }
+
+    .reg-logo-row { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; }
+    .reg-logo-row img { width: 38px; height: 38px; border-radius: 10px; }
+    .reg-logo-row span { color: #fff; font-size: 1.1rem; font-weight: 800; }
+    .worker-tag { background: rgba(34,197,94,0.2); color: #22c55e; font-size: 0.7em; padding: 3px 10px; border-radius: 20px; border: 1px solid rgba(34,197,94,0.3); font-weight: 700; }
+
+    .reg-title { color: #fff; font-size: 1.65rem; font-weight: 800; margin-bottom: 4px; }
+    .reg-sub { color: rgba(255,255,255,0.35); font-size: 0.85em; margin-bottom: 22px; }
+
+    .form-section { margin-bottom: 18px; }
+    .form-section-label { font-size: 0.66em; font-weight: 700; color: rgba(34,197,94,0.8); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 11px; display: flex; align-items: center; gap: 8px; }
+    .form-section-label::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.06); }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    @media(max-width:500px) { .form-grid { grid-template-columns: 1fr; } }
+    .form-grid .full { grid-column: 1 / -1; }
+
+    .reg-field label { display: block; color: rgba(255,255,255,0.4); font-size: 0.73em; font-weight: 700; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .reg-field label span { color: rgba(255,255,255,0.22); font-weight: 400; text-transform: none; letter-spacing: 0; }
+    .reg-input-wrap { position: relative; }
+    .reg-input-wrap .fi { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: rgba(255,255,255,0.22); font-size: 0.88em; pointer-events: none; }
+    .reg-input-wrap input, .reg-input-wrap select, .reg-input-wrap textarea {
+      width: 100%; padding: 10px 11px 10px 34px;
+      background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.08);
+      border-radius: 10px; color: #fff; font-size: 0.88em; outline: none;
+      transition: border-color 0.2s, background 0.2s; font-family: inherit;
+    }
+    .reg-input-wrap input[type="file"] { padding: 8px 11px 8px 34px; cursor: pointer; }
+    .reg-input-wrap input::placeholder, .reg-input-wrap textarea::placeholder { color: rgba(255,255,255,0.18); }
+    .reg-input-wrap input:focus, .reg-input-wrap select:focus, .reg-input-wrap textarea:focus { border-color: #22c55e; background: rgba(34,197,94,0.06); }
+    .reg-input-wrap select option { background: #0d1b2a; color: #fff; }
+    .reg-input-wrap textarea { padding-top: 9px; resize: vertical; min-height: 65px; }
+    .no-icon input, .no-icon select, .no-icon textarea { padding-left: 11px; }
+
+    /* Location btn */
+    .loc-btn { margin-top: 6px; padding: 7px 14px; background: rgba(34,197,94,0.15); border: 1.5px solid rgba(34,197,94,0.3); color: #22c55e; border-radius: 8px; font-size: 0.8em; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    .loc-btn:hover { background: rgba(34,197,94,0.25); }
+    .loc-status { font-size: 0.75em; color: rgba(255,255,255,0.4); margin-top: 4px; display: block; }
+
+    /* Worker type chips */
+    .wt-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+    .wt-chip { display: inline-flex; align-items: center; gap: 5px; padding: 7px 13px; border-radius: 20px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.6); font-size: 0.82em; font-weight: 600; cursor: pointer; transition: all 0.18s; user-select: none; }
+    .wt-chip input { display: none; }
+    .wt-chip:has(input:checked), .wt-chip.checked { background: rgba(34,197,94,0.2); border-color: #22c55e; color: #22c55e; }
+    .wt-chip:hover { border-color: rgba(34,197,94,0.5); color: rgba(255,255,255,0.85); }
+
+    .reg-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #138808, #22c55e); color: #fff; border: none; border-radius: 12px; font-size: 1em; font-weight: 700; cursor: pointer; box-shadow: 0 6px 20px rgba(34,197,94,0.25); transition: transform 0.15s, box-shadow 0.15s; margin-top: 8px; margin-bottom: 16px; }
+    .reg-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(34,197,94,0.35); }
+
+    .reg-divider { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .reg-divider::before, .reg-divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.07); }
+    .reg-divider span { color: rgba(255,255,255,0.22); font-size: 0.78em; }
+
+    .social-btn { width: 100%; padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.09); color: #fff; font-size: 0.88em; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: background 0.2s; margin-bottom: 18px; }
+    .social-btn:hover { background: rgba(255,255,255,0.1); }
+
+    .reg-footer { text-align: center; color: rgba(255,255,255,0.28); font-size: 0.82em; line-height: 1.8; }
+    .reg-footer a { color: #22c55e; font-weight: 600; text-decoration: none; }
+    .reg-footer a:hover { color: #4ade80; }
+
+    .alert-box { padding: 11px 14px; border-radius: 10px; font-size: 0.85em; font-weight: 600; margin-bottom: 14px; display: none; }
+    .alert-box.error { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; }
+    .alert-box.success { background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.3); color: #86efac; }
+  </style>
 </head>
 <body>
-  <main class="auth-page">
-    <form class="auth-card" id="signupForm">
+
+  <!-- LEFT -->
+  <div class="reg-left">
+    <div class="reg-left-bg"></div>
+    <div class="reg-left-overlay"></div>
+    <div class="circle c1"></div><div class="circle c2"></div><div class="circle c3"></div><div class="circle c4"></div>
+    <div class="reg-left-content">
+      <div class="reg-left-badge">
+        <img src="images/logo.png" alt="BharLab">
+        <span>BharLab Workers</span>
+      </div>
+      <div class="reg-left-title">Worker Ban Ke<br><span>Kamaao</span><br>Zyada</div>
+      <div class="reg-left-desc">Apna verified worker profile banao aur employers se directly connect karo. Aaj hi shuru karo!</div>
+      <div class="reg-benefits">
+        <div class="benefit-item">
+          <span class="benefit-icon">💼</span>
+          <div class="benefit-text"><strong>Nearby Jobs Milenge</strong><span>Apne area ke employers se connect karo</span></div>
+        </div>
+        <div class="benefit-item">
+          <span class="benefit-icon">✅</span>
+          <div class="benefit-text"><strong>Verified Profile</strong><span>Document verify hone pe trust badhega</span></div>
+        </div>
+        <div class="benefit-item">
+          <span class="benefit-icon">🎁</span>
+          <div class="benefit-text"><strong>₹50 Referral Bonus</strong><span>Dost ko refer karo, dono ko bonus milega</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="reg-right">
+    <div class="reg-logo-row">
+      <img src="images/logo.png" alt="BharLab">
+      <span>BharLab</span>
+      <span class="worker-tag">Worker</span>
+    </div>
+
+    <div class="reg-title">Worker Register 👷</div>
+    <div class="reg-sub">Apna worker profile banao — bilkul free</div>
+
+    <div class="alert-box error" id="signupError"></div>
+    <div class="alert-box success" id="otpStatus"></div>
+
+    <form id="signupForm">
       <input type="hidden" name="user_type" value="worker">
-      <span class="auth-kicker" id="signupKicker">Sign Up</span>
-      <a class="auth-brand" href="index.html">
-        <img src="images/logo.png" alt="BharLab logo">
-        <span>BharLab</span>
-      </a>
 
-      <h1 id="signupTitle">Worker register form</h1>
-      <p id="signupDescription">Kaam dhoondhne wale worker ki details bhar kar BharLab par register karein.</p>
-
-      <div class="auth-points">
-        <span>Worker profile</span>
-        <span>Employer hiring</span>
-        <span>Easy onboarding</span>
+      <!-- Personal Info -->
+      <div class="form-section">
+        <div class="form-section-label">Personal Info</div>
+        <div class="form-grid">
+          <div class="reg-field full">
+            <label>Full Name</label>
+            <div class="reg-input-wrap"><span class="fi">👤</span><input type="text" name="full_name" placeholder="Aapka poora naam" required></div>
+          </div>
+          <div class="reg-field">
+            <label>Email <span>(optional)</span></label>
+            <div class="reg-input-wrap"><span class="fi">✉️</span><input type="email" name="email" placeholder="email@example.com"></div>
+          </div>
+          <div class="reg-field">
+            <label>Phone Number</label>
+            <div class="reg-input-wrap"><span class="fi">📞</span><input type="tel" name="phone" id="signupPhone" inputmode="numeric" maxlength="10" placeholder="10 digit number" required></div>
+          </div>
+          <div class="reg-field">
+            <label>Age (Umar)</label>
+            <div class="reg-input-wrap"><span class="fi">🎂</span><input type="number" name="age" id="signupAge" min="18" max="60" placeholder="18 - 60 saal" required></div>
+          </div>
+        </div>
       </div>
 
-      <div class="alert error" id="signupError" hidden></div>
-      <div class="alert success" id="otpStatus" hidden></div>
-
-      <label>
-        Full name
-        <input type="text" name="full_name" required>
-      </label>
-
-      <label>
-        Email
-        <input type="email" name="email" placeholder="Optional">
-      </label>
-
-      <label>
-        Phone number
-        <input type="tel" name="phone" id="signupPhone" inputmode="numeric" maxlength="10" placeholder="10 digit mobile number" required>
-      </label>
-
-      <label>
-        Age (Umar)
-        <input type="number" name="age" id="signupAge" min="18" max="60" placeholder="18 - 60 saal" required>
-      </label>
-
-      <label>
-        Location
-        <input type="text" name="location" id="registerLocation" placeholder="Jaipur, Delhi, Mumbai" required>
-        <button type="button" class="location-btn-below" id="registerLocationBtn" title="Click to detect your location">📍 Detect Location</button>
-        <span class="location-status" id="registerLocationStatus"></span>
-      </label>
-
-      <label>
-        Pin code
-        <input type="text" name="pincode" id="registerPincode" placeholder="302001" maxlength="6" required>
-      </label>
-
-      <label>
-        House No. / Ward / Landmark
-        <input type="text" name="landmark" placeholder="House 123, Ward 5, Near City Mall" required>
-      </label>
-
-      <label>
-        Full Address
-        <textarea name="address" id="registerAddress" placeholder="Complete address with landmark" rows="2" required></textarea>
-      </label>
-
-      <label>
-        Kis type ka worker hai
-        <span class="worker-type-hint">Multiple select kar sakte ho</span>
-      </label>
-      <div class="worker-type-grid" id="workerTypeGrid">
-        <label class="wt-chip"><input type="checkbox" name="worker_category_multi" value="Labor"> 🧱 Labor</label>
-        <label class="wt-chip"><input type="checkbox" name="worker_category_multi" value="Helper"> 🙋 Helper</label>
-        <label class="wt-chip"><input type="checkbox" name="worker_category_multi" value="Contractor"> 🏗️ Contractor</label>
-        <label class="wt-chip"><input type="checkbox" name="worker_category_multi" value="Carpenter"> 🪚 Carpenter</label>
-        <label class="wt-chip"><input type="checkbox" name="worker_category_multi" value="Electrician"> ⚡ Electrician</label>
-        <label class="wt-chip"><input type="checkbox" name="worker_category_multi" value="Plumber"> 🔧 Plumber</label>
-        <label class="wt-chip"><input type="checkbox" name="worker_category_multi" value="Painter"> 🎨 Painter</label>
-        <label class="wt-chip"><input type="checkbox" name="worker_category_multi" value="Welder"> 🔥 Welder</label>
-        <label class="wt-chip"><input type="checkbox" name="worker_category_multi" value="Driver"> 🚗 Driver</label>
-        <label class="wt-chip"><input type="checkbox" name="worker_category_multi" value="Security Guard"> 🛡️ Security Guard</label>
-        <label class="wt-chip"><input type="checkbox" name="worker_category_multi" value="Housekeeping"> 🧹 Housekeeping</label>
-        <label class="wt-chip"><input type="checkbox" name="worker_category_multi" value="Cook"> 👨‍🍳 Cook</label>
-      </div>
-      <input type="hidden" name="worker_category" id="signupWorkerType">
-
-      <label>
-        Worker image upload
-        <input type="file" name="profile_image" id="signupProfileImage" accept="image/*" required>
-      </label>
-
-      <label>
-        Document Type <span style="font-size:0.8em;color:#888;">(optional)</span>
-        <select name="document_type" id="documentType">
-          <option value="">-- Select Document --</option>
-          <option value="Aadhar Card">Aadhar Card</option>
-          <option value="PAN Card">PAN Card</option>
-          <option value="Voter ID">Voter ID</option>
-          <option value="Driving License">Driving License</option>
-          <option value="Passport">Passport</option>
-        </select>
-      </label>
-
-      <label>
-        Document Number <span style="font-size:0.8em;color:#888;">(optional)</span>
-        <input type="text" name="document_number" id="documentNumber" placeholder="Document number daalo">
-      </label>
-
-      <label>
-        Document Image <span style="font-size:0.8em;color:#888;">(optional)</span>
-        <input type="file" name="document_image" id="signupDocumentImage" accept="image/*">
-      </label>
-
-      <label>
-        Password
-        <input type="password" name="password" id="signupPassword" placeholder="Apna password daalein" minlength="6" required>
-      </label>
-
-      <label>
-        Confirm Password
-        <input type="password" name="confirm_password" id="signupConfirmPassword" placeholder="Password dobara daalein" minlength="6" required>
-      </label>
-
-      <label>
-        Security Question
-        <select name="security_question" id="securityQuestion" required>
-          <option value="">-- Question choose karo --</option>
-          <option value="pet">Aapke pehle pet ka naam kya tha?</option>
-          <option value="school">Aapne pehli baar kaun se school mein padha?</option>
-          <option value="city">Aap kis city mein paida hue?</option>
-          <option value="mother">Aapki maa ka pehla naam kya hai?</option>
-          <option value="friend">Aapke bachpan ke best friend ka naam?</option>
-        </select>
-      </label>
-
-      <label>
-        Security Answer
-        <input type="text" name="security_answer" placeholder="Apna jawab daalo" required>
-      </label>
-
-      <button type="submit" id="signupSubmit">Register Worker</button>
-
-      <div class="auth-divider">
-        <span>or</span>
+      <!-- Location -->
+      <div class="form-section">
+        <div class="form-section-label">Location</div>
+        <div class="form-grid">
+          <div class="reg-field">
+            <label>City / Location</label>
+            <div class="reg-input-wrap"><span class="fi">📍</span><input type="text" name="location" id="registerLocation" placeholder="Jaipur, Delhi..." required></div>
+          </div>
+          <div class="reg-field">
+            <label>Pin Code</label>
+            <div class="reg-input-wrap"><span class="fi">📮</span><input type="text" name="pincode" id="registerPincode" placeholder="302001" maxlength="6" required></div>
+          </div>
+          <div class="reg-field full">
+            <label>Landmark / Ward</label>
+            <div class="reg-input-wrap"><span class="fi">🏠</span><input type="text" name="landmark" placeholder="House 123, Ward 5, Near City Mall" required></div>
+          </div>
+          <div class="reg-field full">
+            <label>Full Address</label>
+            <div class="reg-input-wrap no-icon"><textarea name="address" id="registerAddress" placeholder="Complete address with landmark" rows="2" required></textarea></div>
+          </div>
+          <div class="reg-field full" style="margin-top:2px;">
+            <button type="button" class="loc-btn" id="registerLocationBtn">📍 Auto Detect Location</button>
+            <span class="loc-status" id="registerLocationStatus"></span>
+          </div>
+        </div>
       </div>
 
-      <button type="button" class="google-btn" id="googleWorkerRegisterBtn">
-        <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/><path fill="#FBBC05" d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707s.102-1.167.282-1.707V4.961H.957C.347 6.175 0 7.55 0 9s.348 2.825.957 4.039l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/></svg>
-        Continue with Google
-      </button>
+      <!-- Worker Type -->
+      <div class="form-section">
+        <div class="form-section-label">Worker Category <span style="color:rgba(255,255,255,0.3);font-size:0.85em;text-transform:none;letter-spacing:0;">(multiple select)</span></div>
+        <div class="wt-grid" id="workerTypeGrid">
+          <label class="wt-chip"><input type="checkbox" name="worker_category_multi" value="Labor"> 🧱 Labor</label>
+          <label class="wt-chip"><input type="checkbox" name="worker_category_multi" value="Helper"> 🙋 Helper</label>
+          <label class="wt-chip"><input type="checkbox" name="worker_category_multi" value="Contractor"> 🏗️ Contractor</label>
+          <label class="wt-chip"><input type="checkbox" name="worker_category_multi" value="Carpenter"> 🪚 Carpenter</label>
+          <label class="wt-chip"><input type="checkbox" name="worker_category_multi" value="Electrician"> ⚡ Electrician</label>
+          <label class="wt-chip"><input type="checkbox" name="worker_category_multi" value="Plumber"> 🔧 Plumber</label>
+          <label class="wt-chip"><input type="checkbox" name="worker_category_multi" value="Painter"> 🎨 Painter</label>
+          <label class="wt-chip"><input type="checkbox" name="worker_category_multi" value="Welder"> 🔥 Welder</label>
+          <label class="wt-chip"><input type="checkbox" name="worker_category_multi" value="Driver"> 🚗 Driver</label>
+          <label class="wt-chip"><input type="checkbox" name="worker_category_multi" value="Security Guard"> 🛡️ Security</label>
+          <label class="wt-chip"><input type="checkbox" name="worker_category_multi" value="Housekeeping"> 🧹 Housekeeping</label>
+          <label class="wt-chip"><input type="checkbox" name="worker_category_multi" value="Cook"> 👨‍🍳 Cook</label>
+        </div>
+        <input type="hidden" name="worker_category" id="signupWorkerType">
+      </div>
 
-      <p class="auth-switch">Already have an account? <a href="worker-login.html">Login</a></p>
+      <!-- Documents -->
+      <div class="form-section">
+        <div class="form-section-label">Documents</div>
+        <div class="form-grid">
+          <div class="reg-field full">
+            <label>Profile Photo</label>
+            <div class="reg-input-wrap"><span class="fi">🖼️</span><input type="file" name="profile_image" id="signupProfileImage" accept="image/*" required></div>
+          </div>
+          <div class="reg-field">
+            <label>Document Type <span>(optional)</span></label>
+            <div class="reg-input-wrap no-icon">
+              <select name="document_type" id="documentType">
+                <option value="">-- Select --</option>
+                <option value="Aadhar Card">Aadhar Card</option>
+                <option value="PAN Card">PAN Card</option>
+                <option value="Voter ID">Voter ID</option>
+                <option value="Driving License">Driving License</option>
+                <option value="Passport">Passport</option>
+              </select>
+            </div>
+          </div>
+          <div class="reg-field">
+            <label>Document Number <span>(optional)</span></label>
+            <div class="reg-input-wrap"><span class="fi">🔢</span><input type="text" name="document_number" id="documentNumber" placeholder="Document number"></div>
+          </div>
+          <div class="reg-field full">
+            <label>Document Image <span>(optional)</span></label>
+            <div class="reg-input-wrap"><span class="fi">📄</span><input type="file" name="document_image" id="signupDocumentImage" accept="image/*"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Security -->
+      <div class="form-section">
+        <div class="form-section-label">Password & Security</div>
+        <div class="form-grid">
+          <div class="reg-field">
+            <label>Password</label>
+            <div class="reg-input-wrap"><span class="fi">🔒</span><input type="password" name="password" id="signupPassword" placeholder="Min 6 characters" minlength="6" required></div>
+          </div>
+          <div class="reg-field">
+            <label>Confirm Password</label>
+            <div class="reg-input-wrap"><span class="fi">🔒</span><input type="password" name="confirm_password" id="signupConfirmPassword" placeholder="Re-enter password" minlength="6" required></div>
+          </div>
+          <div class="reg-field full">
+            <label>Security Question</label>
+            <div class="reg-input-wrap no-icon">
+              <select name="security_question" id="securityQuestion" required>
+                <option value="">-- Question choose karo --</option>
+                <option value="pet">Aapke pehle pet ka naam kya tha?</option>
+                <option value="school">Aapne pehli baar kaun se school mein padha?</option>
+                <option value="city">Aap kis city mein paida hue?</option>
+                <option value="mother">Aapki maa ka pehla naam kya hai?</option>
+                <option value="friend">Aapke bachpan ke best friend ka naam?</option>
+              </select>
+            </div>
+          </div>
+          <div class="reg-field full">
+            <label>Security Answer</label>
+            <div class="reg-input-wrap"><span class="fi">💬</span><input type="text" name="security_answer" placeholder="Apna jawab daalo" required></div>
+          </div>
+          <div class="reg-field full">
+            <label>Referral Code <span>(optional)</span></label>
+            <div class="reg-input-wrap"><span class="fi">🎁</span><input type="text" name="referral_code" placeholder="Dost ka referral code" maxlength="20"></div>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="reg-btn" id="signupSubmit">Register as Worker →</button>
     </form>
-  </main>
+
+    <div class="reg-divider"><span>or</span></div>
+    <button type="button" class="social-btn" id="googleWorkerRegisterBtn">
+      <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/><path fill="#FBBC05" d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707s.102-1.167.282-1.707V4.961H.957C.347 6.175 0 7.55 0 9s.348 2.825.957 4.039l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/></svg>
+      Continue with Google
+    </button>
+
+    <div class="reg-footer">
+      Already registered? <a href="worker-login.html">Worker Login →</a>
+      <br>
+      Employer hain? <a href="signup.html">Employer Register</a>
+      <br><br>
+      <span style="color:rgba(255,255,255,0.15);">© 2025 BharLab | All Rights Reserved</span>
+    </div>
+  </div>
+
   <script src="auth.js?v=34"></script>
+  <script type="module">
+    import firebaseConfig from './firebase-config.js';
+    let auth = null, googleProvider = null;
+    if (firebaseConfig.apiKey !== "YOUR_API_KEY" && window.firebase) {
+      firebase.initializeApp(firebaseConfig);
+      auth = firebase.auth();
+      googleProvider = new firebase.auth.GoogleAuthProvider();
+    }
+    document.getElementById('googleWorkerRegisterBtn').addEventListener('click', function() {
+      if (!auth||!googleProvider) { alert('⚠️ Firebase setup pending. FIREBASE_SETUP.md dekho.'); return; }
+      auth.signInWithPopup(googleProvider).then(result => {
+        var u = result.user;
+        var userData = { fullName:u.displayName||'Google User', email:u.email, phone:u.phoneNumber||'', userType:'worker', googleUid:u.uid };
+        var users = JSON.parse(localStorage.getItem('bharlabUsers')||'[]');
+        if (!users.find(x=>x.email===userData.email)) { users.push(userData); localStorage.setItem('bharlabUsers',JSON.stringify(users)); }
+        localStorage.setItem('bharlabSession', JSON.stringify(userData));
+        window.location.href = 'worker-dashboard.html?name=' + encodeURIComponent(userData.fullName);
+      }).catch(err=>alert('❌ Google signup failed: '+err.message));
+    });
+  </script>
 </body>
 </html>
