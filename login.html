@@ -337,7 +337,13 @@
     document.getElementById('sendOtpBtn').addEventListener('click', function() {
       var phone = document.getElementById('otpPhone').value.trim();
       hideAlerts();
-      if (!/^[6-9]\d{9}$/.test(phone)) { showError('❌ Valid Indian mobile number daalo.'); return; }
+      if (!phone) {
+        document.getElementById('otpPhone').style.borderColor = '#ef4444';
+        showError('❌ Phone number daalo.');
+        return;
+      }
+      if (!/^[6-9]\d{9}$/.test(phone)) { showError('❌ Valid Indian mobile number daalo (10 digit, 6-9 se shuru).'); document.getElementById('otpPhone').style.borderColor = '#ef4444'; return; }
+      document.getElementById('otpPhone').style.borderColor = '';
       var btn = this; btn.textContent = '⏳ Sending...'; btn.disabled = true;
       fetch('http://localhost:3001/send-otp', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({phone}) })
         .then(r=>r.json()).then(data => {
@@ -349,7 +355,12 @@
 
     document.getElementById('verifyOtpBtn').addEventListener('click', function() {
       var code = document.getElementById('otpCode').value.trim(); hideAlerts();
-      if (!code||code.length<6) { showError('❌ 6 digit OTP daalo.'); return; }
+      if (!code || code.length < 6) {
+        document.getElementById('otpCode').style.borderColor = '#ef4444';
+        showError('❌ 6 digit OTP daalo.');
+        return;
+      }
+      document.getElementById('otpCode').style.borderColor = '';
       fetch('http://localhost:3001/verify-otp', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({phone:otpSentPhone,otp:code}) })
         .then(r=>r.json()).then(data => {
           if (!data.success) { showError('❌ '+(data.message||'OTP galat hai.')); return; }

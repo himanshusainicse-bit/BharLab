@@ -113,13 +113,17 @@
     const errorBox = document.getElementById(id);
     if (!errorBox) return;
     errorBox.textContent = message;
+    errorBox.style.display = 'block';
     errorBox.hidden = false;
+    // Scroll into view
+    errorBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
   function showSuccess(id, message) {
     const successBox = document.getElementById(id);
     if (!successBox) return;
     successBox.textContent = message;
+    successBox.style.display = 'block';
     successBox.hidden = false;
   }
 
@@ -127,7 +131,41 @@
     const box = document.getElementById(id);
     if (!box) return;
     box.hidden = true;
+    box.style.display = 'none';
     box.textContent = '';
+  }
+
+  // ── Inline field error helpers ─────────────────────────────────────────────
+  function setFieldError(inputEl, message) {
+    if (!inputEl) return;
+    // Remove existing error
+    clearFieldError(inputEl);
+    inputEl.style.borderColor = '#ef4444';
+    var err = document.createElement('span');
+    err.className = '__field-err';
+    err.style.cssText = 'display:block;color:#fca5a5;font-size:0.78em;font-weight:600;margin-top:4px;padding-left:2px;';
+    err.textContent = message;
+    var wrap = inputEl.closest('.reg-input-wrap, .login-input-wrap') || inputEl.parentNode;
+    wrap.parentNode.insertBefore(err, wrap.nextSibling);
+    // Auto-clear on input
+    inputEl.addEventListener('input', function onInput() {
+      clearFieldError(inputEl);
+      inputEl.removeEventListener('input', onInput);
+    }, { once: true });
+  }
+
+  function clearFieldError(inputEl) {
+    if (!inputEl) return;
+    inputEl.style.borderColor = '';
+    var wrap = inputEl.closest('.reg-input-wrap, .login-input-wrap') || inputEl.parentNode;
+    var existing = wrap.parentNode && wrap.parentNode.querySelector('.__field-err');
+    if (existing) existing.remove();
+  }
+
+  function clearAllFieldErrors(formEl) {
+    if (!formEl) return;
+    formEl.querySelectorAll('.__field-err').forEach(function(e){ e.remove(); });
+    formEl.querySelectorAll('input, select, textarea').forEach(function(el){ el.style.borderColor = ''; });
   }
 
   function showSuccessPopup(title, message, onClose) {
@@ -344,25 +382,32 @@
 
       hideMessage('signupError');
       hideMessage('otpStatus');
+      clearAllFieldErrors(signupForm);
 
       if (!fullName || !phone || !password) {
-        showError('signupError', 'Please fill all fields.');
+        if (!fullName) setFieldError(signupForm.querySelector('[name="full_name"]'), '❌ Naam zaroori hai.');
+        if (!phone) setFieldError(signupForm.querySelector('[name="phone"]'), '❌ Phone number zaroori hai.');
+        if (!password) setFieldError(signupForm.querySelector('[name="password"]'), '❌ Password zaroori hai.');
+        showError('signupError', '❌ Saare zaroori fields bhar dein.');
         return;
       }
 
       // Valid Indian mobile number check (6-9 se shuru hona chahiye)
       if (!/^[6-9]\d{9}$/.test(phone)) {
+        setFieldError(signupForm.querySelector('[name="phone"]'), '❌ Valid 10 digit Indian number daalo (6-9 se shuru).');
         showError('signupError', '❌ Valid Indian mobile number daalo (10 digit, 6-9 se shuru).');
         return;
       }
 
       // Valid email format check
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setFieldError(signupForm.querySelector('[name="email"]'), '❌ Valid email daalo (jaise abc@gmail.com).');
         showError('signupError', '❌ Valid email address daalo (jaise abc@gmail.com).');
         return;
       }
 
       if (password.length < 6) {
+        setFieldError(signupForm.querySelector('[name="password"]'), '❌ Password kam se kam 6 characters ka hona chahiye.');
         showError('signupError', 'Password kam se kam 6 characters ka hona chahiye.');
         return;
       }
@@ -371,16 +416,19 @@
       if (isWorkerSignup) {
         var confirmPwd = String(formData.get('confirm_password') || '');
         if (!confirmPwd) {
+          setFieldError(signupForm.querySelector('[name="confirm_password"]'), '❌ Confirm password daalna zaroori hai.');
           showError('signupError', '❌ Confirm password daalna zaroori hai.');
           return;
         }
         if (password !== confirmPwd) {
+          setFieldError(signupForm.querySelector('[name="confirm_password"]'), '❌ Password match nahi kar raha.');
           showError('signupError', '❌ Password aur Confirm Password match nahi kar rahe.');
           return;
         }
       }
 
       if (!isWorkerSignup && password !== confirmPassword) {
+        setFieldError(signupForm.querySelector('[name="confirm_password"]'), '❌ Password match nahi kar raha.');
         showError('signupError', 'Password aur confirm password same hone chahiye.');
         return;
       }
@@ -388,26 +436,35 @@
       // Early duplicate check
       const existingForCheck = getUsers();
       if (email && existingForCheck.some(function (u) { return u.email === email; })) {
+        setFieldError(signupForm.querySelector('[name="email"]'), '❌ Ye email already registered hai.');
         showError('signupError', '❌ Ye email already registered hai. Please login karein.');
         return;
       }
       if (existingForCheck.some(function (u) { return u.phone === phone; })) {
+        setFieldError(signupForm.querySelector('[name="phone"]'), '❌ Ye number already registered hai.');
         showError('signupError', '❌ Ye phone number already registered hai. Ek number se sirf ek account ban sakta hai.');
         return;
       }
 
       if (isWorkerSignup) {
-        if (!location || !finalWorkerCategory) {
-          showError('signupError', 'Please fill all fields.');
+        if (!location) {
+          setFieldError(signupForm.querySelector('[name="location"]'), '❌ City/location zaroori hai.');
+          showError('signupError', '❌ Location fill karo.');
+          return;
+        }
+        if (!finalWorkerCategory) {
+          showError('signupError', '❌ Kam se kam ek worker category chunein.');
           return;
         }
 
         if (!age || age < 18 || age > 60) {
+          setFieldError(signupForm.querySelector('[name="age"]'), '❌ Age 18 se 60 ke beech honi chahiye.');
           showError('signupError', '❌ Age 18 se 60 saal ke beech honi chahiye.');
           return;
         }
 
         if (!profileImageFile) {
+          setFieldError(signupForm.querySelector('[name="profile_image"]'), '❌ Profile photo upload karna zaroori hai.');
           showError('signupError', 'Worker image upload karna zaroori hai.');
           return;
         }
@@ -419,10 +476,12 @@
         // Agar dono diye hain to format validate karo
         if (docType && docNum) {
           if (docType === 'Aadhar Card' && !/^\d{12}$/.test(docNum)) {
+            setFieldError(signupForm.querySelector('[name="document_number"]'), '❌ Aadhar 12 digit ka hona chahiye.');
             showError('signupError', '❌ Aadhar Card number 12 digit ka hona chahiye.');
             return;
           }
           if (docType === 'PAN Card' && !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(docNum.toUpperCase())) {
+            setFieldError(signupForm.querySelector('[name="document_number"]'), '❌ PAN format galat hai (jaise ABCDE1234F).');
             showError('signupError', '❌ PAN Card format galat hai (jaise ABCDE1234F).');
             return;
           }
@@ -430,6 +489,23 @@
       }
 
       const referralCode = String(formData.get('referral_code') || '').trim();
+
+      // Employer signup extra validation
+      if (!isWorkerSignup) {
+        const secQ = String(formData.get('security_question') || '').trim();
+        const secA = String(formData.get('security_answer') || '').trim();
+        if (!secQ) {
+          setFieldError(signupForm.querySelector('[name="security_question"]'), '❌ Security question chunein.');
+          showError('signupError', '❌ Security question chunein.');
+          return;
+        }
+        if (!secA) {
+          setFieldError(signupForm.querySelector('[name="security_answer"]'), '❌ Security answer daalo.');
+          showError('signupError', '❌ Security answer daalo.');
+          return;
+        }
+      }
+
       completeWorkerRegistration(fullName, email, phone, age, location, finalWorkerCategory, password, profileImageFile, isWorkerRegisterPage, String(formData.get('pincode') || '').trim(), String(formData.get('security_question') || ''), String(formData.get('security_answer') || '').trim().toLowerCase(), String(formData.get('document_type') || ''), String(formData.get('document_number') || '').trim(), referralCode);
     });
 
@@ -555,6 +631,21 @@
       const emailOrPhone = String(formData.get('email') || '').trim().toLowerCase();
       const password = String(formData.get('password') || '');
       const isWorkerLoginPage = window.location.pathname.toLowerCase().endsWith('worker-login.html');
+
+      clearAllFieldErrors(loginForm);
+      hideMessage('loginError');
+
+      // Field-level validation
+      if (!emailOrPhone) {
+        setFieldError(loginForm.querySelector('[name="email"]'), '❌ Email ya phone number daalo.');
+        showError('loginError', '❌ Email ya phone number daalo.');
+        return;
+      }
+      if (!password) {
+        setFieldError(loginForm.querySelector('[name="password"]'), '❌ Password daalo.');
+        showError('loginError', '❌ Password daalo.');
+        return;
+      }
       
       const user = getUsers().find(function (savedUser) {
         if (savedUser.password !== password) return false;
@@ -566,14 +657,27 @@
       });
 
       if (!user) {
-        showError('loginError', isWorkerLoginPage
-          ? 'Worker email/phone ya password galat hai. Pehle worker register karein.'
-          : 'Invalid email/phone or password. Pehle sign up karein.');
+        // Check if user exists but password is wrong
+        const userExists = getUsers().find(function(savedUser) {
+          var savedEmail = String(savedUser.email || '').trim().toLowerCase();
+          var savedPhone = String(savedUser.phone || '').trim();
+          return savedEmail === emailOrPhone || savedPhone === emailOrPhone || savedPhone === emailOrPhone.replace(/\D/g,'');
+        });
+        if (userExists) {
+          setFieldError(loginForm.querySelector('[name="password"]'), '❌ Password galat hai.');
+          showError('loginError', '❌ Password galat hai. Forgot Password se reset karein.');
+        } else {
+          setFieldError(loginForm.querySelector('[name="email"]'), '❌ Ye account registered nahi hai.');
+          showError('loginError', isWorkerLoginPage
+            ? '❌ Worker account nahi mila. Pehle worker register karein.'
+            : '❌ Account nahi mila. Pehle sign up karein.');
+        }
         return;
       }
 
       // Main login page pe worker ko block karo
       if (!isWorkerLoginPage && user.userType === 'worker') {
+        setFieldError(loginForm.querySelector('[name="email"]'), '⚠️ Worker account — Worker Login use karein.');
         showError('loginError', '⚠️ Worker account hai. Kripya Worker Login page se login karein.');
         return;
       }
