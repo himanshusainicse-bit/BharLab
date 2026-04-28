@@ -353,6 +353,7 @@
       <div class="sidebar-section-label">Main</div>
       <button class="sb-btn active" onclick="showSection('overview',this)"><span class="sb-icon">🏠</span> Overview</button>
       <button class="sb-btn" onclick="showSection('hirings',this)"><span class="sb-icon">💼</span> My Hirings <span class="sb-badge hidden" id="sbHiringBadge">0</span></button>
+      <button class="sb-btn" onclick="showSection('earnings',this)"><span class="sb-icon">📊</span> Earnings</button>
       <button class="sb-btn" onclick="showSection('reviews',this)"><span class="sb-icon">⭐</span> My Reviews</button>
       <div class="sidebar-section-label">Account</div>
       <button class="sb-btn" onclick="showSection('availability',this)"><span class="sb-icon">🟢</span> Availability</button>
@@ -398,6 +399,7 @@
         <div class="profile-info">
           <h2 id="profileName">—</h2>
           <span class="category-badge" id="profileCategory">—</span>
+          <div id="workerSkillBadges" style="display:flex;flex-wrap:wrap;gap:5px;margin:6px 0;"></div>
           <div class="profile-meta">
             <span>📧 <span id="profileEmail">—</span></span>
             <span>📞 <span id="profilePhone">—</span></span>
@@ -420,6 +422,10 @@
         <div class="stat-card"><div class="stat-icon">📋</div><div class="stat-num" id="statDocStat">—</div><div class="stat-label">Document Status</div></div>
         <div class="stat-card"><div class="stat-icon">🟢</div><div class="stat-num" id="statAvail">—</div><div class="stat-label">Availability</div></div>
         <div class="stat-card" style="border-color:#fff3e0;background:linear-gradient(135deg,#fff7ed,#ffedd5);"><div class="stat-icon">💰</div><div class="stat-num" style="color:#FF7A00;" id="statWallet">₹0</div><div class="stat-label">Wallet Balance</div></div>
+        <div class="stat-card" style="border-color:#dcfce7;background:linear-gradient(135deg,#f0fdf4,#dcfce7);cursor:pointer;" onclick="showSection('earnings',null)"><div class="stat-icon">📊</div><div class="stat-num" style="color:#16a34a;" id="statMonthEarnings">₹0</div><div class="stat-label">This Month</div></div>
+        <div class="stat-card" style="border-color:#dbeafe;background:linear-gradient(135deg,#eff6ff,#dbeafe);cursor:pointer;" onclick="showSection('earnings',null)"><div class="stat-icon">✅</div><div class="stat-num" style="color:#2563eb;" id="statCompletedJobs">0</div><div class="stat-label">Jobs Complete</div></div>
+        <div class="stat-card" style="border-color:#fde68a;background:linear-gradient(135deg,#fefce8,#fef9c3);cursor:pointer;" onclick="showSection('earnings',null)"><div class="stat-icon">⭐</div><div class="stat-num" style="color:#ca8a04;" id="statAvgRating">—</div><div class="stat-label">Avg Rating</div></div>
+        <div class="stat-card" style="border-color:#e9d5ff;background:linear-gradient(135deg,#faf5ff,#ede9fe);cursor:pointer;" onclick="showSection('earnings',null)"><div class="stat-icon">💼</div><div class="stat-num" style="color:#7c3aed;" id="statTotalBookings">0</div><div class="stat-label">Total Bookings</div></div>
       </div>
       <div class="section-card">
         <h3>⚡ Quick Actions</h3>
@@ -428,6 +434,77 @@
           <button onclick="showSection('availability',null)" style="padding:14px;border-radius:12px;background:#f0fdf4;border:1.5px solid #bbf7d0;color:#16a34a;font-weight:700;font-size:0.85em;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;"><span style="font-size:1.5rem;">🟢</span>Availability</button>
           <button onclick="showSection('documents',null)" style="padding:14px;border-radius:12px;background:#eff6ff;border:1.5px solid #bfdbfe;color:#2563eb;font-weight:700;font-size:0.85em;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;"><span style="font-size:1.5rem;">📄</span>Documents</button>
           <button onclick="showSection('wallet',null)" style="padding:14px;border-radius:12px;background:#fefce8;border:1.5px solid #fde68a;color:#ca8a04;font-weight:700;font-size:0.85em;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;"><span style="font-size:1.5rem;">🎁</span>Refer & Earn</button>
+          <button onclick="shareMyProfile()" style="padding:14px;border-radius:12px;background:#faf5ff;border:1.5px solid #c4b5fd;color:#7c3aed;font-weight:700;font-size:0.85em;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;"><span style="font-size:1.5rem;">🔗</span>Share Profile</button>
+        </div>
+      </div>
+
+      <!-- Profile Share Link Box -->
+      <div id="profileLinkBox" style="display:none;background:#fff;border-radius:14px;padding:16px 18px;box-shadow:0 1px 8px rgba(0,0,0,0.06);border:1.5px solid #c4b5fd;">
+        <div style="font-size:0.78em;font-weight:700;color:#7c3aed;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.05em;">🔗 Aapka Public Profile Link</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input id="profileLinkInput" readonly style="flex:1;padding:9px 12px;border-radius:8px;border:1.5px solid #e5e7eb;font-size:0.82em;color:#4b3fa0;background:#faf5ff;outline:none;" value="">
+          <button onclick="copyProfileLink()" style="background:linear-gradient(90deg,#7c3aed,#a78bfa);color:#fff;border:none;padding:9px 16px;border-radius:8px;font-size:0.82em;font-weight:700;cursor:pointer;white-space:nowrap;" id="copyLinkBtn">📋 Copy</button>
+        </div>
+        <div style="font-size:0.75em;color:#888;margin-top:6px;">Yeh link kisi ko bhi bhejo — woh aapka profile dekh sakta hai aur hire kar sakta hai.</div>
+      </div>
+    </div>
+
+    <!-- EARNINGS -->
+    <div class="content-section" id="section-earnings">
+      <div class="section-card" style="margin-bottom:16px;">
+        <h3 style="margin-bottom:16px;">📊 Earnings Overview</h3>
+
+        <!-- Month selector -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap;">
+          <label style="font-size:0.82em;font-weight:700;color:#6b7280;">Mahina Chunein:</label>
+          <select id="earningsMonthFilter" onchange="loadEarnings()" style="padding:8px 14px;border-radius:10px;border:1.5px solid #e5e7eb;font-size:0.88em;font-weight:600;outline:none;background:#fff;"></select>
+        </div>
+
+        <!-- Summary cards -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:20px;">
+          <div style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1.5px solid #86efac;border-radius:14px;padding:16px;text-align:center;">
+            <div style="font-size:1.4rem;margin-bottom:4px;">💰</div>
+            <div style="font-size:1.5rem;font-weight:800;color:#16a34a;" id="earnTotalAmt">₹0</div>
+            <div style="font-size:0.72em;color:#166534;font-weight:600;margin-top:4px;">Total Earned</div>
+          </div>
+          <div style="background:linear-gradient(135deg,#eff6ff,#dbeafe);border:1.5px solid #93c5fd;border-radius:14px;padding:16px;text-align:center;">
+            <div style="font-size:1.4rem;margin-bottom:4px;">✅</div>
+            <div style="font-size:1.5rem;font-weight:800;color:#2563eb;" id="earnCompleted">0</div>
+            <div style="font-size:0.72em;color:#1d4ed8;font-weight:600;margin-top:4px;">Jobs Complete</div>
+          </div>
+          <div style="background:linear-gradient(135deg,#fefce8,#fef9c3);border:1.5px solid #fde047;border-radius:14px;padding:16px;text-align:center;">
+            <div style="font-size:1.4rem;margin-bottom:4px;">⭐</div>
+            <div style="font-size:1.5rem;font-weight:800;color:#ca8a04;" id="earnAvgRating">—</div>
+            <div style="font-size:0.72em;color:#92400e;font-weight:600;margin-top:4px;">Avg Rating</div>
+          </div>
+          <div style="background:linear-gradient(135deg,#faf5ff,#ede9fe);border:1.5px solid #c4b5fd;border-radius:14px;padding:16px;text-align:center;">
+            <div style="font-size:1.4rem;margin-bottom:4px;">💼</div>
+            <div style="font-size:1.5rem;font-weight:800;color:#7c3aed;" id="earnTotalBookings">0</div>
+            <div style="font-size:0.72em;color:#6d28d9;font-weight:600;margin-top:4px;">Total Bookings</div>
+          </div>
+          <div style="background:linear-gradient(135deg,#fff7ed,#ffedd5);border:1.5px solid #fed7aa;border-radius:14px;padding:16px;text-align:center;">
+            <div style="font-size:1.4rem;margin-bottom:4px;">📅</div>
+            <div style="font-size:1.5rem;font-weight:800;color:#ea580c;" id="earnWorkDays">0</div>
+            <div style="font-size:0.72em;color:#c2410c;font-weight:600;margin-top:4px;">Kaam Ke Din</div>
+          </div>
+          <div style="background:linear-gradient(135deg,#fdf2f8,#fce7f3);border:1.5px solid #f9a8d4;border-radius:14px;padding:16px;text-align:center;">
+            <div style="font-size:1.4rem;margin-bottom:4px;">📈</div>
+            <div style="font-size:1.5rem;font-weight:800;color:#be185d;" id="earnAvgPerJob">₹0</div>
+            <div style="font-size:0.72em;color:#9d174d;font-weight:600;margin-top:4px;">Avg Per Job</div>
+          </div>
+        </div>
+
+        <!-- Monthly bar chart -->
+        <div style="background:#f8fafc;border-radius:14px;padding:16px;margin-bottom:20px;">
+          <div style="font-size:0.82em;font-weight:700;color:#6b7280;margin-bottom:12px;text-transform:uppercase;letter-spacing:0.05em;">📅 Last 6 Months Earnings</div>
+          <div id="earningsBarChart" style="display:flex;align-items:flex-end;gap:8px;height:100px;"></div>
+          <div id="earningsBarLabels" style="display:flex;gap:8px;margin-top:6px;"></div>
+        </div>
+
+        <!-- Booking breakdown -->
+        <div>
+          <div style="font-size:0.82em;font-weight:700;color:#6b7280;margin-bottom:10px;text-transform:uppercase;letter-spacing:0.05em;">📋 Booking Breakdown</div>
+          <div id="earningsBookingList"></div>
         </div>
       </div>
     </div>
@@ -502,7 +579,7 @@
           <span>🎁 Refer & Earn</span>
           <span style="font-size:0.88em;color:#166534;font-weight:800;background:#dcfce7;padding:4px 12px;border-radius:20px;border:1px solid #86efac;">💰 Wallet: <span id="myWalletBalance">₹0</span></span>
         </h3>
-        <p style="font-size:0.85em;color:#92400e;margin-bottom:14px;">Dost ko refer karo — dono ko <strong>₹50 bonus</strong> milega!</p>
+        <p style="font-size:0.85em;color:#92400e;margin-bottom:14px;">Dost ko refer karo — dono ko <strong>₹10 bonus</strong> milega!</p>
         <div style="background:#fff;border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border:1.5px dashed #f59e0b;max-width:420px;margin-bottom:14px;">
           <div><div style="font-size:0.7em;color:#888;font-weight:600;margin-bottom:2px;">AAPKA REFERRAL CODE</div><span style="font-family:monospace;font-weight:bold;color:#1F2937;letter-spacing:2px;font-size:1.3em;" id="myReferralCode">—</span></div>
           <div style="display:flex;gap:8px;"><button onclick="copyReferralCode()" id="copyRefBtn" style="background:#f59e0b;color:#fff;border:none;padding:7px 14px;border-radius:8px;font-size:0.82em;cursor:pointer;font-weight:bold;">📋 Copy</button><button onclick="shareReferralCode()" style="background:#25D366;color:#fff;border:none;padding:7px 14px;border-radius:8px;font-size:0.82em;cursor:pointer;font-weight:bold;">📤 Share</button></div>
@@ -604,6 +681,7 @@
 
     var titles = {
       overview: '🏠 Overview', hirings: '💼 My Hirings', reviews: '⭐ My Reviews',
+      earnings: '📊 Earnings',
       availability: '🟢 Availability', documents: '📄 Documents',
       wallet: '💰 Wallet & Refer', password: '🔒 Password'
     };
@@ -616,6 +694,7 @@
     // Load data when switching to section
     if (name === 'hirings' && currentWorker) loadMyHirings(currentWorker.phone);
     if (name === 'reviews' && currentWorker) loadMyReviews(currentWorker.phone);
+    if (name === 'earnings' && currentWorker) loadEarnings();
   };
 
   function showDashboard(worker) {
@@ -643,6 +722,15 @@
 
     // Doc status badge (based on verificationStatus)
     updateDocStatusBadge(worker);
+
+    // Skill badges
+    var skillBadgesEl = document.getElementById('workerSkillBadges');
+    if (skillBadgesEl && window.getWorkerBadges) {
+      var badges = window.getWorkerBadges(worker);
+      skillBadgesEl.innerHTML = badges.map(function(b){
+        return '<span style="display:inline-flex;align-items:center;gap:3px;padding:3px 10px;border-radius:20px;font-size:0.72em;font-weight:700;background:' + b.bg + ';color:' + b.color + ';border:1px solid ' + b.border + ';">' + b.icon + ' ' + b.label + '</span>';
+      }).join('');
+    }
 
     // Populate doc info fields
     document.getElementById('inputAadhaar').value   = worker.aadhaarNumber  || '';
@@ -687,7 +775,7 @@
     var allUsersForRef = JSON.parse(localStorage.getItem('bharlabUsers') || '[]');
     var myCode = freshUser.referralCode || '';
     var referredUsers = myCode ? allUsersForRef.filter(function(u){ return u.usedReferralCode && u.usedReferralCode.toUpperCase() === myCode.toUpperCase(); }) : [];
-    var totalEarned = referredUsers.length * 50;
+    var totalEarned = referredUsers.length * 10;
     var withdrawals = JSON.parse(localStorage.getItem('bharlabWithdrawals') || '[]');
     var myWithdrawals = withdrawals.filter(function(w){ return w.phone === freshUser.phone && w.status === 'approved'; });
     var totalWithdrawn = myWithdrawals.reduce(function(s,w){ return s + (w.amount||0); }, 0);
@@ -722,7 +810,7 @@
 
     window.shareReferralCode = function() {
       var code = document.getElementById('myReferralCode').textContent;
-      var msg = '🎉 BharLab pe join karo aur ₹50 bonus pao!\n\nMera referral code use karo: *' + code + '*\n\nRegister karo: https://bharlab.in/worker-register.html';
+      var msg = '🎉 BharLab pe join karo aur ₹10 bonus pao!\n\nMera referral code use karo: *' + code + '*\n\nRegister karo: https://bharlab.in/worker-register.html';
       var wa = 'https://wa.me/?text=' + encodeURIComponent(msg);
       window.open(wa, '_blank');
     };
@@ -739,9 +827,9 @@
       modal.innerHTML = '<div style="background:#fff;border-radius:18px;padding:28px 24px;max-width:400px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,0.2);">'
         + '<h3 style="color:#16a34a;margin-bottom:4px;font-size:1.2em;">💸 Wallet Withdrawal</h3>'
         + '<p style="color:#888;font-size:0.85em;margin-bottom:18px;">Available Balance: <strong style="color:#16a34a;">₹' + balance + '</strong></p>'
-        + (balance < 50 ? '<div style="background:#fee2e2;color:#dc2626;padding:12px;border-radius:10px;font-size:0.88em;margin-bottom:14px;">❌ Minimum ₹50 wallet balance chahiye withdrawal ke liye.</div>' : '')
+        + (balance < 10 ? '<div style="background:#fee2e2;color:#dc2626;padding:12px;border-radius:10px;font-size:0.88em;margin-bottom:14px;">❌ Minimum ₹10 wallet balance chahiye withdrawal ke liye.</div>' : '')
         + '<label style="display:block;margin-bottom:12px;font-size:0.88em;font-weight:600;color:#374151;">Withdrawal Amount (₹)<br>'
-        + '<input type="number" id="wdAmount" min="50" max="' + balance + '" placeholder="Min ₹50" style="width:100%;padding:10px 12px;border-radius:8px;border:1.5px solid #d1c9f5;font-size:1em;margin-top:4px;box-sizing:border-box;outline:none;"></label>'
+        + '<input type="number" id="wdAmount" min="10" max="' + balance + '" placeholder="Min ₹10" style="width:100%;padding:10px 12px;border-radius:8px;border:1.5px solid #d1c9f5;font-size:1em;margin-top:4px;box-sizing:border-box;outline:none;"></label>'
         + '<label style="display:block;margin-bottom:12px;font-size:0.88em;font-weight:600;color:#374151;">UPI ID<br>'
         + '<input type="text" id="wdUpi" placeholder="yourname@upi" style="width:100%;padding:10px 12px;border-radius:8px;border:1.5px solid #d1c9f5;font-size:1em;margin-top:4px;box-sizing:border-box;outline:none;"></label>'
         + '<label style="display:block;margin-bottom:16px;font-size:0.88em;font-weight:600;color:#374151;">UPI Account Name<br>'
@@ -762,7 +850,7 @@
       var msg = document.getElementById('wdMsg');
       var balance = freshUser.walletBalance || 0;
 
-      if (!amt || amt < 50) { msg.style.color='#dc2626'; msg.textContent='❌ Minimum ₹50 withdraw kar sakte ho.'; return; }
+      if (!amt || amt < 10) { msg.style.color='#dc2626'; msg.textContent='❌ Minimum ₹10 withdraw kar sakte ho.'; return; }
       if (amt > balance) { msg.style.color='#dc2626'; msg.textContent='❌ Balance se zyada withdraw nahi kar sakte.'; return; }
       if (!upi || !upi.includes('@')) { msg.style.color='#dc2626'; msg.textContent='❌ Valid UPI ID daalo (jaise name@upi).'; return; }
       if (!name) { msg.style.color='#dc2626'; msg.textContent='❌ UPI account name daalo.'; return; }
@@ -843,7 +931,16 @@
     // Load worker's received reviews
     loadMyReviews(worker.phone);
     loadMyHirings(worker.phone);
+    loadEarnings();
     updateNotifBadge(worker.phone);
+
+    // Browser notification permission maango
+    requestNotifPermission();
+
+    // Polling ka initial state set karo
+    var initNotifs = getMyNotifications(worker.phone);
+    _lastNotifId = initNotifs.length > 0 ? initNotifs[0].id : null;
+    _lastNotifCount = initNotifs.filter(function(n){ return !n.read; }).length;
 
     // Check for unread notifications on load
     var unreadNotifs = getMyNotifications(worker.phone).filter(function(n){ return !n.read; });
@@ -1062,6 +1159,102 @@
     return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
 
+  // ── Worker Skill Badges (local copy) ──────────────────────────────────────
+  window.getWorkerBadges = function(worker) {
+    var badges = [];
+    var allBookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+    var allReviews  = JSON.parse(localStorage.getItem('bharlabWorkerReviews') || '[]');
+    var completed = allBookings.filter(function(b){ return String(b.workerPhone) === String(worker.phone) && b.status === 'completed'; }).length;
+    var myReviews = allReviews.filter(function(r){ return String(r.workerPhone) === String(worker.phone) && r.status === 'approved'; });
+    var avgRating = myReviews.length ? myReviews.reduce(function(s,r){ return s+Number(r.rating); },0)/myReviews.length : 0;
+    var joinedDaysAgo = worker.createdAt ? Math.floor((Date.now()-new Date(worker.createdAt))/86400000) : 999;
+    var accepted = allBookings.filter(function(b){ return String(b.workerPhone)===String(worker.phone) && (b.status==='accepted'||b.status==='completed'); }).length;
+    if (worker.verificationStatus === 'verified')
+      badges.push({ icon:'✅', label:'ID Verified',      bg:'#dcfce7', color:'#166534', border:'#86efac' });
+    if (myReviews.length >= 3 && avgRating >= 4.5)
+      badges.push({ icon:'⭐', label:'Top Rated',        bg:'#fefce8', color:'#92400e', border:'#fde047' });
+    if (completed >= 100)
+      badges.push({ icon:'🔥', label:'100+ Jobs',        bg:'#fff7ed', color:'#c2410c', border:'#fed7aa' });
+    else if (completed >= 50)
+      badges.push({ icon:'🔥', label:'50+ Jobs',         bg:'#fff7ed', color:'#c2410c', border:'#fed7aa' });
+    else if (completed >= 10)
+      badges.push({ icon:'💼', label:'10+ Jobs',         bg:'#eff6ff', color:'#1d4ed8', border:'#93c5fd' });
+    if (joinedDaysAgo <= 30 && completed === 0)
+      badges.push({ icon:'🆕', label:'New Worker',       bg:'#f0fdf4', color:'#166534', border:'#bbf7d0' });
+    if (accepted >= 5)
+      badges.push({ icon:'⚡', label:'Quick Responder',  bg:'#faf5ff', color:'#7c3aed', border:'#c4b5fd' });
+    return badges;
+  };
+
+  window.showReportModal = function(reportedType, reportedPhone, reportedName) {
+    var existing = document.getElementById('reportModal');
+    if (existing) existing.remove();
+    var reasons = ['Fraud / Dhoka diya','Abusive / Galat behaviour','Kaam nahi kiya / Nahi aaya','Payment nahi ki','Fake profile','Harassment','Other'];
+    var modal = document.createElement('div');
+    modal.id = 'reportModal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;';
+    modal.innerHTML = '<div style="background:#fff;border-radius:20px;max-width:420px;width:100%;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.25);">'
+      + '<div style="background:linear-gradient(135deg,#dc2626,#ef4444);padding:20px 24px;text-align:center;">'
+      + '<div style="font-size:2rem;margin-bottom:4px;">🚩</div>'
+      + '<h3 style="color:#fff;margin:0 0 2px;">Report Karein</h3>'
+      + '<p style="color:rgba(255,255,255,0.85);font-size:0.82em;margin:0;">' + esc(reportedName) + ' ko report kar rahe hain</p>'
+      + '</div>'
+      + '<div style="padding:20px 24px;">'
+      + '<div style="margin-bottom:14px;"><label style="display:block;font-size:0.78em;font-weight:700;color:#6b7280;margin-bottom:6px;text-transform:uppercase;">Reason Chunein *</label>'
+      + '<select id="reportReason" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #e5e7eb;font-size:0.9em;outline:none;">'
+      + '<option value="">-- Reason select karein --</option>'
+      + reasons.map(function(r){ return '<option value="' + r + '">' + r + '</option>'; }).join('')
+      + '</select></div>'
+      + '<div style="margin-bottom:16px;"><label style="display:block;font-size:0.78em;font-weight:700;color:#6b7280;margin-bottom:6px;text-transform:uppercase;">Details (optional)</label>'
+      + '<textarea id="reportDetails" rows="3" placeholder="Kya hua? Thoda detail mein batao..." style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #e5e7eb;font-size:0.88em;resize:none;outline:none;box-sizing:border-box;"></textarea></div>'
+      + '<p id="reportMsg" style="font-size:0.82em;color:#dc2626;margin-bottom:10px;display:none;"></p>'
+      + '<div style="display:flex;gap:10px;">'
+      + '<button onclick="document.getElementById(\'reportModal\').remove()" style="flex:1;padding:11px;background:#f3f4f6;color:#555;border:none;border-radius:10px;font-size:0.9em;cursor:pointer;font-weight:600;">Raho Rehne Do</button>'
+      + '<button onclick="submitWorkerReport(\'' + esc(reportedType) + '\',\'' + esc(reportedPhone) + '\',\'' + esc(reportedName) + '\')" style="flex:1;padding:11px;background:linear-gradient(90deg,#dc2626,#ef4444);color:#fff;border:none;border-radius:10px;font-size:0.9em;font-weight:700;cursor:pointer;">🚩 Report Bhejo</button>'
+      + '</div></div></div>';
+    document.body.appendChild(modal);
+  };
+
+  window.submitWorkerReport = function(reportedType, reportedPhone, reportedName) {
+    var reason = document.getElementById('reportReason').value;
+    var details = document.getElementById('reportDetails').value.trim();
+    if (!reason) { var m = document.getElementById('reportMsg'); m.textContent = 'Pehle reason chunein.'; m.style.display = 'block'; return; }
+    var reports = JSON.parse(localStorage.getItem('bharlabReports') || '[]');
+    reports.unshift({ id: Date.now(), reportedType: reportedType, reportedPhone: reportedPhone, reportedName: reportedName,
+      reporterName: currentWorker ? currentWorker.fullName : 'Worker', reporterPhone: currentWorker ? currentWorker.phone : '',
+      reason: reason, details: details, status: 'pending', createdAt: new Date().toISOString() });
+    localStorage.setItem('bharlabReports', JSON.stringify(reports));
+    document.getElementById('reportModal').remove();
+    showToast('✅ Report submit ho gaya. Admin review karega.', 'success');
+  };
+
+  window.shareMyProfile = function() {
+    if (!currentWorker) return;
+    var ref = currentWorker.referralCode || '';
+    var url = window.location.origin + '/worker.html?ref=' + encodeURIComponent(ref);
+    var box = document.getElementById('profileLinkBox');
+    var inp = document.getElementById('profileLinkInput');
+    if (box && inp) {
+      inp.value = url;
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+      if (box.style.display === 'block') box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  };
+
+  window.copyProfileLink = function() {
+    var inp = document.getElementById('profileLinkInput');
+    var btn = document.getElementById('copyLinkBtn');
+    if (!inp) return;
+    var url = inp.value;
+    if (navigator.share) {
+      navigator.share({ title: (currentWorker ? currentWorker.fullName : 'Worker') + ' — BharLab', url: url }).catch(function(){});
+    } else {
+      navigator.clipboard.writeText(url).then(function() {
+        if (btn) { btn.textContent = '✅ Copied!'; setTimeout(function(){ btn.textContent = '📋 Copy'; }, 2500); }
+      }).catch(function() { prompt('Link copy karo:', url); });
+    }
+  };
+
   function loadMyReviews(workerPhone) {
     var allReviews = JSON.parse(localStorage.getItem('bharlabWorkerReviews') || '[]');
     var myReviews = allReviews.filter(function(r){ return String(r.workerPhone) === String(workerPhone) && r.status === 'approved'; });
@@ -1112,6 +1305,40 @@
     showToast('✅ Booking accept kar li! Employer ko call karke confirm karo.', 'success');
   };
 
+  window.startWork = function(id) {
+    var bookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+    var booking = null;
+    for (var i = 0; i < bookings.length; i++) {
+      if (String(bookings[i].id) === String(id)) {
+        bookings[i].status = 'work_started';
+        bookings[i].workStartedAt = new Date().toISOString();
+        booking = bookings[i];
+        break;
+      }
+    }
+    localStorage.setItem('bharlabBookings', JSON.stringify(bookings));
+    if (booking) createEmployerNotification(booking, 'work_started');
+    loadMyHirings(currentWorker.phone);
+    showToast('🔨 Kaam shuru ho gaya! Employer ko notify kar diya.', 'success');
+  };
+
+  window.completeWork = function(id) {
+    var bookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+    var booking = null;
+    for (var i = 0; i < bookings.length; i++) {
+      if (String(bookings[i].id) === String(id)) {
+        bookings[i].status = 'completed';
+        bookings[i].completedAt = new Date().toISOString();
+        booking = bookings[i];
+        break;
+      }
+    }
+    localStorage.setItem('bharlabBookings', JSON.stringify(bookings));
+    if (booking) createEmployerNotification(booking, 'completed');
+    loadMyHirings(currentWorker.phone);
+    showToast('🏆 Kaam complete! Employer ko notification bhej diya.', 'success');
+  };
+
   window.rejectBooking = function(id) {
     showRejectModal(id, function(reason) {
       var bookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
@@ -1155,6 +1382,20 @@
   };
 
   function loadMyHirings(workerPhone) {
+    var container = document.getElementById('myHiringsList');
+    if (container) {
+      var sk = '';
+      for (var si = 0; si < 2; si++) {
+        sk += '<div class="hiring-skeleton">'
+          + '<div class="sk-row"><div class="sk-base sk-line-lg"></div><div class="sk-base sk-line-sm"></div></div>'
+          + '<div class="sk-grid"><div class="sk-base sk-cell"></div><div class="sk-base sk-cell"></div><div class="sk-base sk-cell"></div></div>'
+          + '<div class="sk-actions"><div class="sk-base sk-btn"></div><div class="sk-base sk-btn"></div></div>'
+          + '</div>';
+      }
+      container.innerHTML = sk;
+    }
+
+    setTimeout(function() {
     var all = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
     var mine = all.filter(function(b){ return String(b.workerPhone) === String(workerPhone); });
 
@@ -1186,13 +1427,17 @@
       var dur      = b.duration == 1 ? '1 Din' : b.duration == 7 ? '1 Hafta' : b.duration == 30 ? '1 Mahina' : (b.duration||'—') + ' Din';
       var isActive = b.workDate >= today;
       var bStatus = b.status || 'pending';
-      var statusBadge = bStatus === 'accepted'
+      var statusBadge = bStatus === 'work_started'
+        ? '<span style="background:#dbeafe;color:#1d4ed8;padding:3px 10px;border-radius:20px;font-size:0.75em;font-weight:700;">🔨 Kaam Chal Raha Hai</span>'
+        : bStatus === 'completed'
+        ? '<span style="background:#dcfce7;color:#166534;padding:3px 10px;border-radius:20px;font-size:0.75em;font-weight:700;">🏆 Completed</span>'
+        : bStatus === 'accepted'
         ? '<span style="background:#dcfce7;color:#166534;padding:3px 10px;border-radius:20px;font-size:0.75em;font-weight:700;">✅ Accepted</span>'
         : bStatus === 'rejected'
         ? '<span style="background:#fee2e2;color:#dc2626;padding:3px 10px;border-radius:20px;font-size:0.75em;font-weight:700;">❌ Rejected</span>'
         : isActive
         ? '<span style="background:#fef3c7;color:#d97706;padding:3px 10px;border-radius:20px;font-size:0.75em;font-weight:700;">⏳ Pending</span>'
-        : '<span style="background:#f3f4f6;color:#6b7280;padding:3px 10px;border-radius:20px;font-size:0.75em;font-weight:700;">📋 Completed</span>';      var payBadge = b.paymentMethod === 'online'
+        : '<span style="background:#f3f4f6;color:#6b7280;padding:3px 10px;border-radius:20px;font-size:0.75em;font-weight:700;">📋 Expired</span>';      var payBadge = b.paymentMethod === 'online'
         ? '<span style="background:#ede9fe;color:#6c63ff;padding:3px 10px;border-radius:20px;font-size:0.75em;font-weight:700;">📱 Online ₹' + (b.advanceAmt||0) + '</span>'
         : '<span style="background:#fef3c7;color:#d97706;padding:3px 10px;border-radius:20px;font-size:0.75em;font-weight:700;">💵 Cash</span>';
 
@@ -1223,16 +1468,157 @@
           + (b.problemDetails ? '<div style="margin-top:4px;"><span style="color:#f59e0b;font-weight:600;">📝 Problem:</span> ' + esc(b.problemDetails) + '</div>' : '')
           + '</div>' : '')
         + (b.employerPhone ? '<a href="tel:' + esc(b.employerPhone) + '" style="display:inline-block;background:#138808;color:#fff;padding:7px 16px;border-radius:8px;font-size:0.82em;font-weight:700;text-decoration:none;">📞 Employer ko Call Karo</a>' : '')
-        + (bStatus === 'accepted' && b.employerPhone ? ' <button onclick="openChat(' + b.id + ', \'' + esc(b.employerPhone) + '\', \'' + esc(b.employerName) + '\', \'worker\')" style="background:#4b3fa0;color:#fff;border:none;padding:7px 16px;border-radius:8px;font-size:0.82em;font-weight:700;cursor:pointer;margin-left:6px;">💬 Chat</button>' : '')
+        + ((bStatus === 'accepted' || bStatus === 'work_started') && b.employerPhone ? ' <button onclick="openChat(' + b.id + ', \'' + esc(b.employerPhone) + '\', \'' + esc(b.employerName) + '\', \'worker\')" style="background:#4b3fa0;color:#fff;border:none;padding:7px 16px;border-radius:8px;font-size:0.82em;font-weight:700;cursor:pointer;margin-left:6px;">💬 Chat</button>' : '')
         + (bStatus === 'pending' && isActive
             ? ' <button onclick="acceptBooking(' + b.id + ')" style="background:#22c55e;color:#fff;border:none;padding:7px 16px;border-radius:8px;font-size:0.82em;font-weight:700;cursor:pointer;margin-left:6px;">✅ Accept</button>'
             + ' <button onclick="rejectBooking(' + b.id + ')" style="background:#fee2e2;color:#dc2626;border:none;padding:7px 16px;border-radius:8px;font-size:0.82em;font-weight:700;cursor:pointer;margin-left:6px;">❌ Reject</button>'
             : '')
+        + (bStatus === 'accepted'
+            ? ' <button onclick="startWork(' + b.id + ')" style="background:linear-gradient(90deg,#2563eb,#3b82f6);color:#fff;border:none;padding:7px 16px;border-radius:8px;font-size:0.82em;font-weight:700;cursor:pointer;margin-left:6px;">▶️ Work Shuru Karo</button>'
+            : '')
+        + (bStatus === 'work_started'
+            ? ' <button onclick="completeWork(' + b.id + ')" style="background:linear-gradient(90deg,#138808,#22c55e);color:#fff;border:none;padding:7px 16px;border-radius:8px;font-size:0.82em;font-weight:700;cursor:pointer;margin-left:6px;">🏆 Kaam Complete</button>'
+            : '')
+        + ' <button onclick="showReportModal(\'employer\',\'' + esc(b.employerPhone||'') + '\',\'' + esc(b.employerName||'Employer') + '\')" style="background:#fee2e2;color:#dc2626;border:none;padding:7px 14px;border-radius:8px;font-size:0.82em;font-weight:600;cursor:pointer;margin-left:6px;">🚩 Report</button>'
         + '</div>';
     }).join('');
+    }, 350); // skeleton delay
   }
 
   // Enter key support removed (no login screen here)
+
+  // ─── EARNINGS DASHBOARD ───────────────────────────────────────────────────
+
+  function initEarningsMonthFilter() {
+    var sel = document.getElementById('earningsMonthFilter');
+    if (!sel || sel.options.length > 1) return;
+    var now = new Date();
+    for (var i = 0; i < 12; i++) {
+      var d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      var val = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      var label = d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+      var opt = document.createElement('option');
+      opt.value = val; opt.textContent = label;
+      if (i === 0) opt.selected = true;
+      sel.appendChild(opt);
+    }
+  }
+
+  function loadEarnings() {
+    if (!currentWorker) return;
+    initEarningsMonthFilter();
+
+    var allBookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+    var myBookings  = allBookings.filter(function(b){ return String(b.workerPhone) === String(currentWorker.phone); });
+
+    var sel = document.getElementById('earningsMonthFilter');
+    var selMonth = sel ? sel.value : '';
+    var monthBookings = selMonth
+      ? myBookings.filter(function(b){ var d = b.workDate || b.createdAt || ''; return d.startsWith(selMonth); })
+      : myBookings;
+
+    var completed  = myBookings.filter(function(b){ return b.status === 'completed'; });
+    var monthDone  = monthBookings.filter(function(b){ return b.status === 'completed'; });
+
+    var pricing = JSON.parse(localStorage.getItem('bharlabPricing') || '{}');
+    function estimateEarning(b) {
+      if (b.advanceAmt && b.advanceAmt > 0) return Number(b.advanceAmt);
+      var cat = (currentWorker.workerCategory || '').split(',')[0].trim().toLowerCase();
+      var rate = pricing[cat] || 600;
+      return rate * (Number(b.duration) || 1);
+    }
+
+    var monthEarnings = monthDone.reduce(function(s, b){ return s + estimateEarning(b); }, 0);
+    var totalEarnings = completed.reduce(function(s, b){ return s + estimateEarning(b); }, 0);
+    var workDays      = monthDone.reduce(function(s, b){ return s + (Number(b.duration) || 1); }, 0);
+    var avgPerJob     = monthDone.length > 0 ? Math.round(monthEarnings / monthDone.length) : 0;
+
+    var allReviews = JSON.parse(localStorage.getItem('bharlabWorkerReviews') || '[]');
+    var myReviews  = allReviews.filter(function(r){ return String(r.workerPhone) === String(currentWorker.phone) && r.rating; });
+    var avgRating  = myReviews.length > 0
+      ? (myReviews.reduce(function(s, r){ return s + Number(r.rating); }, 0) / myReviews.length).toFixed(1)
+      : null;
+
+    // Update earnings section cards
+    document.getElementById('earnTotalAmt').textContent     = '₹' + monthEarnings;
+    document.getElementById('earnCompleted').textContent    = monthDone.length;
+    document.getElementById('earnAvgRating').textContent    = avgRating ? avgRating + ' ⭐' : '—';
+    document.getElementById('earnTotalBookings').textContent = monthBookings.length;
+    document.getElementById('earnWorkDays').textContent     = workDays;
+    document.getElementById('earnAvgPerJob').textContent    = '₹' + avgPerJob;
+
+    // Update overview stat cards
+    var now = new Date();
+    var thisMonth = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    var thisMonthDone = myBookings.filter(function(b){ return b.status === 'completed' && (b.workDate || b.createdAt || '').startsWith(thisMonth); });
+    var thisMonthEarn = thisMonthDone.reduce(function(s, b){ return s + estimateEarning(b); }, 0);
+    if (document.getElementById('statMonthEarnings')) document.getElementById('statMonthEarnings').textContent = '₹' + thisMonthEarn;
+    if (document.getElementById('statCompletedJobs')) document.getElementById('statCompletedJobs').textContent = completed.length;
+    if (document.getElementById('statAvgRating'))     document.getElementById('statAvgRating').textContent     = avgRating ? avgRating : '—';
+    if (document.getElementById('statTotalBookings')) document.getElementById('statTotalBookings').textContent = myBookings.length;
+
+    // Bar chart — last 6 months
+    var chartEl  = document.getElementById('earningsBarChart');
+    var labelEl  = document.getElementById('earningsBarLabels');
+    if (chartEl && labelEl) {
+      var months = [];
+      for (var i = 5; i >= 0; i--) {
+        var d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        months.push({
+          key:   d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'),
+          label: d.toLocaleDateString('en-IN', { month: 'short' })
+        });
+      }
+      var maxEarn = 1;
+      var monthData = months.map(function(m) {
+        var done = myBookings.filter(function(b){ return b.status === 'completed' && (b.workDate || b.createdAt || '').startsWith(m.key); });
+        var earn = done.reduce(function(s, b){ return s + estimateEarning(b); }, 0);
+        if (earn > maxEarn) maxEarn = earn;
+        return { label: m.label, earn: earn, key: m.key };
+      });
+
+      chartEl.innerHTML = monthData.map(function(m) {
+        var pct = Math.round((m.earn / maxEarn) * 90);
+        var isSelected = m.key === selMonth;
+        return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">'
+          + '<div style="font-size:0.68em;font-weight:700;color:#16a34a;">₹' + (m.earn >= 1000 ? (m.earn/1000).toFixed(1) + 'k' : m.earn) + '</div>'
+          + '<div style="width:100%;background:' + (isSelected ? '#16a34a' : '#86efac') + ';border-radius:6px 6px 0 0;height:' + Math.max(pct, 4) + 'px;transition:height 0.4s;"></div>'
+          + '</div>';
+      }).join('');
+
+      labelEl.innerHTML = monthData.map(function(m) {
+        return '<div style="flex:1;text-align:center;font-size:0.68em;color:#6b7280;font-weight:600;">' + m.label + '</div>';
+      }).join('');
+    }
+
+    // Booking breakdown list
+    var listEl = document.getElementById('earningsBookingList');
+    if (listEl) {
+      var sorted = monthBookings.slice().sort(function(a, b){ return new Date(b.createdAt||0) - new Date(a.createdAt||0); });
+      if (sorted.length === 0) {
+        listEl.innerHTML = '<p style="color:#aaa;font-size:0.85em;text-align:center;padding:16px 0;">Is mahine koi booking nahi.</p>';
+      } else {
+        var statusStyle = { completed: 'background:#dcfce7;color:#166534;', work_started: 'background:#dbeafe;color:#1d4ed8;', accepted: 'background:#f0fdf4;color:#16a34a;', rejected: 'background:#fee2e2;color:#dc2626;', pending: 'background:#fef3c7;color:#d97706;' };
+        var statusLabel = { completed: '🏆 Complete', work_started: '🔨 Chal Raha', accepted: '✅ Accepted', rejected: '❌ Rejected', pending: '⏳ Pending' };
+        listEl.innerHTML = sorted.map(function(b) {
+          var st = b.status || 'pending';
+          var earn = st === 'completed' ? estimateEarning(b) : 0;
+          var wDate = b.workDate ? new Date(b.workDate).toLocaleDateString('en-IN', {day:'numeric',month:'short'}) : '—';
+          var dur = b.duration == 1 ? '1 Din' : b.duration == 7 ? '1 Hafta' : b.duration == 30 ? '1 Mahina' : (b.duration||1) + ' Din';
+          return '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border:1.5px solid #e5e7eb;border-radius:10px;margin-bottom:8px;background:#fff;flex-wrap:wrap;gap:6px;">'
+            + '<div>'
+            + '<div style="font-weight:700;font-size:0.88em;color:#1F2937;">🏢 ' + esc(b.employerName||'Customer') + '</div>'
+            + '<div style="font-size:0.75em;color:#888;margin-top:2px;">📅 ' + wDate + ' · ⏱️ ' + dur + '</div>'
+            + '</div>'
+            + '<div style="display:flex;align-items:center;gap:8px;">'
+            + '<span style="font-size:0.72em;font-weight:700;padding:3px 10px;border-radius:20px;' + (statusStyle[st]||'background:#f3f4f6;color:#6b7280;') + '">' + (statusLabel[st]||st) + '</span>'
+            + (earn > 0 ? '<span style="font-weight:800;color:#16a34a;font-size:0.95em;">+₹' + earn + '</span>' : '<span style="color:#aaa;font-size:0.85em;">—</span>')
+            + '</div>'
+            + '</div>';
+        }).join('');
+      }
+    }
+  }
 
   // ─── NOTIFICATION SYSTEM ───────────────────────────────────────────────────
 
@@ -1281,7 +1667,17 @@
           + '<button class="notif-reject-btn" onclick="rejectFromNotif(' + n.bookingId + ', ' + JSON.stringify(n.id) + ')">❌ Reject Karo</button>'
           + '</div>';
       } else if (bStatus === 'accepted') {
-        actionBtns = '<div style="margin-top:8px;background:#dcfce7;color:#166534;padding:7px 12px;border-radius:8px;font-size:0.82em;font-weight:700;">✅ Aapne Accept Kar Liya</div>';
+        actionBtns = '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">'
+          + '<div style="background:#dcfce7;color:#166534;padding:7px 12px;border-radius:8px;font-size:0.82em;font-weight:700;">✅ Accept Kar Liya</div>'
+          + '<button onclick="startWork(' + n.bookingId + ')" style="background:linear-gradient(90deg,#2563eb,#3b82f6);color:#fff;border:none;padding:7px 14px;border-radius:8px;font-size:0.82em;font-weight:700;cursor:pointer;">▶️ Work Shuru Karo</button>'
+          + '</div>';
+      } else if (bStatus === 'work_started') {
+        actionBtns = '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">'
+          + '<div style="background:#dbeafe;color:#1d4ed8;padding:7px 12px;border-radius:8px;font-size:0.82em;font-weight:700;">🔨 Kaam Chal Raha Hai</div>'
+          + '<button onclick="completeWork(' + n.bookingId + ')" style="background:linear-gradient(90deg,#138808,#22c55e);color:#fff;border:none;padding:7px 14px;border-radius:8px;font-size:0.82em;font-weight:700;cursor:pointer;">🏆 Kaam Complete</button>'
+          + '</div>';
+      } else if (bStatus === 'completed') {
+        actionBtns = '<div style="margin-top:8px;background:#dcfce7;color:#166534;padding:7px 12px;border-radius:8px;font-size:0.82em;font-weight:700;">🏆 Kaam Complete Ho Gaya!</div>';
       } else if (bStatus === 'rejected') {
         actionBtns = '<div style="margin-top:8px;background:#fee2e2;color:#dc2626;padding:7px 12px;border-radius:8px;font-size:0.82em;font-weight:700;">❌ Aapne Reject Kar Diya</div>';
       }
@@ -1382,15 +1778,25 @@
     var empNotifs = JSON.parse(localStorage.getItem('bharlabEmployerNotifications') || '[]');
     var workerName = booking.workerName || 'Worker';
     var workDate = booking.workDate ? new Date(booking.workDate).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) : '—';
+    var titleMap = {
+      accepted:     '✅ Worker ne Accept Kar Liya!',
+      rejected:     '❌ Worker ne Reject Kar Diya',
+      work_started: '🔨 Kaam Shuru Ho Gaya!',
+      completed:    '🏆 Kaam Complete Ho Gaya!'
+    };
+    var msgMap = {
+      accepted:     workerName + ' ne aapki ' + workDate + ' ki booking accept kar li. Unhe call karke confirm karo!',
+      rejected:     workerName + ' ne aapki ' + workDate + ' ki booking reject kar di. Doosra worker dhundho.',
+      work_started: workerName + ' ne ' + workDate + ' ka kaam shuru kar diya hai.',
+      completed:    workerName + ' ne ' + workDate + ' ka kaam complete kar diya! Review dena na bhoolein.'
+    };
     empNotifs.unshift({
       id: Date.now(),
       bookingId: booking.id,
       employerPhone: booking.employerPhone,
-      type: action === 'accepted' ? 'booking_accepted' : 'booking_rejected',
-      title: action === 'accepted' ? '✅ Worker ne Accept Kar Liya!' : '❌ Worker ne Reject Kar Diya',
-      message: action === 'accepted'
-        ? workerName + ' ne aapki ' + workDate + ' ki booking accept kar li. Unhe call karke confirm karo!'
-        : workerName + ' ne aapki ' + workDate + ' ki booking reject kar di. Doosra worker dhundho.',
+      type: 'booking_' + action,
+      title: titleMap[action] || '🔔 Booking Update',
+      message: msgMap[action] || workerName + ' ne booking update ki.',
       workerName: workerName,
       workerPhone: booking.workerPhone || '',
       workDate: booking.workDate,
@@ -1447,14 +1853,63 @@
   window.addEventListener('storage', function(e) {
     if (e.key === 'bharlabNotifications' && currentWorker) {
       updateNotifBadge(currentWorker.phone);
-      // Show popup if new unread notification
       var notifs = getMyNotifications(currentWorker.phone);
       var unread = notifs.filter(function(n){ return !n.read; });
       if (unread.length > 0) {
         showNewBookingPopup(unread[0]);
+        sendBrowserNotification(unread[0]);
       }
     }
   });
+
+  // --- Real-time polling: same tab mein bhi naye notifications detect karo ---
+  var _lastNotifCount = 0;
+  var _lastNotifId = null;
+
+  function pollNotifications() {
+    if (!currentWorker) return;
+    var notifs = getMyNotifications(currentWorker.phone);
+    var unread = notifs.filter(function(n){ return !n.read; });
+    var latestId = notifs.length > 0 ? notifs[0].id : null;
+
+    // Naya notification aaya hai
+    if (latestId && latestId !== _lastNotifId && _lastNotifId !== null) {
+      var newOnes = notifs.filter(function(n){ return !n.read; });
+      if (newOnes.length > 0) {
+        showNewBookingPopup(newOnes[0]);
+        sendBrowserNotification(newOnes[0]);
+      }
+    }
+    _lastNotifId = latestId;
+    _lastNotifCount = unread.length;
+    updateNotifBadge(currentWorker.phone);
+  }
+
+  // Har 5 second mein check karo
+  setInterval(pollNotifications, 5000);
+
+  // Browser Push Notification (agar permission mile)
+  function sendBrowserNotification(notif) {
+    if (!('Notification' in window)) return;
+    var workDate = notif.workDate ? new Date(notif.workDate).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) : '';
+    var body = (notif.employerName || 'Employer') + ' ne aapko ' + workDate + ' ke liye hire kiya!';
+    if (Notification.permission === 'granted') {
+      new Notification('🎉 Naya Hire Request - BharLab', { body: body, icon: 'images/logo.png' });
+    } else if (Notification.permission !== 'denied') {
+      Notification.requestPermission().then(function(perm) {
+        if (perm === 'granted') {
+          new Notification('🎉 Naya Hire Request - BharLab', { body: body, icon: 'images/logo.png' });
+        }
+      });
+    }
+  }
+
+  // Dashboard load hone par browser notification permission maango
+  function requestNotifPermission() {
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission();
+    }
+  }
 
   function showNewBookingPopup(notif) {
     var existing = document.getElementById('newBookingPopup');
@@ -1476,6 +1931,54 @@
     document.body.appendChild(popup);
     setTimeout(function(){ if(popup.parentNode) popup.remove(); }, 8000);
   }
+</script>
+<script src="offline.js"></script>
+<script src="onboarding.js"></script>
+<script>
+  // ── Worker Onboarding ─────────────────────────────────────────────────────
+  (function() {
+    var phone = sessionStorage.getItem('workerPhone');
+    if (!phone) return;
+    var users = JSON.parse(localStorage.getItem('bharlabUsers') || '[]');
+    var u = users.find(function(x){ return x.phone === phone; });
+    var isNew = u && u.createdAt && (Date.now() - new Date(u.createdAt)) < 10 * 60 * 1000;
+    if (!isNew) return;
+
+    setTimeout(function() {
+      BharLabOnboarding.start([
+        {
+          icon: '👋',
+          title: 'Worker Dashboard Mein Aapka Swagat!',
+          body: 'Yahan se aap apni bookings dekh sakte hain, availability set kar sakte hain, aur paise withdraw kar sakte hain. 4 steps mein samjhte hain!',
+          target: null
+        },
+        {
+          icon: '📄',
+          title: 'Pehle Documents Upload Karo',
+          body: '<strong>Documents section</strong> mein jaao aur Aadhaar/PAN upload karo. Verification ke baad hi aap employers ko dikhoge aur hire ho sakoge.',
+          target: '.sb-btn[onclick*="documents"]'
+        },
+        {
+          icon: '🟢',
+          title: 'Availability Set Karo',
+          body: '<strong>Availability section</strong> mein "✅ Available" select karo — tabhi employers aapko hire kar paayenge. Kaam pe ho toh "⏳ Working" karo.',
+          target: '.sb-btn[onclick*="availability"]'
+        },
+        {
+          icon: '🔔',
+          title: 'Notifications Allow Karo',
+          body: 'Jab koi aapko hire kare, <strong>bell icon</strong> pe notification aayega. Browser notification allow karo taaki koi booking miss na ho!',
+          target: '.notif-bell-btn'
+        },
+        {
+          icon: '💰',
+          title: 'Wallet & Refer',
+          body: '<strong>Wallet section</strong> mein apna referral code share karo — dono ko ₹10 bonus milega. Earnings yahan se withdraw bhi kar sakte ho.',
+          target: '.sb-btn[onclick*="wallet"]'
+        }
+      ], 'bharlabOnboardingWorker');
+    }, 1000);
+  })();
 </script>
 </body>
 </html>

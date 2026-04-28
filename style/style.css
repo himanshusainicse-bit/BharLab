@@ -4267,3 +4267,54 @@ a.worker-call:hover {
   }
   #mainNav .nav-worker-link:hover { background: rgba(255,255,255,0.35); }
 }
+
+/* ── Skeleton / Shimmer Loading ─────────────────────────────────────────── */
+@keyframes skeletonShimmer {
+  0%   { background-position: -600px 0; }
+  100% { background-position:  600px 0; }
+}
+
+.sk-base {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 600px 100%;
+  animation: skeletonShimmer 1.4s ease-in-out infinite;
+  border-radius: 6px;
+  display: block;
+}
+
+/* Worker result card skeleton */
+.worker-skeleton-card {
+  display: grid;
+  grid-template-columns: 52px 1fr 80px;
+  gap: 14px;
+  align-items: center;
+  padding: 16px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #E5E7EB;
+}
+.worker-skeleton-card .sk-avatar {
+  width: 52px; height: 52px; border-radius: 50%;
+}
+.worker-skeleton-card .sk-line-lg  { height: 16px; width: 70%; margin-bottom: 8px; }
+.worker-skeleton-card .sk-line-md  { height: 12px; width: 90%; margin-bottom: 6px; }
+.worker-skeleton-card .sk-line-sm  { height: 10px; width: 55%; }
+.worker-skeleton-card .sk-badge    { height: 28px; width: 80px; border-radius: 20px; }
+.worker-skeleton-card .sk-actions  { display: flex; gap: 8px; margin-top: 10px; }
+.worker-skeleton-card .sk-btn      { height: 32px; width: 70px; border-radius: 20px; }
+
+/* Hiring list skeleton */
+.hiring-skeleton {
+  border: 1.5px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px;
+  background: #fff;
+  margin-bottom: 12px;
+}
+.hiring-skeleton .sk-row { display: flex; justify-content: space-between; margin-bottom: 10px; }
+.hiring-skeleton .sk-line-lg  { height: 15px; width: 45%; }
+.hiring-skeleton .sk-line-sm  { height: 12px; width: 25%; }
+.hiring-skeleton .sk-grid     { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.hiring-skeleton .sk-cell     { height: 48px; border-radius: 8px; }
+.hiring-skeleton .sk-actions  { display: flex; gap: 8px; }
+.hiring-skeleton .sk-btn      { height: 32px; width: 90px; border-radius: 8px; }

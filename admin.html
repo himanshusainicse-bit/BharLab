@@ -11,30 +11,58 @@
     /* LOGIN SCREEN */
     #loginScreen {
       display: flex; align-items: center; justify-content: center;
-      min-height: 100vh;
-      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%);
+      min-height: 100vh; padding: 20px;
+      background: linear-gradient(135deg, #1e1b4b 0%, #2d2a6e 50%, #1e1b4b 100%);
+      position: relative; overflow: hidden;
+    }
+    #loginScreen::before {
+      content: ''; position: absolute;
+      width: 600px; height: 600px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 70%);
+      top: -200px; right: -200px; pointer-events: none;
+    }
+    #loginScreen::after {
+      content: ''; position: absolute;
+      width: 400px; height: 400px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(139,92,246,0.12) 0%, transparent 70%);
+      bottom: -150px; left: -100px; pointer-events: none;
     }
     .login-box {
-      background: #fff; border-radius: 20px; padding: 44px 40px;
-      box-shadow: 0 24px 64px rgba(0,0,0,0.3); width: 100%; max-width: 400px; text-align: center;
+      background: #fff; border-radius: 28px; padding: 48px 44px;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.05);
+      width: 100%; max-width: 420px; text-align: center;
+      position: relative; z-index: 1;
+      animation: fadeUp 0.4s ease;
     }
-    .login-box .login-logo { font-size: 2.5rem; margin-bottom: 8px; }
-    .login-box h2 { color: #1e1b4b; margin-bottom: 4px; font-size: 1.6rem; font-weight: 800; }
-    .login-box p { color: #94a3b8; font-size: 0.88em; margin-bottom: 28px; }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+    .login-box .login-logo {
+      width: 64px; height: 64px; border-radius: 18px;
+      background: linear-gradient(135deg, #ede9fe, #ddd6fe);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem; margin: 0 auto 18px; box-shadow: 0 4px 16px rgba(99,102,241,0.2);
+    }
+    .login-box h2 { color: #1e1b4b; margin-bottom: 6px; font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; }
+    .login-box p { color: #94a3b8; font-size: 0.88em; margin-bottom: 32px; }
+    .login-input-wrap { position: relative; margin-bottom: 14px; }
+    .login-input-wrap .li-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 1em; pointer-events: none; }
     .login-box input {
-      width: 100%; padding: 12px 16px; border-radius: 12px;
-      border: 1.5px solid #e2e8f0; font-size: 0.95em; margin-bottom: 14px; outline: none;
-      background: #f8fafc; transition: border-color 0.2s;
+      width: 100%; padding: 14px 16px 14px 44px; border-radius: 14px;
+      border: 1.5px solid #e2e8f0; font-size: 0.95em; outline: none;
+      background: #f8fafc; transition: border-color 0.2s, background 0.2s;
+      color: #1e293b; text-align: left;
     }
-    .login-box input:focus { border-color: #6366f1; background: #fff; }
+    .login-box input::placeholder { color: #94a3b8; }
+    .login-box input:focus { border-color: #6366f1; background: #fff; box-shadow: 0 0 0 3px rgba(99,102,241,0.1); }
     .login-box button {
-      width: 100%; padding: 13px; background: linear-gradient(90deg,#6366f1,#8b5cf6);
-      color: #fff; border: none; border-radius: 12px; font-size: 1em;
-      font-weight: 700; cursor: pointer; box-shadow: 0 4px 16px rgba(99,102,241,0.35);
-      transition: transform 0.15s;
+      width: 100%; padding: 14px; background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff; border: none; border-radius: 14px; font-size: 1em;
+      font-weight: 700; cursor: pointer; box-shadow: 0 6px 20px rgba(99,102,241,0.4);
+      transition: transform 0.15s, box-shadow 0.15s; margin-top: 4px;
     }
-    .login-box button:hover { transform: translateY(-1px); }
-    #loginError { color: #ef4444; font-size: 0.85em; margin-top: 12px; }
+    .login-box button:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(99,102,241,0.5); }
+    .login-box button:active { transform: translateY(0); }
+    #loginError { color: #ef4444; font-size: 0.84em; margin-top: 14px; background: rgba(239,68,68,0.08); padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(239,68,68,0.2); display: none; }
+    #loginError:not(:empty) { display: block; }
 
     /* ── ADMIN LAYOUT ── */
     #adminPanel { display: none; }
@@ -325,8 +353,14 @@
     <div class="login-logo">⚙️</div>
     <h2>BharLab Admin</h2>
     <p>Authorized access only — Enter credentials</p>
-    <input type="text" id="adminUser" placeholder="Username" autocomplete="off">
-    <input type="password" id="adminPass" placeholder="Password">
+    <div class="login-input-wrap">
+      <span class="li-icon">👤</span>
+      <input type="text" id="adminUser" placeholder="Username" autocomplete="off">
+    </div>
+    <div class="login-input-wrap">
+      <span class="li-icon">🔒</span>
+      <input type="password" id="adminPass" placeholder="Password">
+    </div>
     <button onclick="adminLogin()">Login to Panel</button>
     <div id="loginError"></div>
   </div>
@@ -405,6 +439,12 @@
         </button>
         <button class="sidebar-btn" onclick="switchTab('pricing', this)" id="sb-pricing">
           <span class="sb-icon">💰</span> Labor Pricing
+        </button>
+
+        <div class="sidebar-section-label">Moderation</div>
+        <button class="sidebar-btn" onclick="switchTab('reports', this)" id="sb-reports">
+          <span class="sb-icon">🚩</span> Reports
+          <span class="sb-badge" id="sbBadgeReports">0</span>
         </button>
       </nav>
 
@@ -492,7 +532,81 @@
           </div>
         </div>
 
-        <!-- Hidden tab-btn elements for backward compat -->
+        <!-- Analytics Dashboard -->
+        <div id="analyticsPanel" style="margin-bottom:28px;">
+
+          <!-- Row 1: Revenue + Bookings charts -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+
+            <!-- Revenue Chart (last 8 weeks) -->
+            <div style="background:#fff;border-radius:16px;padding:20px;box-shadow:0 1px 8px rgba(0,0,0,0.06);border:1.5px solid #f1f5f9;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+                <div>
+                  <div style="font-size:0.72em;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;">💰 Weekly Revenue</div>
+                  <div style="font-size:1.5rem;font-weight:800;color:#138808;margin-top:2px;" id="analytTotalRev">₹0</div>
+                </div>
+                <div style="font-size:0.72em;color:#6b7280;text-align:right;">Last 8 weeks<br><span id="analytRevChange" style="font-weight:700;"></span></div>
+              </div>
+              <div style="display:flex;align-items:flex-end;gap:6px;height:80px;" id="revenueBarChart"></div>
+              <div style="display:flex;gap:6px;margin-top:6px;" id="revenueBarLabels"></div>
+            </div>
+
+            <!-- Daily Bookings Chart (last 14 days) -->
+            <div style="background:#fff;border-radius:16px;padding:20px;box-shadow:0 1px 8px rgba(0,0,0,0.06);border:1.5px solid #f1f5f9;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+                <div>
+                  <div style="font-size:0.72em;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;">📦 Daily Bookings</div>
+                  <div style="font-size:1.5rem;font-weight:800;color:#2563eb;margin-top:2px;" id="analytTotalBook">0</div>
+                </div>
+                <div style="font-size:0.72em;color:#6b7280;text-align:right;">Last 14 days<br><span id="analytBookChange" style="font-weight:700;"></span></div>
+              </div>
+              <div style="display:flex;align-items:flex-end;gap:4px;height:80px;" id="bookingsBarChart"></div>
+              <div style="display:flex;gap:4px;margin-top:6px;" id="bookingsBarLabels"></div>
+            </div>
+          </div>
+
+          <!-- Row 2: City stats + Booking status donut + Worker category -->
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px;">
+
+            <!-- City-wise Bookings -->
+            <div style="background:#fff;border-radius:16px;padding:20px;box-shadow:0 1px 8px rgba(0,0,0,0.06);border:1.5px solid #f1f5f9;">
+              <div style="font-size:0.72em;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:14px;">📍 Top Cities</div>
+              <div id="cityStatsChart"></div>
+            </div>
+
+            <!-- Booking Status Breakdown -->
+            <div style="background:#fff;border-radius:16px;padding:20px;box-shadow:0 1px 8px rgba(0,0,0,0.06);border:1.5px solid #f1f5f9;">
+              <div style="font-size:0.72em;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:14px;">📊 Booking Status</div>
+              <div id="statusDonutWrap" style="display:flex;align-items:center;gap:16px;">
+                <canvas id="statusDonut" width="90" height="90"></canvas>
+                <div id="statusLegend" style="flex:1;font-size:0.78em;"></div>
+              </div>
+            </div>
+
+            <!-- Worker Category Distribution -->
+            <div style="background:#fff;border-radius:16px;padding:20px;box-shadow:0 1px 8px rgba(0,0,0,0.06);border:1.5px solid #f1f5f9;">
+              <div style="font-size:0.72em;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:14px;">👷 Worker Categories</div>
+              <div id="categoryChart"></div>
+            </div>
+          </div>
+
+          <!-- Row 3: New registrations trend + Payment method split -->
+          <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;">
+
+            <!-- Registration trend (last 12 months) -->
+            <div style="background:#fff;border-radius:16px;padding:20px;box-shadow:0 1px 8px rgba(0,0,0,0.06);border:1.5px solid #f1f5f9;">
+              <div style="font-size:0.72em;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:16px;">🆕 Monthly Registrations (Last 12 Months)</div>
+              <div style="display:flex;align-items:flex-end;gap:8px;height:70px;" id="regTrendChart"></div>
+              <div style="display:flex;gap:8px;margin-top:6px;" id="regTrendLabels"></div>
+            </div>
+
+            <!-- Payment method split -->
+            <div style="background:#fff;border-radius:16px;padding:20px;box-shadow:0 1px 8px rgba(0,0,0,0.06);border:1.5px solid #f1f5f9;">
+              <div style="font-size:0.72em;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:14px;">💳 Payment Split</div>
+              <div id="paymentSplitChart"></div>
+            </div>
+          </div>
+        </div>
         <div class="tabs">
           <button class="tab-btn active" onclick="switchTab('all', this)">All Users</button>
           <button class="tab-btn" onclick="switchTab('worker', this)">Workers</button>
@@ -731,6 +845,30 @@
       </table>
     </div>
 
+    <!-- Reports Panel -->
+    <div id="reportsPanel" style="display:none;">
+      <div style="background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(220,38,38,0.08);overflow:hidden;">
+        <div style="padding:18px 24px;background:linear-gradient(90deg,#dc2626,#ef4444);color:#fff;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <div>
+            <h3 style="font-size:1.1rem;margin-bottom:2px;">🚩 User Reports</h3>
+            <p style="font-size:0.82em;opacity:0.85;">Reported users ko review karein aur action lein</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <select id="reportStatusFilter" onchange="renderReports()" style="padding:7px 12px;border-radius:8px;border:none;font-size:0.85em;font-weight:600;">
+              <option value="">All Reports</option>
+              <option value="pending">⏳ Pending</option>
+              <option value="reviewed">✅ Reviewed</option>
+              <option value="blocked">🚫 Blocked</option>
+              <option value="dismissed">❌ Dismissed</option>
+            </select>
+          </div>
+        </div>
+        <div style="padding:20px 24px;">
+          <div id="reportsContainer"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- Pricing Panel -->
     <div id="pricingPanel" style="display:none;">
       <div style="background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(108,99,255,0.08);overflow:hidden;">
@@ -929,9 +1067,90 @@
     return JSON.parse(localStorage.getItem('bharlabUsers') || '[]');
   }
 
+  function renderReports() {
+    var all = JSON.parse(localStorage.getItem('bharlabReports') || '[]');
+    var filter = document.getElementById('reportStatusFilter') ? document.getElementById('reportStatusFilter').value : '';
+    var reports = filter ? all.filter(function(r){ return r.status === filter; }) : all;
+
+    var pending = all.filter(function(r){ return r.status === 'pending'; }).length;
+    var badge = document.getElementById('sbBadgeReports');
+    if (badge) { badge.textContent = pending; badge.style.display = pending > 0 ? '' : 'none'; }
+
+    var container = document.getElementById('reportsContainer');
+    if (!container) return;
+
+    if (reports.length === 0) {
+      container.innerHTML = '<div style="text-align:center;padding:40px;color:#aaa;"><div style="font-size:2.5rem;margin-bottom:10px;">🚩</div><p>Koi report nahi hai.</p></div>';
+      return;
+    }
+
+    var statusColors = { pending: '#fef3c7', reviewed: '#eff6ff', blocked: '#fee2e2', dismissed: '#f3f4f6' };
+    var statusText   = { pending: '⏳ Pending', reviewed: '✅ Reviewed', blocked: '🚫 Blocked', dismissed: '❌ Dismissed' };
+
+    container.innerHTML = reports.map(function(r) {
+      var date = r.createdAt ? new Date(r.createdAt).toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}) : '—';
+      var sc = statusColors[r.status] || '#f3f4f6';
+      var st = statusText[r.status] || r.status;
+      return '<div style="border:1.5px solid #e5e7eb;border-radius:12px;padding:16px 18px;margin-bottom:12px;background:#fff;">'
+        + '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:10px;">'
+        + '<div>'
+        + '<div style="font-weight:700;color:#1F2937;font-size:0.95em;">🚩 ' + escHtml(r.reportedName||'—') + ' <span style="font-size:0.75em;background:#fee2e2;color:#dc2626;padding:2px 8px;border-radius:20px;font-weight:600;">' + (r.reportedType === 'worker' ? '👷 Worker' : '🏢 Employer') + '</span></div>'
+        + '<div style="font-size:0.75em;color:#888;margin-top:2px;">📞 ' + escHtml(r.reportedPhone||'—') + '</div>'
+        + '</div>'
+        + '<span style="background:' + sc + ';padding:4px 12px;border-radius:20px;font-size:0.75em;font-weight:700;">' + st + '</span>'
+        + '</div>'
+        + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">'
+        + '<div style="background:#f8fafc;border-radius:8px;padding:8px 12px;">'
+        + '<div style="font-size:0.68em;color:#888;font-weight:700;text-transform:uppercase;">Reporter</div>'
+        + '<div style="font-size:0.85em;font-weight:600;color:#1F2937;margin-top:2px;">' + escHtml(r.reporterName||'—') + '</div>'
+        + '<div style="font-size:0.75em;color:#888;">📞 ' + escHtml(r.reporterPhone||'—') + '</div>'
+        + '</div>'
+        + '<div style="background:#f8fafc;border-radius:8px;padding:8px 12px;">'
+        + '<div style="font-size:0.68em;color:#888;font-weight:700;text-transform:uppercase;">Reason</div>'
+        + '<div style="font-size:0.85em;font-weight:600;color:#dc2626;margin-top:2px;">' + escHtml(r.reason||'—') + '</div>'
+        + '</div>'
+        + '</div>'
+        + (r.details ? '<div style="background:#fff7ed;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:0.82em;color:#555;border:1px solid #fed7aa;"><span style="font-weight:700;color:#ea580c;">Details:</span> ' + escHtml(r.details) + '</div>' : '')
+        + '<div style="font-size:0.72em;color:#aaa;margin-bottom:10px;">🕐 ' + date + '</div>'
+        + (r.status === 'pending' ? '<div style="display:flex;gap:8px;flex-wrap:wrap;">'
+          + '<button onclick="updateReportStatus(' + r.id + ',\'reviewed\')" style="background:#eff6ff;color:#1d4ed8;border:none;padding:7px 14px;border-radius:8px;font-size:0.82em;font-weight:700;cursor:pointer;">✅ Mark Reviewed</button>'
+          + '<button onclick="updateReportStatus(' + r.id + ',\'blocked\')" style="background:#fee2e2;color:#dc2626;border:none;padding:7px 14px;border-radius:8px;font-size:0.82em;font-weight:700;cursor:pointer;">🚫 Block User</button>'
+          + '<button onclick="updateReportStatus(' + r.id + ',\'dismissed\')" style="background:#f3f4f6;color:#6b7280;border:none;padding:7px 14px;border-radius:8px;font-size:0.82em;font-weight:700;cursor:pointer;">❌ Dismiss</button>'
+          + '</div>'
+          : (r.status === 'blocked' ? '<div style="display:flex;gap:8px;">'
+            + '<button onclick="updateReportStatus(' + r.id + ',\'reviewed\')" style="background:#eff6ff;color:#1d4ed8;border:none;padding:7px 14px;border-radius:8px;font-size:0.82em;font-weight:700;cursor:pointer;">🔓 Unblock</button>'
+            + '</div>' : ''))
+        + '</div>';
+    }).join('');
+  }
+
+  function updateReportStatus(reportId, newStatus) {
+    var reports = JSON.parse(localStorage.getItem('bharlabReports') || '[]');
+    var idx = reports.findIndex(function(r){ return String(r.id) === String(reportId); });
+    if (idx === -1) return;
+    reports[idx].status = newStatus;
+    reports[idx].reviewedAt = new Date().toISOString();
+
+    if (newStatus === 'blocked') {
+      var users = getUsers();
+      var uIdx = users.findIndex(function(u){ return u.phone === reports[idx].reportedPhone; });
+      if (uIdx !== -1) { users[uIdx].blocked = true; users[uIdx].blockedAt = new Date().toISOString(); saveUsers(users); }
+    } else if (newStatus === 'reviewed') {
+      var users = getUsers();
+      var uIdx = users.findIndex(function(u){ return u.phone === reports[idx].reportedPhone; });
+      if (uIdx !== -1 && users[uIdx].blocked) { users[uIdx].blocked = false; saveUsers(users); }
+    }
+
+    localStorage.setItem('bharlabReports', JSON.stringify(reports));
+    renderReports();
+    renderStats();
+  }
+
+  function escHtml(str) {
+    return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
   function renderStats() {
-    var users = getUsers();
-    var workers = users.filter(function(u) { return u.userType === 'worker'; });
     var members = users.filter(function(u) { return u.userType !== 'worker'; });
     var verified = workers.filter(function(u) { return u.verificationStatus === 'verified'; });
     var pending  = workers.filter(function(u) { return u.verificationStatus !== 'verified'; });
@@ -982,6 +1201,246 @@
     if (sbRefunds) sbRefunds.textContent = pendingRefundsCount;
     if (sbMsgs) sbMsgs.textContent = messages.length;
     if (sbReviews) sbReviews.textContent = pendingReviewCount;
+
+    var pendingReports = JSON.parse(localStorage.getItem('bharlabReports') || '[]').filter(function(r){ return r.status === 'pending'; }).length;
+    var sbReports = document.getElementById('sbBadgeReports');
+    if (sbReports) { sbReports.textContent = pendingReports; sbReports.style.display = pendingReports > 0 ? '' : 'none'; }
+
+    // Render analytics charts on overview
+    renderAnalytics();
+  }
+
+  // ── ANALYTICS DASHBOARD ──────────────────────────────────────────────────
+
+  function renderAnalytics() {
+    var allBookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+    var allUsers    = JSON.parse(localStorage.getItem('bharlabUsers')    || '[]');
+    var pricing     = JSON.parse(localStorage.getItem('bharlabPricing')  || '{}');
+    var now         = new Date();
+
+    function estimateAmt(b) {
+      if (b.advanceAmt && b.advanceAmt > 0) return Number(b.advanceAmt);
+      var cat = (b.workerCategory || b.workerName || '').split(',')[0].trim().toLowerCase();
+      return (pricing[cat] || 600) * (Number(b.duration) || 1);
+    }
+
+    // ── 1. Weekly Revenue (last 8 weeks) ──────────────────────────────────
+    var weekData = [];
+    for (var w = 7; w >= 0; w--) {
+      var wStart = new Date(now); wStart.setDate(now.getDate() - w * 7 - 6);
+      var wEnd   = new Date(now); wEnd.setDate(now.getDate() - w * 7);
+      wStart.setHours(0,0,0,0); wEnd.setHours(23,59,59,999);
+      var wBookings = allBookings.filter(function(b){
+        var d = new Date(b.createdAt||0);
+        return d >= wStart && d <= wEnd && b.status === 'completed';
+      });
+      var rev = wBookings.reduce(function(s,b){ return s + estimateAmt(b); }, 0);
+      weekData.push({ label: 'W' + (8-w), rev: rev, count: wBookings.length });
+    }
+    var maxRev = Math.max.apply(null, weekData.map(function(d){ return d.rev; })) || 1;
+    var totalRev = weekData.reduce(function(s,d){ return s + d.rev; }, 0);
+    var prevHalf = weekData.slice(0,4).reduce(function(s,d){ return s+d.rev; },0);
+    var currHalf = weekData.slice(4).reduce(function(s,d){ return s+d.rev; },0);
+    var revChange = prevHalf > 0 ? Math.round((currHalf - prevHalf) / prevHalf * 100) : 0;
+
+    var revEl = document.getElementById('revenueBarChart');
+    var revLbl = document.getElementById('revenueBarLabels');
+    if (revEl) {
+      revEl.innerHTML = weekData.map(function(d, i) {
+        var pct = Math.max(Math.round(d.rev / maxRev * 90), d.rev > 0 ? 6 : 2);
+        var isLast = i === weekData.length - 1;
+        return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;">'
+          + '<div style="font-size:0.6em;color:#138808;font-weight:700;">' + (d.rev > 0 ? (d.rev >= 1000 ? (d.rev/1000).toFixed(1)+'k' : d.rev) : '') + '</div>'
+          + '<div style="width:100%;background:' + (isLast ? '#138808' : '#86efac') + ';border-radius:4px 4px 0 0;height:' + pct + 'px;transition:height 0.5s;"></div>'
+          + '</div>';
+      }).join('');
+    }
+    if (revLbl) revLbl.innerHTML = weekData.map(function(d){ return '<div style="flex:1;text-align:center;font-size:0.6em;color:#94a3b8;font-weight:600;">' + d.label + '</div>'; }).join('');
+    if (document.getElementById('analytTotalRev')) document.getElementById('analytTotalRev').textContent = '₹' + (totalRev >= 1000 ? (totalRev/1000).toFixed(1)+'k' : totalRev);
+    if (document.getElementById('analytRevChange')) {
+      var rc = document.getElementById('analytRevChange');
+      rc.textContent = (revChange >= 0 ? '▲ +' : '▼ ') + revChange + '% vs prev';
+      rc.style.color = revChange >= 0 ? '#16a34a' : '#dc2626';
+    }
+
+    // ── 2. Daily Bookings (last 14 days) ──────────────────────────────────
+    var dayData = [];
+    for (var d = 13; d >= 0; d--) {
+      var dDate = new Date(now); dDate.setDate(now.getDate() - d);
+      var dStr  = dDate.toISOString().split('T')[0];
+      var dCount = allBookings.filter(function(b){ return (b.createdAt||'').startsWith(dStr); }).length;
+      dayData.push({ label: dDate.toLocaleDateString('en-IN',{day:'numeric',month:'short'}), count: dCount, isToday: d === 0 });
+    }
+    var maxDay = Math.max.apply(null, dayData.map(function(x){ return x.count; })) || 1;
+    var totalBook14 = dayData.reduce(function(s,x){ return s+x.count; }, 0);
+    var prev7 = dayData.slice(0,7).reduce(function(s,x){ return s+x.count; },0);
+    var curr7 = dayData.slice(7).reduce(function(s,x){ return s+x.count; },0);
+    var bookChange = prev7 > 0 ? Math.round((curr7-prev7)/prev7*100) : 0;
+
+    var bookEl = document.getElementById('bookingsBarChart');
+    var bookLbl = document.getElementById('bookingsBarLabels');
+    if (bookEl) {
+      bookEl.innerHTML = dayData.map(function(x) {
+        var pct = Math.max(Math.round(x.count / maxDay * 90), x.count > 0 ? 6 : 2);
+        return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;">'
+          + '<div style="font-size:0.6em;color:#2563eb;font-weight:700;">' + (x.count > 0 ? x.count : '') + '</div>'
+          + '<div style="width:100%;background:' + (x.isToday ? '#2563eb' : '#93c5fd') + ';border-radius:4px 4px 0 0;height:' + pct + 'px;transition:height 0.5s;"></div>'
+          + '</div>';
+      }).join('');
+    }
+    if (bookLbl) bookLbl.innerHTML = dayData.map(function(x,i){
+      return i % 2 === 0 ? '<div style="flex:1;text-align:center;font-size:0.55em;color:#94a3b8;">' + x.label.split(' ')[0] + '</div>' : '<div style="flex:1;"></div>';
+    }).join('');
+    if (document.getElementById('analytTotalBook')) document.getElementById('analytTotalBook').textContent = totalBook14;
+    if (document.getElementById('analytBookChange')) {
+      var bc = document.getElementById('analytBookChange');
+      bc.textContent = (bookChange >= 0 ? '▲ +' : '▼ ') + bookChange + '% vs prev 7d';
+      bc.style.color = bookChange >= 0 ? '#2563eb' : '#dc2626';
+    }
+
+    // ── 3. City-wise Bookings ──────────────────────────────────────────────
+    var cityMap = {};
+    allBookings.forEach(function(b){ var c = (b.city||'Unknown').trim(); cityMap[c] = (cityMap[c]||0)+1; });
+    var cities = Object.keys(cityMap).sort(function(a,b){ return cityMap[b]-cityMap[a]; }).slice(0,6);
+    var maxCity = cityMap[cities[0]] || 1;
+    var cityEl = document.getElementById('cityStatsChart');
+    if (cityEl) {
+      cityEl.innerHTML = cities.length === 0
+        ? '<p style="color:#aaa;font-size:0.82em;">No data yet.</p>'
+        : cities.map(function(c) {
+            var pct = Math.round(cityMap[c] / maxCity * 100);
+            return '<div style="margin-bottom:8px;">'
+              + '<div style="display:flex;justify-content:space-between;font-size:0.78em;font-weight:600;margin-bottom:3px;">'
+              + '<span style="color:#1F2937;">' + escHtml(c) + '</span>'
+              + '<span style="color:#6b7280;">' + cityMap[c] + '</span>'
+              + '</div>'
+              + '<div style="background:#f1f5f9;border-radius:4px;height:7px;overflow:hidden;">'
+              + '<div style="background:linear-gradient(90deg,#6366f1,#a78bfa);height:100%;width:' + pct + '%;border-radius:4px;transition:width 0.5s;"></div>'
+              + '</div></div>';
+          }).join('');
+    }
+
+    // ── 4. Booking Status Donut ────────────────────────────────────────────
+    var statusCounts = { pending:0, accepted:0, work_started:0, completed:0, rejected:0 };
+    allBookings.forEach(function(b){ var s = b.status||'pending'; if(statusCounts[s]!==undefined) statusCounts[s]++; });
+    var statusColors = { pending:'#f59e0b', accepted:'#22c55e', work_started:'#3b82f6', completed:'#138808', rejected:'#ef4444' };
+    var statusLabels = { pending:'Pending', accepted:'Accepted', work_started:'Working', completed:'Completed', rejected:'Rejected' };
+    var total = allBookings.length || 1;
+    var canvas = document.getElementById('statusDonut');
+    if (canvas && canvas.getContext) {
+      var ctx = canvas.getContext('2d');
+      ctx.clearRect(0,0,90,90);
+      var startAngle = -Math.PI/2;
+      var cx = 45, cy = 45, r = 38, innerR = 24;
+      Object.keys(statusCounts).forEach(function(s) {
+        if (!statusCounts[s]) return;
+        var slice = (statusCounts[s] / total) * 2 * Math.PI;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, startAngle, startAngle + slice);
+        ctx.closePath();
+        ctx.fillStyle = statusColors[s];
+        ctx.fill();
+        startAngle += slice;
+      });
+      // Inner circle (donut hole)
+      ctx.beginPath();
+      ctx.arc(cx, cy, innerR, 0, 2*Math.PI);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+      // Center text
+      ctx.fillStyle = '#1F2937';
+      ctx.font = 'bold 13px Segoe UI';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(total, cx, cy);
+    }
+    var legendEl = document.getElementById('statusLegend');
+    if (legendEl) {
+      legendEl.innerHTML = Object.keys(statusCounts).filter(function(s){ return statusCounts[s]>0; }).map(function(s){
+        return '<div style="display:flex;align-items:center;gap:5px;margin-bottom:4px;">'
+          + '<div style="width:10px;height:10px;border-radius:2px;background:' + statusColors[s] + ';flex-shrink:0;"></div>'
+          + '<span style="color:#6b7280;">' + statusLabels[s] + '</span>'
+          + '<span style="margin-left:auto;font-weight:700;color:#1F2937;">' + statusCounts[s] + '</span>'
+          + '</div>';
+      }).join('');
+    }
+
+    // ── 5. Worker Category Distribution ───────────────────────────────────
+    var catMap = {};
+    allUsers.filter(function(u){ return u.userType==='worker'; }).forEach(function(u){
+      var cats = (u.workerCategory||'Other').split(',');
+      var c = cats[0].trim() || 'Other';
+      catMap[c] = (catMap[c]||0)+1;
+    });
+    var catKeys = Object.keys(catMap).sort(function(a,b){ return catMap[b]-catMap[a]; }).slice(0,6);
+    var maxCat = catMap[catKeys[0]] || 1;
+    var catColors = ['#6366f1','#22c55e','#f59e0b','#3b82f6','#ef4444','#8b5cf6'];
+    var catEl = document.getElementById('categoryChart');
+    if (catEl) {
+      catEl.innerHTML = catKeys.length === 0
+        ? '<p style="color:#aaa;font-size:0.82em;">No workers yet.</p>'
+        : catKeys.map(function(c, i) {
+            var pct = Math.round(catMap[c] / maxCat * 100);
+            return '<div style="margin-bottom:8px;">'
+              + '<div style="display:flex;justify-content:space-between;font-size:0.78em;font-weight:600;margin-bottom:3px;">'
+              + '<span style="color:#1F2937;">' + escHtml(c) + '</span>'
+              + '<span style="color:#6b7280;">' + catMap[c] + '</span>'
+              + '</div>'
+              + '<div style="background:#f1f5f9;border-radius:4px;height:7px;overflow:hidden;">'
+              + '<div style="background:' + catColors[i%catColors.length] + ';height:100%;width:' + pct + '%;border-radius:4px;transition:width 0.5s;"></div>'
+              + '</div></div>';
+          }).join('');
+    }
+
+    // ── 6. Monthly Registrations (last 12 months) ─────────────────────────
+    var regData = [];
+    for (var m = 11; m >= 0; m--) {
+      var mDate = new Date(now.getFullYear(), now.getMonth() - m, 1);
+      var mKey  = mDate.getFullYear() + '-' + String(mDate.getMonth()+1).padStart(2,'0');
+      var mCount = allUsers.filter(function(u){ return (u.createdAt||'').startsWith(mKey); }).length;
+      regData.push({ label: mDate.toLocaleDateString('en-IN',{month:'short'}), count: mCount });
+    }
+    var maxReg = Math.max.apply(null, regData.map(function(x){ return x.count; })) || 1;
+    var regEl  = document.getElementById('regTrendChart');
+    var regLbl = document.getElementById('regTrendLabels');
+    if (regEl) {
+      regEl.innerHTML = regData.map(function(x, i) {
+        var pct = Math.max(Math.round(x.count / maxReg * 90), x.count > 0 ? 5 : 2);
+        var isLast = i === regData.length - 1;
+        return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;">'
+          + '<div style="font-size:0.6em;color:#7c3aed;font-weight:700;">' + (x.count > 0 ? x.count : '') + '</div>'
+          + '<div style="width:100%;background:' + (isLast ? '#7c3aed' : '#c4b5fd') + ';border-radius:4px 4px 0 0;height:' + pct + 'px;transition:height 0.5s;"></div>'
+          + '</div>';
+      }).join('');
+    }
+    if (regLbl) regLbl.innerHTML = regData.map(function(x){ return '<div style="flex:1;text-align:center;font-size:0.6em;color:#94a3b8;">' + x.label + '</div>'; }).join('');
+
+    // ── 7. Payment Method Split ────────────────────────────────────────────
+    var onlineCount = allBookings.filter(function(b){ return b.paymentMethod==='online'; }).length;
+    var cashCount   = allBookings.filter(function(b){ return b.paymentMethod!=='online'; }).length;
+    var totalPay    = onlineCount + cashCount || 1;
+    var onlinePct   = Math.round(onlineCount / totalPay * 100);
+    var cashPct     = 100 - onlinePct;
+    var payEl = document.getElementById('paymentSplitChart');
+    if (payEl) {
+      payEl.innerHTML = '<div style="margin-bottom:12px;">'
+        + '<div style="display:flex;justify-content:space-between;font-size:0.82em;font-weight:700;margin-bottom:5px;">'
+        + '<span>📱 Online</span><span style="color:#6366f1;">' + onlineCount + ' (' + onlinePct + '%)</span></div>'
+        + '<div style="background:#f1f5f9;border-radius:6px;height:10px;overflow:hidden;">'
+        + '<div style="background:linear-gradient(90deg,#6366f1,#a78bfa);height:100%;width:' + onlinePct + '%;border-radius:6px;transition:width 0.5s;"></div>'
+        + '</div></div>'
+        + '<div>'
+        + '<div style="display:flex;justify-content:space-between;font-size:0.82em;font-weight:700;margin-bottom:5px;">'
+        + '<span>💵 Cash</span><span style="color:#f59e0b;">' + cashCount + ' (' + cashPct + '%)</span></div>'
+        + '<div style="background:#f1f5f9;border-radius:6px;height:10px;overflow:hidden;">'
+        + '<div style="background:linear-gradient(90deg,#f59e0b,#fbbf24);height:100%;width:' + cashPct + '%;border-radius:6px;transition:width 0.5s;"></div>'
+        + '</div></div>'
+        + '<div style="margin-top:14px;padding:10px;background:#f8fafc;border-radius:10px;text-align:center;">'
+        + '<div style="font-size:0.72em;color:#6b7280;font-weight:600;">Total Bookings</div>'
+        + '<div style="font-size:1.4rem;font-weight:800;color:#1F2937;">' + (onlineCount+cashCount) + '</div>'
+        + '</div>';
+    }
   }
 
   function switchTab(tab, btn) {
@@ -1002,7 +1461,8 @@
       payments: '💳 Payments', refunds: '💸 Refund Requests',
       workerpay: '👷 Worker Payments', withdrawals: '🏦 Withdrawals',
       messages: '📩 Contact Messages', reviews: '⭐ Customer Reviews',
-      workerreviews: '🌟 Worker Reviews', pricing: '💰 Labor Pricing'
+      workerreviews: '🌟 Worker Reviews', pricing: '💰 Labor Pricing',
+      reports: '🚩 User Reports'
     };
     var titleEl = document.getElementById('topbarTitle');
     if (titleEl) titleEl.textContent = titles[tab] || '📊 Dashboard';
@@ -1033,6 +1493,8 @@
       document.getElementById('workerpayPanel').style.display = 'none';
       document.getElementById('withdrawalsPanel').style.display = 'none';
       document.getElementById('refundPanel').style.display = 'none';
+      document.getElementById('reportsPanel').style.display = 'none';
+      document.getElementById('analyticsPanel').style.display = 'none';
       renderMessages();
     } else if (tab === 'reviews') {
       document.getElementById('searchInput').style.display = 'none';
@@ -1047,6 +1509,8 @@
       document.getElementById('workerpayPanel').style.display = 'none';
       document.getElementById('withdrawalsPanel').style.display = 'none';
       document.getElementById('refundPanel').style.display = 'none';
+      document.getElementById('reportsPanel').style.display = 'none';
+      document.getElementById('analyticsPanel').style.display = 'none';
       renderReviews();
     } else if (tab === 'workerreviews') {
       document.getElementById('searchInput').style.display = 'none';
@@ -1061,6 +1525,8 @@
       document.getElementById('workerpayPanel').style.display = 'none';
       document.getElementById('withdrawalsPanel').style.display = 'none';
       document.getElementById('refundPanel').style.display = 'none';
+      document.getElementById('reportsPanel').style.display = 'none';
+      document.getElementById('analyticsPanel').style.display = 'none';
       renderWorkerReviews();
     } else if (tab === 'newreg') {
       document.getElementById('searchInput').style.display = 'none';
@@ -1075,6 +1541,8 @@
       document.getElementById('workerpayPanel').style.display = 'none';
       document.getElementById('withdrawalsPanel').style.display = 'none';
       document.getElementById('refundPanel').style.display = 'none';
+      document.getElementById('reportsPanel').style.display = 'none';
+      document.getElementById('analyticsPanel').style.display = 'none';
       renderNewReg();
     } else if (tab === 'pricing') {
       document.getElementById('searchInput').style.display = 'none';
@@ -1089,6 +1557,8 @@
       document.getElementById('workerpayPanel').style.display = 'none';
       document.getElementById('withdrawalsPanel').style.display = 'none';
       document.getElementById('refundPanel').style.display = 'none';
+      document.getElementById('reportsPanel').style.display = 'none';
+      document.getElementById('analyticsPanel').style.display = 'none';
       renderPricing();
     } else if (tab === 'bookings') {
       document.getElementById('searchInput').style.display = 'none';
@@ -1103,6 +1573,8 @@
       document.getElementById('workerpayPanel').style.display = 'none';
       document.getElementById('withdrawalsPanel').style.display = 'none';
       document.getElementById('refundPanel').style.display = 'none';
+      document.getElementById('reportsPanel').style.display = 'none';
+      document.getElementById('analyticsPanel').style.display = 'none';
       renderBookings();
     } else if (tab === 'payments') {
       document.getElementById('searchInput').style.display = 'none';
@@ -1117,6 +1589,8 @@
       document.getElementById('workerpayPanel').style.display = 'none';
       document.getElementById('withdrawalsPanel').style.display = 'none';
       document.getElementById('refundPanel').style.display = 'none';
+      document.getElementById('reportsPanel').style.display = 'none';
+      document.getElementById('analyticsPanel').style.display = 'none';
       document.getElementById('paymentsPanel').style.display = 'block';
       renderPayments();
     } else if (tab === 'refunds') {
@@ -1144,6 +1618,8 @@
       document.getElementById('bookingsPanel').style.display = 'none';
       document.getElementById('paymentsPanel').style.display = 'none';
       document.getElementById('refundPanel').style.display = 'none';
+      document.getElementById('reportsPanel').style.display = 'none';
+      document.getElementById('analyticsPanel').style.display = 'none';
       document.getElementById('workerpayPanel').style.display = 'block';
       renderWorkerPayments();
     } else if (tab === 'withdrawals') {
@@ -1157,10 +1633,31 @@
       document.getElementById('bookingsPanel').style.display = 'none';
       document.getElementById('paymentsPanel').style.display = 'none';
       document.getElementById('refundPanel').style.display = 'none';
+      document.getElementById('reportsPanel').style.display = 'none';
+      document.getElementById('analyticsPanel').style.display = 'none';
       document.getElementById('workerpayPanel').style.display = 'none';
       document.getElementById('withdrawalsPanel').style.display = 'none';
       document.getElementById('withdrawalsPanel').style.display = 'block';
+      document.getElementById('reportsPanel').style.display = 'none';
+      document.getElementById('analyticsPanel').style.display = 'none';
       renderWithdrawals();
+    } else if (tab === 'reports') {
+      document.getElementById('searchInput').style.display = 'none';
+      document.getElementById('userTableWrap').style.display = 'none';
+      document.getElementById('messagesTableWrap').style.display = 'none';
+      document.getElementById('reviewsTableWrap').style.display = 'none';
+      document.getElementById('workerreviewsTableWrap').style.display = 'none';
+      document.getElementById('newregTableWrap').style.display = 'none';
+      document.getElementById('pricingPanel').style.display = 'none';
+      document.getElementById('bookingsPanel').style.display = 'none';
+      document.getElementById('paymentsPanel').style.display = 'none';
+      document.getElementById('refundPanel').style.display = 'none';
+      document.getElementById('reportsPanel').style.display = 'none';
+      document.getElementById('analyticsPanel').style.display = 'none';
+      document.getElementById('workerpayPanel').style.display = 'none';
+      document.getElementById('withdrawalsPanel').style.display = 'none';
+      document.getElementById('reportsPanel').style.display = 'block';
+      renderReports();
     } else {
       document.getElementById('searchInput').style.display = 'block';
       document.getElementById('userTableWrap').style.display = 'block';
@@ -1174,6 +1671,8 @@
       document.getElementById('workerpayPanel').style.display = 'none';
       document.getElementById('withdrawalsPanel').style.display = 'none';
       document.getElementById('refundPanel').style.display = 'none';
+      document.getElementById('reportsPanel').style.display = 'none';
+      document.getElementById('analyticsPanel').style.display = 'block';
       renderTable();
     }
   }
@@ -1274,7 +1773,7 @@
 
       return '<tr onclick="openWorkerModal(\'' + esc(u.phone) + '\')" style="cursor:pointer;">'
         + '<td>' + (i + 1) + '</td>'
-        + '<td><strong>' + esc(u.fullName) + '</strong></td>'
+        + '<td><strong>' + esc(u.fullName) + '</strong>' + (isWorker ? (function(){ var b = getAdminWorkerBadges(u); return b.length ? '<div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;">' + b.map(function(x){ return '<span style="font-size:0.65em;padding:2px 6px;border-radius:10px;font-weight:700;background:'+x.bg+';color:'+x.color+';border:1px solid '+x.border+';">'+x.icon+' '+x.label+'</span>'; }).join('') + '</div>' : ''; })() : '') + '</td>'
         + '<td>' + esc(u.email || '—') + '</td>'
         + '<td>' + esc(u.phone || '—') + '</td>'
         + '<td><span class="badge ' + (isWorker ? 'badge-worker' : 'badge-member') + '">' + (isWorker ? '👷 Worker' : '🏢 Member') + '</span></td>'
@@ -1456,7 +1955,7 @@
         : '<span class="badge badge-member">🏢 Member</span>';
       return '<tr onclick="openWorkerModal(\'' + esc(u.phone) + '\')" style="cursor:pointer;">'
         + '<td>' + (i + 1) + '</td>'
-        + '<td><strong>' + esc(u.fullName) + '</strong></td>'
+        + '<td><strong>' + esc(u.fullName) + '</strong>' + (isWorker ? (function(){ var b = getAdminWorkerBadges(u); return b.length ? '<div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;">' + b.map(function(x){ return '<span style="font-size:0.65em;padding:2px 6px;border-radius:10px;font-weight:700;background:'+x.bg+';color:'+x.color+';border:1px solid '+x.border+';">'+x.icon+' '+x.label+'</span>'; }).join('') + '</div>' : ''; })() : '') + '</td>'
         + '<td>' + esc(u.email || '—') + '</td>'
         + '<td>' + esc(u.phone || '—') + '</td>'
         + '<td>' + typeBadge + '</td>'
@@ -2584,6 +3083,33 @@
   }
 
   // ── WORKER DETAIL MODAL ──────────────────────────────
+
+  function getAdminWorkerBadges(u) {
+    var badges = [];
+    var allBookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+    var allReviews  = JSON.parse(localStorage.getItem('bharlabWorkerReviews') || '[]');
+    var completed = allBookings.filter(function(b){ return String(b.workerPhone)===String(u.phone) && b.status==='completed'; }).length;
+    var myReviews = allReviews.filter(function(r){ return String(r.workerPhone)===String(u.phone) && r.status==='approved'; });
+    var avgRating = myReviews.length ? myReviews.reduce(function(s,r){ return s+Number(r.rating); },0)/myReviews.length : 0;
+    var joinedDaysAgo = u.createdAt ? Math.floor((Date.now()-new Date(u.createdAt))/86400000) : 999;
+    var accepted = allBookings.filter(function(b){ return String(b.workerPhone)===String(u.phone) && (b.status==='accepted'||b.status==='completed'); }).length;
+    if (u.verificationStatus === 'verified')
+      badges.push({ icon:'✅', label:'ID Verified',     bg:'#dcfce7', color:'#166534', border:'#86efac' });
+    if (myReviews.length >= 3 && avgRating >= 4.5)
+      badges.push({ icon:'⭐', label:'Top Rated',       bg:'#fefce8', color:'#92400e', border:'#fde047' });
+    if (completed >= 100)
+      badges.push({ icon:'🔥', label:'100+ Jobs',       bg:'#fff7ed', color:'#c2410c', border:'#fed7aa' });
+    else if (completed >= 50)
+      badges.push({ icon:'🔥', label:'50+ Jobs',        bg:'#fff7ed', color:'#c2410c', border:'#fed7aa' });
+    else if (completed >= 10)
+      badges.push({ icon:'💼', label:'10+ Jobs',        bg:'#eff6ff', color:'#1d4ed8', border:'#93c5fd' });
+    if (joinedDaysAgo <= 30 && completed === 0)
+      badges.push({ icon:'🆕', label:'New Worker',      bg:'#f0fdf4', color:'#166534', border:'#bbf7d0' });
+    if (accepted >= 5)
+      badges.push({ icon:'⚡', label:'Quick Responder', bg:'#faf5ff', color:'#7c3aed', border:'#c4b5fd' });
+    return badges;
+  }
+
   function openWorkerModal(phone) {
     var users = getUsers();
     var u = users.find(function(x) { return x.phone === phone; });
@@ -2599,6 +3125,19 @@
     }
     document.getElementById('wmName').textContent     = u.fullName || '—';
     document.getElementById('wmCategory').textContent = u.workerCategory ? ('👷 ' + u.workerCategory) : (u.userType || '—');
+
+    // Skill badges in modal header
+    var wmBadgesEl = document.getElementById('wmSkillBadges');
+    if (!wmBadgesEl) {
+      wmBadgesEl = document.createElement('div');
+      wmBadgesEl.id = 'wmSkillBadges';
+      wmBadgesEl.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;';
+      document.getElementById('wmCategory').insertAdjacentElement('afterend', wmBadgesEl);
+    }
+    var wmBadges = getAdminWorkerBadges(u);
+    wmBadgesEl.innerHTML = wmBadges.map(function(b){
+      return '<span style="display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:20px;font-size:0.72em;font-weight:700;background:' + b.bg + ';color:' + b.color + ';border:1px solid ' + b.border + ';">' + b.icon + ' ' + b.label + '</span>';
+    }).join('');
 
     // Basic info
     document.getElementById('wmEmail').textContent    = u.email    || '—';
@@ -2735,5 +3274,7 @@
     loadPanel();
   }
 </script>
+<script src="offline.js"></script>
 </body>
 </html>
+

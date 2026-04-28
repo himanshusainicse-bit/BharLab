@@ -577,7 +577,7 @@
       <a href="#how-it-works">How It Works</a>
       <a href="founder.html">Founder</a>
       <a href="contact.html">Contact Us</a>
-      <a href="#footer">FAQs</a>
+      <a href="faq.html">FAQs</a>
     </div>
 
     <div>
@@ -607,6 +607,7 @@
 </footer>
 
 <script src="auth.js?v=34"></script>
+<script src="offline.js"></script>
 <script>
 // Hamburger Menu
 (function(){
@@ -656,6 +657,32 @@
       window.showUpiQrModal(amt);
     }
   });
+</script>
+<script src="onboarding.js"></script>
+<script>
+  // ── Homepage Visitor Onboarding ───────────────────────────────────────────
+  setTimeout(function() {
+    BharLabOnboarding.start([
+      {
+        icon: '🏗️',
+        title: 'BharLab Pe Aapka Swagat!',
+        body: 'Yahan se aap <strong>verified workers hire</strong> kar sakte hain ya <strong>worker ke roop mein register</strong> kar sakte hain. Chaliye 3 steps mein samjhte hain!',
+        target: null
+      },
+      {
+        icon: '🔍',
+        title: 'Worker Dhundho',
+        body: 'Neeche <strong>"Hire Worker"</strong> section mein jaao — worker type aur apna pincode bharein. Verified workers turant dikhenge jinhein aap hire kar sakte hain.',
+        target: 'a[href="#hire-worker"]'
+      },
+      {
+        icon: '👷',
+        title: 'Worker Hain? Register Karo',
+        body: 'Agar aap kaam dhundh rahe hain toh <strong>Worker Register</strong> karo — free hai! Documents verify hone ke baad employers aapko hire karenge.',
+        target: 'a[href="worker-register.html"]'
+      }
+    ], 'bharlabOnboardingHome');
+  }, 1200);
 </script>
 </body>
 </html>

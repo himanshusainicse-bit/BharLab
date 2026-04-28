@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FAQs – BharLab</title>
+  <link rel="icon" href="images/logo.png" />
+  <link rel="stylesheet" href="style/policy.css" />
+  <style>
+    .faq-item { margin-bottom: 16px; }
+    .faq-q {
+      background: linear-gradient(135deg, #fff7ed, #ffedd5);
+      border: 1.5px solid #fed7aa; border-radius: 12px;
+      padding: 14px 18px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 700; color: #1F2937; font-size: 0.95em;
+      transition: all 0.2s;
+    }
+    .faq-q:hover { background: #fff7ed; border-color: #FF7A00; }
+    .faq-q .icon { font-size: 1.2em; color: #FF7A00; transition: transform 0.3s; }
+    .faq-q.open .icon { transform: rotate(180deg); }
+    .faq-a {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+      background: #fff; border-radius: 0 0 12px 12px;
+      border: 1.5px solid #e5e7eb; border-top: none;
+    }
+    .faq-a.open { max-height: 600px; padding: 14px 18px; }
+    .faq-a p { color: #555; font-size: 0.9em; line-height: 1.6; margin-bottom: 10px; }
+    .faq-a ul { margin-left: 20px; color: #555; font-size: 0.9em; line-height: 1.7; }
+    .faq-a strong { color: #138808; }
+    .faq-cat { font-size: 0.75em; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; margin: 24px 0 12px; }
+  </style>
+</head>
+<body>
+
+<div class="tc-topbar">
+  <a href="index.html">&#8592; Back to Home</a>
+  <img src="images/logo.png" alt="BharLab" />
+</div>
+
+<div class="tc-hero">
+  <h1>❓ Frequently Asked Questions</h1>
+  <p>BharLab ke baare mein common sawaal aur unke jawaab</p>
+</div>
+
+<div class="tc-content">
+
+  <div class="faq-cat">👷 Workers Ke Liye</div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      <span>Paise kab milenge?</span>
+      <span class="icon">▼</span>
+    </div>
+    <div class="faq-a">
+      <p><strong>Cash bookings:</strong> Kaam complete hone ke baad employer directly cash dega — same day payment.</p>
+      <p><strong>Online bookings:</strong> Employer advance online pay karta hai. Kaam complete hone ke baad remaining amount cash mein milega ya online transfer hoga (employer ke saath decide karo).</p>
+      <p>Wallet balance aap kisi bhi time withdraw kar sakte ho — admin 1-2 din mein approve karega.</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      <span>Verification kitne din mein hogi?</span>
+      <span class="icon">▼</span>
+    </div>
+    <div class="faq-a">
+      <p>Documents upload karne ke baad <strong>24-48 hours</strong> mein admin verify karega.</p>
+      <p>Agar documents clear aur valid hain toh jaldi approve ho jaayega. Agar koi issue hai toh admin reject karega aur aapko dobara upload karna hoga.</p>
+      <p><strong>Tip:</strong> Clear photo upload karo — Aadhaar/PAN card readable hona chahiye.</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      <span>Kya registration free hai?</span>
+      <span class="icon">▼</span>
+    </div>
+    <div class="faq-a">
+      <p><strong>Haan, bilkul free!</strong> BharLab pe worker registration mein koi charge nahi hai.</p>
+      <p>Bas aapko apne documents upload karne honge verification ke liye. Uske baad aap jobs dekh sakte ho aur hire ho sakte ho.</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      <span>Booking reject karne par kya hoga?</span>
+      <span class="icon">▼</span>
+    </div>
+    <div class="faq-a">
+      <p>Agar aap koi booking reject karte ho toh employer ko notification jaayega aur woh doosra worker dhundh sakta hai.</p>
+      <p><strong>Koi penalty nahi hai</strong> — lekin zyada baar reject karne se aapki profile rating kharab ho sakti hai.</p>
+      <p>Agar genuine reason hai (already booked, emergency, etc.) toh reject karna theek hai.</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      <span>Availability kaise set karein?</span>
+      <span class="icon">▼</span>
+    </div>
+    <div class="faq-a">
+      <p>Dashboard pe <strong>Availability</strong> section mein jaao aur status choose karo:</p>
+      <ul>
+        <li><strong>✅ Available:</strong> Naye bookings accept kar sakte ho</li>
+        <li><strong>⏳ Working:</strong> Abhi kaam pe ho — naye bookings disable ho jaayengi</li>
+        <li><strong>❌ Not Available:</strong> Temporarily unavailable — employers ko dikhega</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      <span>Wallet se paise kaise nikaalein?</span>
+      <span class="icon">▼</span>
+    </div>
+    <div class="faq-a">
+      <p>Dashboard pe <strong>Wallet & Refer</strong> section mein jaao → "💸 Withdraw Karo" button pe click karo.</p>
+      <p>Apna UPI ID aur naam bharein, amount enter karo, aur submit karo. Admin 1-2 din mein approve karega aur aapke UPI pe paise bhej dega.</p>
+      <p><strong>Minimum withdrawal:</strong> ₹50</p>
+    </div>
+  </div>
+
+  <div class="faq-cat">🏢 Employers Ke Liye</div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      <span>Worker kaise hire karein?</span>
+      <span class="icon">▼</span>
+    </div>
+    <div class="faq-a">
+      <p><strong>Step 1:</strong> Home page pe "Hire Worker" section mein jaao</p>
+      <p><strong>Step 2:</strong> Worker type, city, pincode bharein aur search karo</p>
+      <p><strong>Step 3:</strong> Results mein se kisi worker ko select karo → "✅ Hire" button pe click karo</p>
+      <p><strong>Step 4:</strong> Payment method choose karo (Cash ya Online) aur booking confirm karo</p>
+      <p>Worker ko notification jaayega — woh accept/reject karega. Accept hone ke baad aap unhe call kar sakte ho.</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      <span>Payment kaise karna hai?</span>
+      <span class="icon">▼</span>
+    </div>
+    <div class="faq-a">
+      <p><strong>Cash Payment:</strong> Kaam complete hone ke baad worker ko directly cash dena hai — koi advance nahi.</p>
+      <p><strong>Online Payment:</strong> Booking time pe advance amount UPI se pay karo (QR code scan karke). Admin verify karega, phir worker ko notification jaayega.</p>
+      <p>Remaining amount kaam complete hone ke baad worker ko dena hai (cash ya online — aapas mein decide karo).</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      <span>Booking cancel kaise karein?</span>
+      <span class="icon">▼</span>
+    </div>
+    <div class="faq-a">
+      <p>Dashboard pe "Past Hirings" section mein jaao → booking pe click karo → "🗑 Cancel" button.</p>
+      <p><strong>Cancellation charge:</strong> ₹10 (UPI se pay karna hoga)</p>
+      <p>Agar online payment ki thi toh "💸 Refund Maango" button se refund request kar sakte ho — admin review karega.</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      <span>Refund kab milega?</span>
+      <span class="icon">▼</span>
+    </div>
+    <div class="faq-a">
+      <p>Refund request submit karne ke baad admin <strong>1-3 business days</strong> mein review karega.</p>
+      <p>Agar approve ho gaya toh 3-5 din mein aapke UPI account mein refund aa jaayega.</p>
+      <p><strong>Note:</strong> Cancellation charge (₹10) refund nahi hoga — sirf booking ka advance amount refund hoga.</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      <span>Worker ko dobara hire kaise karein?</span>
+      <span class="icon">▼</span>
+    </div>
+    <div class="faq-a">
+      <p>Dashboard pe "Past Hirings" mein jaao → completed ya rejected booking pe "🔄 Re-Hire" button dikhega.</p>
+      <p>Ek click mein same worker ko dobara hire kar sakte ho — pichli booking ka address aur details auto-fill ho jaayega.</p>
+    </div>
+  </div>
+
+  <div class="faq-cat">🔧 General</div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      <span>BharLab kya hai?</span>
+      <span class="icon">▼</span>
+    </div>
+    <div class="faq-a">
+      <p>BharLab ek <strong>verified worker hiring platform</strong> hai jahan employers ko skilled workers milte hain aur workers ko genuine jobs milti hain.</p>
+      <p>Hum carpenters, electricians, plumbers, painters, laborers, aur bahut saare categories ke workers provide karte hain — sab verified aur trusted.</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      <span>Kya BharLab safe hai?</span>
+      <span class="icon">▼</span>
+    </div>
+    <div class="faq-a">
+      <p><strong>Haan!</strong> Har worker ka document verification hota hai — Aadhaar/PAN check karte hain.</p>
+      <p>Employers aur workers dono ko review/rating system hai — aap dekh sakte ho ki kisi ka track record kaisa hai.</p>
+      <p>Agar koi problem ho toh "🚩 Report" button se report kar sakte ho — admin action lega.</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      <span>Referral program kaise kaam karta hai?</span>
+      <span class="icon">▼</span>
+    </div>
+    <div class="faq-a">
+      <p>Har user ko ek unique referral code milta hai (e.g., REF1234).</p>
+      <p>Jab koi aapka code use karke register karta hai toh:</p>
+      <ul>
+        <li><strong>Aapko:</strong> ₹10 wallet mein milta hai</li>
+        <li><strong>Unko:</strong> ₹10 bonus milta hai</li>
+      </ul>
+      <p>Dashboard pe "Wallet & Refer" section mein apna code dekho aur share karo!</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      <span>Customer support kaise contact karein?</span>
+      <span class="icon">▼</span>
+    </div>
+    <div class="faq-a">
+      <p><strong>Contact page:</strong> <a href="contact.html" style="color:#138808;font-weight:700;">contact.html</a> pe jaao aur message bhejo.</p>
+      <p><strong>Phone:</strong> +91-XXXXXXXXXX (coming soon)</p>
+      <p><strong>Email:</strong> support@bharlab.in</p>
+      <p>Hum 24-48 hours mein reply karenge.</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      <span>Kya mobile app available hai?</span>
+      <span class="icon">▼</span>
+    </div>
+    <div class="faq-a">
+      <p>Abhi nahi — lekin <strong>coming soon!</strong> 🚀</p>
+      <p>Filhal aap website ko mobile browser mein use kar sakte ho — fully responsive hai.</p>
+      <p>App launch hone par hum notification bhejenge.</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      <span>Kisi worker/employer ko block kaise karein?</span>
+      <span class="icon">▼</span>
+    </div>
+    <div class="faq-a">
+      <p>Agar koi problematic hai toh "🚩 Report" button use karo (worker card ya booking list mein).</p>
+      <p>Reason select karo, details bharein, aur submit karo. Admin review karega aur agar serious issue hai toh user ko block kar dega.</p>
+      <p>Blocked users ko platform use karne se ban kar diya jaata hai.</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      <span>Worker profile share kaise karein?</span>
+      <span class="icon">▼</span>
+    </div>
+    <div class="faq-a">
+      <p><strong>Workers:</strong> Dashboard pe "🔗 Share Profile" button pe click karo — link copy karke kisi ko bhi bhejo.</p>
+      <p><strong>Employers:</strong> Worker search results mein "🔗 Profile" button pe click karo — public profile page khulega.</p>
+      <p>Profile link format: <code>bharlab.in/worker.html?ref=REF1234</code></p>
+      <p>Is link se koi bhi worker ka photo, skills, rating, reviews dekh sakta hai aur hire kar sakta hai.</p>
+    </div>
+  </div>
+
+  <div class="faq-cat">💰 Payment & Pricing</div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      <span>Daily rate kaise decide hoti hai?</span>
+      <span class="icon">▼</span>
+    </div>
+    <div class="faq-a">
+      <p>Har worker category ki alag rate hai — admin panel se set hoti hai:</p>
+      <ul>
+        <li>Labor: ₹800/day</li>
+        <li>Carpenter: ₹1200/day</li>
+        <li>Electrician: ₹1400/day</li>
+        <li>Plumber: ₹1200/day</li>
+        <li>Painter: ₹1000/day</li>
+      </ul>
+      <p>Specific problems ke liye estimated cost bhi dikhta hai (e.g., "Fan repair ₹300-500").</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      <span>BharLab ka commission kitna hai?</span>
+      <span class="icon">▼</span>
+    </div>
+    <div class="faq-a">
+      <p><strong>Abhi koi commission nahi!</strong> 🎉</p>
+      <p>Workers ko full payment milta hai — BharLab beech mein koi cut nahi leta.</p>
+      <p>Future mein agar commission lagega toh pehle se notify karenge.</p>
+    </div>
+  </div>
+
+  <div class="faq-cat">🛡️ Safety & Trust</div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      <span>Agar worker kaam nahi kare toh?</span>
+      <span class="icon">▼</span>
+    </div>
+    <div class="faq-a">
+      <p>Pehle worker ko call karke confirm karo — ho sakta hai koi miscommunication ho.</p>
+      <p>Agar phir bhi nahi aaya ya kaam nahi kiya toh:</p>
+      <ul>
+        <li><strong>Report karo:</strong> "🚩 Report" button se admin ko batao</li>
+        <li><strong>Refund maango:</strong> Online payment ki thi toh refund request submit karo</li>
+        <li><strong>Negative review do:</strong> Doosre employers ko warning milegi</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      <span>Agar employer payment nahi kare toh?</span>
+      <span class="icon">▼</span>
+    </div>
+    <div class="faq-a">
+      <p>Kaam complete karne se pehle payment terms clear kar lo — advance kitna, remaining kab milega.</p>
+      <p>Agar employer payment nahi kar raha toh:</p>
+      <ul>
+        <li><strong>Report karo:</strong> Admin ko batao — woh employer se contact karega</li>
+        <li><strong>Legal action:</strong> Agar amount zyada hai toh police complaint kar sakte ho</li>
+      </ul>
+      <p><strong>Tip:</strong> Online bookings prefer karo — advance already paid hota hai.</p>
+    </div>
+  </div>
+
+  <div class="faq-cat">📱 Technical</div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      <span>Notifications kaise enable karein?</span>
+      <span class="icon">▼</span>
+    </div>
+    <div class="faq-a">
+      <p>Worker dashboard pe pehli baar jaane par browser notification permission maangega — "Allow" pe click karo.</p>
+      <p>Iske baad jab bhi koi aapko hire karega, browser notification aayega — dashboard open na ho tab bhi.</p>
+      <p><strong>Agar permission deny kar diya toh:</strong> Browser settings mein jaao → Site settings → Notifications → BharLab ko allow karo.</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      <span>Data kahan save hota hai?</span>
+      <span class="icon">▼</span>
+    </div>
+    <div class="faq-a">
+      <p>Abhi sab data aapke browser ke <strong>localStorage</strong> mein save hota hai — server pe nahi.</p>
+      <p>Matlab agar aap browser data clear karte ho ya doosre device se login karte ho toh data nahi dikhega.</p>
+      <p><strong>Future update:</strong> Cloud sync aayega — tab sab devices pe data sync hoga.</p>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      <span>Koi aur sawaal hai?</span>
+      <span class="icon">▼</span>
+    </div>
+    <div class="faq-a">
+      <p>Hume <a href="contact.html" style="color:#138808;font-weight:700;">Contact page</a> pe message bhejo ya email karo: <strong>support@bharlab.in</strong></p>
+      <p>Hum jaldi se reply karenge! 😊</p>
+    </div>
+  </div>
+
+</div>
+
+<div class="tc-footer">
+  <p>&copy; 2026 BharLab. All Rights Reserved.</p>
+  <div style="margin-top:8px;">
+    <a href="index.html">Home</a> &nbsp;|&nbsp;
+    <a href="terms.html">Terms</a> &nbsp;|&nbsp;
+    <a href="privacy-policy.html">Privacy</a> &nbsp;|&nbsp;
+    <a href="contact.html">Contact</a>
+  </div>
+</div>
+
+<script>
+  function toggleFaq(el) {
+    var answer = el.nextElementSibling;
+    var isOpen = el.classList.contains('open');
+    
+    // Close all others
+    document.querySelectorAll('.faq-q').forEach(function(q) {
+      q.classList.remove('open');
+      q.nextElementSibling.classList.remove('open');
+    });
+
+    // Toggle current
+    if (!isOpen) {
+      el.classList.add('open');
+      answer.classList.add('open');
+    }
+  }
+</script>
+<script src="offline.js"></script>
+</body>
+</html>

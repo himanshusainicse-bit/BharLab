@@ -197,6 +197,70 @@
       .toLowerCase();
   }
 
+  // ── Worker Skill Badges ────────────────────────────────────────────────────
+  // Returns array of badge objects: { icon, label, style }
+  window.getWorkerBadges = function(worker) {
+    var badges = [];
+    var allBookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+    var allReviews  = JSON.parse(localStorage.getItem('bharlabWorkerReviews') || '[]');
+
+    var completed = allBookings.filter(function(b){
+      return String(b.workerPhone) === String(worker.phone) && b.status === 'completed';
+    }).length;
+
+    var myReviews = allReviews.filter(function(r){
+      return String(r.workerPhone) === String(worker.phone) && r.status === 'approved';
+    });
+    var avgRating = myReviews.length
+      ? myReviews.reduce(function(s,r){ return s + Number(r.rating); }, 0) / myReviews.length
+      : 0;
+
+    var joinedDaysAgo = worker.createdAt
+      ? Math.floor((Date.now() - new Date(worker.createdAt)) / 86400000)
+      : 999;
+
+    // ✅ ID Verified
+    if (worker.verificationStatus === 'verified') {
+      badges.push({ icon: '✅', label: 'ID Verified', bg: '#dcfce7', color: '#166534', border: '#86efac' });
+    }
+    // ⭐ Top Rated
+    if (myReviews.length >= 3 && avgRating >= 4.5) {
+      badges.push({ icon: '⭐', label: 'Top Rated', bg: '#fefce8', color: '#92400e', border: '#fde047' });
+    }
+    // 🔥 100+ Jobs
+    if (completed >= 100) {
+      badges.push({ icon: '🔥', label: '100+ Jobs', bg: '#fff7ed', color: '#c2410c', border: '#fed7aa' });
+    } else if (completed >= 50) {
+      badges.push({ icon: '🔥', label: '50+ Jobs', bg: '#fff7ed', color: '#c2410c', border: '#fed7aa' });
+    } else if (completed >= 10) {
+      badges.push({ icon: '💼', label: '10+ Jobs', bg: '#eff6ff', color: '#1d4ed8', border: '#93c5fd' });
+    }
+    // 🆕 New Worker
+    if (joinedDaysAgo <= 30 && completed === 0) {
+      badges.push({ icon: '🆕', label: 'New Worker', bg: '#f0fdf4', color: '#166534', border: '#bbf7d0' });
+    }
+    // 💬 Quick Responder (accepts bookings fast — proxy: has accepted bookings)
+    var accepted = allBookings.filter(function(b){
+      return String(b.workerPhone) === String(worker.phone) && (b.status === 'accepted' || b.status === 'completed');
+    }).length;
+    if (accepted >= 5) {
+      badges.push({ icon: '⚡', label: 'Quick Responder', bg: '#faf5ff', color: '#7c3aed', border: '#c4b5fd' });
+    }
+
+    return badges;
+  };
+
+  window.renderBadgesHtml = function(worker) {
+    var badges = window.getWorkerBadges(worker);
+    if (!badges.length) return '';
+    return '<div style="display:flex;flex-wrap:wrap;gap:5px;margin:5px 0;">'
+      + badges.map(function(b){
+          return '<span style="display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:20px;font-size:0.72em;font-weight:700;background:' + b.bg + ';color:' + b.color + ';border:1px solid ' + b.border + ';">'
+            + b.icon + ' ' + b.label + '</span>';
+        }).join('')
+      + '</div>';
+  };
+
   function getMatchingRegisteredWorkers(workerType, city, pincode) {
     const normalizedRequestedType = normalizeWorkerType(workerType);
     const normalizedRequestedCity = normalizeLocation(city);
@@ -386,13 +450,13 @@
 
       const isWorker = isWorkerRegisterPage;
       const myReferralCode = 'REF' + phone.slice(-4) + Math.floor(100 + Math.random() * 900);
-      let initialWallet = isWorker ? 2500 : 0;
+      let initialWallet = 0;
       
       if (usedReferralCode) {
         let referrerIndex = existingUsers.findIndex(function(u) { return u.referralCode && u.referralCode.toUpperCase() === usedReferralCode.toUpperCase(); });
         if (referrerIndex !== -1) {
-          existingUsers[referrerIndex].walletBalance = (existingUsers[referrerIndex].walletBalance || 0) + 50;
-          initialWallet += 50;
+          existingUsers[referrerIndex].walletBalance = (existingUsers[referrerIndex].walletBalance || 0) + 10;
+          initialWallet += 10;
         }
       }
 
@@ -428,7 +492,7 @@
             status: 'Applied'
           }
         ] : [],
-        walletDeposit: isWorker ? 2500 : 0,
+        walletDeposit: 0,
         walletBalance: initialWallet,
         lastWithdrawal: ''
       };
@@ -495,8 +559,10 @@
       const user = getUsers().find(function (savedUser) {
         if (savedUser.password !== password) return false;
         if (isWorkerLoginPage && savedUser.userType !== 'worker') return false;
-        // email ya phone se match karo (email empty na ho)
-        return savedUser.email === emailOrPhone || savedUser.phone === emailOrPhone;
+        // email ya phone se match karo
+        var savedEmail = String(savedUser.email || '').trim().toLowerCase();
+        var savedPhone = String(savedUser.phone || '').trim();
+        return savedEmail === emailOrPhone || savedPhone === emailOrPhone || savedPhone === emailOrPhone.replace(/\D/g,'');
       });
 
       if (!user) {
@@ -1141,8 +1207,8 @@
 
       result.hidden = false;
       result.textContent = 'Workers dhoondh rahe hain...';
-      resultsBox.hidden = true;
-      resultsBox.innerHTML = '';
+      resultsBox.hidden = false;
+      resultsBox.innerHTML = renderSkeletonCards(3);
 
       window.setTimeout(function () {
         const registeredMatches = getMatchingRegisteredWorkers(workerType, city, pincode);
@@ -1169,12 +1235,136 @@
 
         result.textContent = `${registeredMatches.length} verified worker${registeredMatches.length > 1 ? 's' : ''} mil ${registeredMatches.length > 1 ? 'gaye' : 'gaya'} aapki city mein!`;
 
-        resultsBox.innerHTML = registeredMatches.map(function (worker) {
+        // Store for filter re-render
+        window._lastResults = registeredMatches;
+        window._lastWorkDetails    = workDetails;
+        window._lastProblemDetails = problemDetails;
+        window._lastCity           = city;
+        window._lastPincode        = pincode;
+        window._lastLandmark       = String(formData.get('landmark') || '').trim();
+        window._lastAddress        = String(formData.get('address') || '').trim();
+        window._lastWorkTime       = workTime || '';
+
+        renderWorkerResults(registeredMatches, resultsBox);
+        resultsBox.hidden = false;
+      }, 700);
+    }
+
+    // ── Filter/Sort bar render ──────────────────────────────────────────────
+    function renderSkeletonCards(count) {
+      var card = '<div class="worker-skeleton-card">'
+        + '<div class="sk-base sk-avatar"></div>'
+        + '<div>'
+        + '<div class="sk-base sk-line-lg"></div>'
+        + '<div class="sk-base sk-line-md"></div>'
+        + '<div class="sk-base sk-line-sm"></div>'
+        + '<div class="sk-actions">'
+        + '<div class="sk-base sk-btn"></div>'
+        + '<div class="sk-base sk-btn"></div>'
+        + '<div class="sk-base sk-btn"></div>'
+        + '</div>'
+        + '</div>'
+        + '<div class="sk-base sk-badge"></div>'
+        + '</div>';
+      var html = '';
+      for (var i = 0; i < count; i++) html += card;
+      return html;
+    }
+
+    function renderWorkerResults(workers, box) {
+      if (!box) box = document.getElementById('workerResults');
+
+      // Get current filter values
+      var filterAvail = (document.getElementById('filterAvail') || {}).value || '';
+      var filterRating = parseFloat((document.getElementById('filterRating') || {}).value || '0') || 0;
+      var sortBy = (document.getElementById('filterSort') || {}).value || 'availability';
+
+      // Apply filters
+      var filtered = workers.filter(function(w) {
+        if (filterAvail && (w.availability || 'available') !== filterAvail) return false;
+        if (filterRating > 0) {
+          var allReviews = JSON.parse(localStorage.getItem('bharlabWorkerReviews') || '[]');
+          var wRevs = allReviews.filter(function(r){ return r.workerPhone === w.phone && r.status === 'approved'; });
+          var avg = wRevs.length ? wRevs.reduce(function(s,r){ return s+r.rating; },0) / wRevs.length : 0;
+          if (avg < filterRating) return false;
+        }
+        return true;
+      });
+
+      // Apply sort
+      var pricing = JSON.parse(localStorage.getItem('bharlabPricing') || '{}');
+      filtered.sort(function(a, b) {
+        if (sortBy === 'rating_desc') {
+          var allRevs = JSON.parse(localStorage.getItem('bharlabWorkerReviews') || '[]');
+          var getAvg = function(w) {
+            var r = allRevs.filter(function(x){ return x.workerPhone === w.phone && x.status === 'approved'; });
+            return r.length ? r.reduce(function(s,x){ return s+x.rating; },0)/r.length : 0;
+          };
+          return getAvg(b) - getAvg(a);
+        }
+        if (sortBy === 'price_asc') {
+          var getRate = function(w) { var c = (w.workerCategory||'').split(',')[0].trim().toLowerCase(); return pricing[c] || 600; };
+          return getRate(a) - getRate(b);
+        }
+        if (sortBy === 'price_desc') {
+          var getRate2 = function(w) { var c = (w.workerCategory||'').split(',')[0].trim().toLowerCase(); return pricing[c] || 600; };
+          return getRate2(b) - getRate2(a);
+        }
+        // default: availability
+        var order = { available: 1, working: 2, not_available: 3 };
+        return (order[a.availability||'available']||1) - (order[b.availability||'available']||1);
+      });
+
+      // Filter bar HTML
+      var filterBar = '<div id="workerFilterBar" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;padding:12px 14px;background:#fff;border-radius:14px;border:1.5px solid #e5e7eb;box-shadow:0 1px 6px rgba(0,0,0,0.05);">'
+        + '<span style="font-size:0.78em;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;flex-shrink:0;">🔽 Filter:</span>'
+
+        // Availability filter
+        + '<select id="filterAvail" onchange="window._applyFilters()" style="padding:7px 12px;border-radius:20px;border:1.5px solid #e5e7eb;font-size:0.82em;font-weight:600;background:#f8fafc;outline:none;cursor:pointer;">'
+        + '<option value="">🟢 Sab Workers</option>'
+        + '<option value="available"' + (filterAvail==='available'?' selected':'') + '>✅ Available</option>'
+        + '<option value="working"'   + (filterAvail==='working'  ?' selected':'') + '>⏳ Working</option>'
+        + '</select>'
+
+        // Rating filter
+        + '<select id="filterRating" onchange="window._applyFilters()" style="padding:7px 12px;border-radius:20px;border:1.5px solid #e5e7eb;font-size:0.82em;font-weight:600;background:#f8fafc;outline:none;cursor:pointer;">'
+        + '<option value="0">⭐ Koi bhi Rating</option>'
+        + '<option value="4"' + (filterRating>=4?' selected':'') + '>⭐ 4+ Stars</option>'
+        + '<option value="3"' + (filterRating>=3&&filterRating<4?' selected':'') + '>⭐ 3+ Stars</option>'
+        + '</select>'
+
+        // Sort
+        + '<select id="filterSort" onchange="window._applyFilters()" style="padding:7px 12px;border-radius:20px;border:1.5px solid #e5e7eb;font-size:0.82em;font-weight:600;background:#f8fafc;outline:none;cursor:pointer;">'
+        + '<option value="availability"'  + (sortBy==='availability' ?' selected':'') + '>📶 Availability</option>'
+        + '<option value="rating_desc"'   + (sortBy==='rating_desc'  ?' selected':'') + '>⭐ Best Rating</option>'
+        + '<option value="price_asc"'     + (sortBy==='price_asc'    ?' selected':'') + '>💰 Price: Low→High</option>'
+        + '<option value="price_desc"'    + (sortBy==='price_desc'   ?' selected':'') + '>💰 Price: High→Low</option>'
+        + '</select>'
+
+        // Active filter count badge + reset
+        + (filterAvail || filterRating > 0 || sortBy !== 'availability'
+          ? '<button onclick="window._resetFilters()" style="padding:6px 14px;border-radius:20px;background:#fee2e2;color:#dc2626;border:none;font-size:0.78em;font-weight:700;cursor:pointer;">✕ Reset</button>'
+          : '')
+
+        + '<span style="margin-left:auto;font-size:0.78em;color:#6b7280;font-weight:600;">'
+        + filtered.length + ' / ' + workers.length + ' workers</span>'
+        + '</div>';
+
+      // No results after filter
+      var cardsHtml = '';
+      if (filtered.length === 0) {
+        cardsHtml = '<div style="text-align:center;padding:32px 16px;background:#fff;border-radius:14px;">'
+          + '<div style="font-size:2rem;margin-bottom:8px;">🔍</div>'
+          + '<p style="color:#6b7280;font-size:0.9em;">Is filter ke saath koi worker nahi mila.</p>'
+          + '<button onclick="window._resetFilters()" style="margin-top:10px;background:#138808;color:#fff;border:none;padding:8px 20px;border-radius:8px;font-weight:700;cursor:pointer;font-size:0.85em;">Filters Hatao</button>'
+          + '</div>';
+      } else {
+        var workerReviews = JSON.parse(localStorage.getItem('bharlabWorkerReviews') || '[]');
+        cardsHtml = filtered.map(function(worker) {
           var avatarHtml = worker.profileImageBase64
             ? '<img src="' + worker.profileImageBase64 + '" class="worker-result-photo" alt="' + escapeHtml(worker.fullName) + '">'
             : '<div class="worker-result-avatar">' + escapeHtml((worker.fullName || 'W').charAt(0)) + '</div>';
-          
-          // Availability status
+
           var availability = worker.availability || 'available';
           var availBadge = '';
           var hireDisabled = '';
@@ -1188,152 +1378,99 @@
             hireDisabled = ' disabled style="opacity:0.5;cursor:not-allowed;"';
           }
 
-          // Worker reviews
-          var workerReviews = JSON.parse(localStorage.getItem('bharlabWorkerReviews') || '[]');
           var wReviews = workerReviews.filter(function(r){ return r.workerPhone === worker.phone && r.status === 'approved'; });
           var avgRating = wReviews.length ? (wReviews.reduce(function(s,r){ return s + r.rating; }, 0) / wReviews.length).toFixed(1) : null;
           var ratingHtml = avgRating
             ? '<span style="color:#f59e0b;font-weight:700;font-size:0.85em;">⭐ ' + avgRating + ' (' + wReviews.length + ' review' + (wReviews.length > 1 ? 's' : '') + ')</span>'
             : '<span style="color:#aaa;font-size:0.82em;">No reviews yet</span>';
 
-          // Pricing
-          var pricing = JSON.parse(localStorage.getItem('bharlabPricing') || '{}');
-          var catKey = (worker.workerCategory || '').toLowerCase().split(',')[0].trim();
-          var knownKeys = ['labor','helper','contractor','carpenter','electrician','plumber','painter','welder','driver','security','housekeeping','cook','gardener','other'];
-          var matchedKey = knownKeys.find(function(k){ return catKey.includes(k); }) || 'other';
-          var defaults = {labor:800,helper:700,contractor:1000,carpenter:1200,electrician:1400,plumber:1200,painter:1000,welder:1300,driver:1100,security:900,housekeeping:750,cook:1000,gardener:800,other:800};
-          var defaultsMonth = {labor:18000,helper:16000,contractor:22000,carpenter:26000,electrician:30000,plumber:26000,painter:22000,welder:28000,driver:24000,security:20000,housekeeping:17000,cook:22000,gardener:18000,other:18000};
-          var dayRate   = pricing[matchedKey]            !== undefined ? pricing[matchedKey]            : defaults[matchedKey];
-          var monthRate = pricing[matchedKey + '_month'] !== undefined ? pricing[matchedKey + '_month'] : defaultsMonth[matchedKey];
-
-          // Calculate price based on selected problems
-          var selectedProblems = problemDetails ? problemDetails.split(',').map(function(p){ return p.trim(); }).filter(Boolean) : [];
+          var mainCat = (worker.workerCategory||'').split(',')[0].trim().toLowerCase();
+          var dayRate   = pricing[mainCat] || 600;
+          var monthRate = dayRate * 26;
+          var selectedProblems = window._lastProblemDetails ? window._lastProblemDetails.split(',').map(function(p){ return p.trim(); }).filter(Boolean) : [];
           var priceHtml = '';
-          
           if (selectedProblems.length > 0) {
-            var totalMin = 0, totalMax = 0, hasItemPrices = false;
-            var workerCatLower = (worker.workerCategory || '').toLowerCase();
-
+            var pricingData = JSON.parse(localStorage.getItem('bharlabSubtaskPricing') || '{}');
+            var totalMin = 0, totalMax = 0;
             selectedProblems.forEach(function(prob) {
-              var probLower = prob.toLowerCase().trim();
-              var matched = false;
-
-              // Step 1: Try worker's own category first
-              Object.keys(WORKER_SUBTASKS).forEach(function(catK) {
-                if (matched || !workerCatLower.includes(catK)) return;
-                WORKER_SUBTASKS[catK].forEach(function(sub) {
-                  if (matched || !sub.key) return;
-                  var exArr = sub.examples ? sub.examples.split(',').map(function(e){ return e.trim(); }) : [];
-                  exArr.forEach(function(ex) {
-                    if (matched || ex.trim().toLowerCase() !== probLower) return;
-                    var itemP = parseInt(pricing['ex_' + sub.key + '_' + ex.replace(/[^a-zA-Z0-9]/g,'_').toLowerCase()]) || 0;
-                    var sMin  = parseInt(pricing['sub_' + sub.key + '_min']) || 0;
-                    var sMax  = parseInt(pricing['sub_' + sub.key + '_max']) || 0;
-                    if (itemP > 0) { totalMin += itemP; totalMax += itemP; hasItemPrices = true; matched = true; }
-                    else if (sMin > 0) { totalMin += sMin; totalMax += (sMax||sMin); hasItemPrices = true; matched = true; }
-                  });
-                });
-              });
-
-              // Step 2: Fallback - any category
-              if (!matched) {
-                Object.keys(WORKER_SUBTASKS).forEach(function(catK) {
-                  if (matched) return;
-                  WORKER_SUBTASKS[catK].forEach(function(sub) {
-                    if (matched || !sub.key) return;
-                    var exArr = sub.examples ? sub.examples.split(',').map(function(e){ return e.trim(); }) : [];
-                    exArr.forEach(function(ex) {
-                      if (matched || ex.trim().toLowerCase() !== probLower) return;
-                      var itemP = parseInt(pricing['ex_' + sub.key + '_' + ex.replace(/[^a-zA-Z0-9]/g,'_').toLowerCase()]) || 0;
-                      var sMin  = parseInt(pricing['sub_' + sub.key + '_min']) || 0;
-                      var sMax  = parseInt(pricing['sub_' + sub.key + '_max']) || 0;
-                      if (itemP > 0) { totalMin += itemP; totalMax += itemP; hasItemPrices = true; matched = true; }
-                      else if (sMin > 0) { totalMin += sMin; totalMax += (sMax||sMin); hasItemPrices = true; matched = true; }
-                    });
-                  });
-                });
-              }
+              var key = (worker.workerCategory||'').split(',')[0].trim().toLowerCase() + '_' + prob.toLowerCase().replace(/\s+/g,'_');
+              var pd = pricingData[key] || pricingData[prob.toLowerCase().replace(/\s+/g,'_')] || null;
+              if (pd) { totalMin += pd.min||0; totalMax += pd.max||0; }
+              else { totalMin += dayRate; totalMax += dayRate * 1.5; }
             });
-
-            if (hasItemPrices) {
-              var priceStr = totalMin === totalMax
-                ? '₹' + totalMin
-                : '₹' + totalMin + ' – ₹' + totalMax;
-              priceHtml = '<div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:10px;padding:6px 12px;margin:4px 0;">'
-                + '<span style="color:#166534;font-weight:700;font-size:0.85em;">💰 Est. Cost: ' + priceStr + '</span>'
-                + '<span style="color:#888;font-size:0.78em;margin-left:6px;">(' + selectedProblems.join(', ') + ')</span>'
-                + '</div>';
-            }
+            var priceStr = totalMin === totalMax ? '₹' + totalMin : '₹' + totalMin + ' – ₹' + totalMax;
+            priceHtml = '<div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:10px;padding:6px 12px;margin:4px 0;">'
+              + '<span style="color:#166534;font-weight:700;font-size:0.85em;">💰 Est. Cost: ' + priceStr + '</span>'
+              + '</div>';
           }
-          
           if (!priceHtml) {
             priceHtml = '<span style="background:#f0fdf4;color:#166634;padding:3px 10px;border-radius:10px;font-size:0.82em;font-weight:700;">💰 ₹' + dayRate + '/day · ₹' + monthRate + '/mo</span>';
           }
 
-          return `
-            <div class="worker-result-card">
+          return `<div class="worker-result-card">
               ${avatarHtml}
               <div class="worker-result-info">
                 <strong>${escapeHtml(worker.fullName)}${availBadge}</strong>
                 <span>${escapeHtml(titleCase(worker.workerCategory)).split(',').slice(0,3).join(', ')}${worker.workerCategory && worker.workerCategory.split(',').length > 3 ? '...' : ''} · ${escapeHtml(worker.location || '')}${worker.age ? ' · 🎂 ' + worker.age + ' saal' : ''}</span>
+                ${window.renderBadgesHtml(worker)}
                 <div style="margin:4px 0;display:flex;gap:8px;align-items:center;">${ratingHtml} ${priceHtml}</div>
                 <div class="worker-result-actions">
                   <button type="button" class="worker-call" data-phone="${escapeHtml(worker.phone)}" data-name="${escapeHtml(worker.fullName)}" data-cat="${escapeHtml(worker.workerCategory||'')}">📞 Call</button>
                   <button type="button" class="worker-chat">💬 Chat</button>
                   <button type="button" class="worker-hire" data-phone="${escapeHtml(worker.phone)}" data-name="${escapeHtml(worker.fullName)}" data-cat="${escapeHtml(worker.workerCategory||'')}"${hireDisabled}>✅ Hire</button>
                   <button type="button" class="worker-review-btn" data-phone="${escapeHtml(worker.phone)}" data-name="${escapeHtml(worker.fullName)}" style="background:#fef3c7;color:#d97706;border:none;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:0.82em;font-weight:600;">⭐ Review</button>
+                  <button type="button" onclick="showReportModal('worker','${escapeHtml(worker.phone)}','${escapeHtml(worker.fullName)}')" style="background:#fee2e2;color:#dc2626;border:none;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:0.82em;font-weight:600;">🚩 Report</button>
+                  ${worker.referralCode ? `<a href="worker.html?ref=${escapeHtml(worker.referralCode)}" target="_blank" style="background:#faf5ff;color:#7c3aed;border:1px solid #c4b5fd;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:0.82em;font-weight:600;text-decoration:none;">🔗 Profile</a>` : ''}
                 </div>
               </div>
               <div class="worker-result-badge">Verified Worker</div>
             </div>`;
         }).join('');
+      }
 
-        // Call button click - payment modal pehle, phir phone number
-        resultsBox.querySelectorAll('.worker-call').forEach(function(btn) {
-          btn.addEventListener('click', function() {
-            var phone = btn.getAttribute('data-phone');
-            var name  = btn.getAttribute('data-name');
-            var cat   = btn.getAttribute('data-cat');
-            _pgWorkDetails    = workDetails;
-            _pgProblemDetails = problemDetails;
-            _pgCity           = city;
-            _pgPincode        = pincode;
-            _pgLandmark       = String(formData.get('landmark') || '').trim();
-            _pgAddress        = String(formData.get('address') || '').trim();
-            _pgWorkTime       = workTime || '';
-            showPaymentModal(phone, name, 'call', cat);
-          });
-        });
+      box.innerHTML = filterBar + cardsHtml;
 
-        // Hire button click - payment modal pehle
-        resultsBox.querySelectorAll('.worker-hire').forEach(function(btn) {
-          btn.addEventListener('click', function() {
-            if (btn.disabled) return;
-            var phone = btn.getAttribute('data-phone');
-            var name  = btn.getAttribute('data-name');
-            var cat   = btn.getAttribute('data-cat');
-            _pgWorkDetails    = workDetails;
-            _pgProblemDetails = problemDetails;
-            _pgCity           = city;
-            _pgPincode        = pincode;
-            _pgLandmark       = String(formData.get('landmark') || '').trim();
-            _pgAddress        = String(formData.get('address') || '').trim();
-            _pgWorkTime       = workTime || '';
-            showPaymentModal(phone, name, 'hire', cat);
-          });
+      // Re-attach event listeners
+      box.querySelectorAll('.worker-call').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          _pgWorkDetails = window._lastWorkDetails || ''; _pgProblemDetails = window._lastProblemDetails || '';
+          _pgCity = window._lastCity || ''; _pgPincode = window._lastPincode || '';
+          _pgLandmark = window._lastLandmark || ''; _pgAddress = window._lastAddress || '';
+          _pgWorkTime = window._lastWorkTime || '';
+          showPaymentModal(btn.getAttribute('data-phone'), btn.getAttribute('data-name'), 'call', btn.getAttribute('data-cat'));
         });
-
-        // Review button click
-        resultsBox.querySelectorAll('.worker-review-btn').forEach(function(btn) {
-          btn.addEventListener('click', function() {
-            var phone = btn.getAttribute('data-phone');
-            var name = btn.getAttribute('data-name');
-            showWorkerReviewModal(phone, name);
-          });
+      });
+      box.querySelectorAll('.worker-hire').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          if (btn.disabled) return;
+          _pgWorkDetails = window._lastWorkDetails || ''; _pgProblemDetails = window._lastProblemDetails || '';
+          _pgCity = window._lastCity || ''; _pgPincode = window._lastPincode || '';
+          _pgLandmark = window._lastLandmark || ''; _pgAddress = window._lastAddress || '';
+          _pgWorkTime = window._lastWorkTime || '';
+          showPaymentModal(btn.getAttribute('data-phone'), btn.getAttribute('data-name'), 'hire', btn.getAttribute('data-cat'));
         });
-        resultsBox.hidden = false;
-      }, 700);
+      });
+      box.querySelectorAll('.worker-review-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          showWorkerReviewModal(btn.getAttribute('data-phone'), btn.getAttribute('data-name'));
+        });
+      });
     }
+
+    // Filter apply / reset helpers
+    window._applyFilters = function() {
+      if (!window._lastResults) return;
+      renderWorkerResults(window._lastResults, document.getElementById('workerResults'));
+    };
+    window._resetFilters = function() {
+      var fa = document.getElementById('filterAvail');
+      var fr = document.getElementById('filterRating');
+      var fs = document.getElementById('filterSort');
+      if (fa) fa.value = '';
+      if (fr) fr.value = '0';
+      if (fs) fs.value = 'availability';
+      window._applyFilters();
+    };
 
     // Form submit pe full validation ke saath search
     searchPanel.addEventListener('submit', function (event) {
@@ -1445,6 +1582,32 @@
             <input type="number" id="pgCustomAmt" placeholder="Ya custom amount..." min="1"
               style="width:100%;padding:9px 12px;border-radius:10px;border:1.5px solid #d1c9f5;font-size:0.95em;box-sizing:border-box;outline:none;text-align:center;">
           </div>
+          <!-- Wallet Discount -->
+          <div id="pgWalletSection" style="display:none;margin-bottom:14px;">
+            <div style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1.5px solid #86efac;border-radius:12px;padding:12px 16px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="font-size:1.2rem;">💰</span>
+                  <div>
+                    <div style="font-size:0.8em;font-weight:700;color:#166534;">Wallet Balance</div>
+                    <div style="font-size:1rem;font-weight:800;color:#16a34a;" id="pgWalletBal">₹0</div>
+                  </div>
+                </div>
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                  <div style="position:relative;width:44px;height:24px;">
+                    <input type="checkbox" id="pgUseWallet" onchange="pgCalcTotal()" style="opacity:0;width:0;height:0;position:absolute;">
+                    <span id="pgWalletToggle" style="position:absolute;inset:0;background:#d1d5db;border-radius:20px;transition:0.2s;cursor:pointer;" onclick="document.getElementById('pgUseWallet').click();"></span>
+                    <span id="pgWalletKnob" style="position:absolute;left:2px;top:2px;width:20px;height:20px;background:#fff;border-radius:50%;transition:0.2s;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,0.2);"></span>
+                  </div>
+                  <span style="font-size:0.82em;font-weight:600;color:#166534;">Use Wallet</span>
+                </label>
+              </div>
+              <div id="pgWalletApplied" style="display:none;margin-top:8px;padding:6px 10px;background:#fff;border-radius:8px;font-size:0.82em;color:#166534;font-weight:600;border:1px solid #86efac;">
+                ✅ <span id="pgWalletDiscount">₹0</span> wallet se deduct hoga
+              </div>
+            </div>
+          </div>
+
           <!-- Total Summary -->
           <div id="pgTotalBox" style="display:none;background:linear-gradient(135deg,#f5f3ff,#ede9fe);border:2px solid #c4b5fd;border-radius:12px;padding:12px 16px;margin-bottom:14px;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
@@ -1454,6 +1617,10 @@
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
               <span style="font-size:0.8em;color:#7e22ce;font-weight:600;">💰 Daily Rate</span>
               <span id="pgDailyRate" style="font-size:0.85em;font-weight:700;color:#4b3fa0;">—</span>
+            </div>
+            <div id="pgWalletRow" style="display:none;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span style="font-size:0.8em;color:#16a34a;font-weight:600;">💳 Wallet Discount</span>
+              <span id="pgWalletDeductAmt" style="font-size:0.85em;font-weight:700;color:#16a34a;">-₹0</span>
             </div>
             <div style="border-top:1px solid #c4b5fd;margin:8px 0;"></div>
             <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -1491,21 +1658,46 @@
 
   window.pgCalcTotal = function() {
     var dur = parseInt(document.getElementById('pgDuration').value) || 1;
-    var pricing = JSON.parse(localStorage.getItem('bharlabPricing') || '{}');
-    // _pgDayRate already set when modal opened
     var total = _pgDayRate * dur;
     var durLabel = dur === 1 ? '1 Din' : dur === 7 ? '1 Hafta' : dur === 30 ? '1 Mahina' : dur + ' Din';
+
+    // Wallet toggle
+    var useWallet = document.getElementById('pgUseWallet') && document.getElementById('pgUseWallet').checked;
+    var session = JSON.parse(localStorage.getItem('bharlabSession') || '{}');
+    var allUsers = JSON.parse(localStorage.getItem('bharlabUsers') || '[]');
+    var userIndex = allUsers.findIndex(function(u){ return u.phone === session.phone || u.email === session.email; });
+    var walletBal = userIndex !== -1 ? (allUsers[userIndex].walletBalance || 0) : 0;
+    var discount = useWallet ? Math.min(total, walletBal) : 0;
+    var finalTotal = total - discount;
+
+    // Update toggle visual
+    var toggle = document.getElementById('pgWalletToggle');
+    var knob = document.getElementById('pgWalletKnob');
+    if (toggle && knob) {
+      toggle.style.background = useWallet ? '#22c55e' : '#d1d5db';
+      knob.style.left = useWallet ? '22px' : '2px';
+    }
+
+    // Wallet applied row
+    var appliedEl = document.getElementById('pgWalletApplied');
+    var discountEl = document.getElementById('pgWalletDiscount');
+    var walletRow = document.getElementById('pgWalletRow');
+    var walletDeductEl = document.getElementById('pgWalletDeductAmt');
+    if (appliedEl) appliedEl.style.display = (useWallet && discount > 0) ? 'block' : 'none';
+    if (discountEl) discountEl.textContent = '₹' + discount;
+    if (walletRow) walletRow.style.display = (useWallet && discount > 0) ? 'flex' : 'none';
+    if (walletDeductEl) walletDeductEl.textContent = '-₹' + discount;
 
     var totalBox = document.getElementById('pgTotalBox');
     if (totalBox) {
       totalBox.style.display = 'block';
       document.getElementById('pgTotalDays').textContent = durLabel;
       document.getElementById('pgDailyRate').textContent = '₹' + _pgDayRate + '/day';
-      document.getElementById('pgTotalAmt').textContent  = '₹' + total.toLocaleString('en-IN');
+      document.getElementById('pgTotalAmt').textContent  = '₹' + finalTotal.toLocaleString('en-IN');
     }
-    // Auto-fill advance amount with total
+    // Auto-fill advance amount with final total
     var amtEl = document.getElementById('pgCustomAmt');
-    if (amtEl) amtEl.value = total;
+    if (amtEl) amtEl.value = finalTotal;
   };
 
   window.pgSelectMethod = function(method) {
@@ -1513,16 +1705,31 @@
     var oEl = document.getElementById('pgOptOnline');
     var cEl = document.getElementById('pgOptCash');
     var sec = document.getElementById('pgOnlineSection');
+    var walletSec = document.getElementById('pgWalletSection');
     var btn = document.getElementById('pgConfirmBtn');
+
     if (method === 'online') {
       oEl.style.cssText += ';border:2px solid #6c63ff;background:#f5f3ff;';
       cEl.style.cssText += ';border:2px solid #d1c9f5;background:#fff;';
       sec.style.display = 'block';
+
+      // Show wallet section if balance > 0
+      var session = JSON.parse(localStorage.getItem('bharlabSession') || '{}');
+      var allUsers = JSON.parse(localStorage.getItem('bharlabUsers') || '[]');
+      var userIndex = allUsers.findIndex(function(u){ return u.phone === session.phone || u.email === session.email; });
+      var walletBal = userIndex !== -1 ? (allUsers[userIndex].walletBalance || 0) : 0;
+      if (walletSec) {
+        walletSec.style.display = walletBal > 0 ? 'block' : 'none';
+        var walletBalEl = document.getElementById('pgWalletBal');
+        if (walletBalEl) walletBalEl.textContent = '₹' + walletBal;
+      }
+
       btn.textContent = '📱 Pay Online & Worker Book Karo';
     } else {
       cEl.style.cssText += ';border:2px solid #22c55e;background:#f0fdf4;';
       oEl.style.cssText += ';border:2px solid #d1c9f5;background:#fff;';
       sec.style.display = 'none';
+      if (walletSec) walletSec.style.display = 'none';
       btn.textContent = '💵 Cash Deal — Contact Dekho';
     }
     btn.style.opacity = '1'; btn.style.pointerEvents = 'auto';
@@ -1543,29 +1750,53 @@
       var rawAmt = (document.getElementById('pgCustomAmt') && document.getElementById('pgCustomAmt').value) || '499';
       if (isNaN(rawAmt) || Number(rawAmt) < 1) { alert('Valid amount daalo.'); return; }
       var amt = Number(rawAmt);
-      
+
+      var useWallet = document.getElementById('pgUseWallet') && document.getElementById('pgUseWallet').checked;
       var session = JSON.parse(localStorage.getItem('bharlabSession') || '{}');
       var allUsers = JSON.parse(localStorage.getItem('bharlabUsers') || '[]');
-      var userIndex = allUsers.findIndex(function(u){ return u.phone === session.phone; });
-      var wallet = userIndex !== -1 ? (allUsers[userIndex].walletBalance || 0) : 0;
-      var discount = Math.min(amt, wallet);
-      var finalAmt = amt - discount;
+      var userIndex = allUsers.findIndex(function(u){ return u.phone === session.phone || u.email === session.email; });
+      var walletBal = userIndex !== -1 ? (allUsers[userIndex].walletBalance || 0) : 0;
+
+      // Original total before wallet
+      var dur = parseInt(duration) || 1;
+      var originalTotal = _pgDayRate * dur;
+      var discount = useWallet ? Math.min(originalTotal, walletBal) : 0;
+      var finalAmt = originalTotal - discount;
 
       if (modal) modal.remove();
 
+      // Deduct wallet immediately if used
+      if (discount > 0 && userIndex !== -1) {
+        allUsers[userIndex].walletBalance = walletBal - discount;
+        saveUsers(allUsers);
+      }
+
       if (finalAmt <= 0) {
         // Fully paid by wallet
-        if (userIndex !== -1) {
-          allUsers[userIndex].walletBalance -= amt;
-          saveUsers(allUsers);
-        }
-        var payDetails = { utr: 'WALLET-' + Date.now(), upiName: 'Wallet Discount', txnId: 'WALLET' };
-        pgSaveBooking(phone, name, date, duration, 'online', amt, payDetails);
-        pgShowContact(phone, name, date, duration, 'online', amt);
-        alert('Booking confirmed! Wallet se ₹' + amt + ' deduct ho gaye.');
+        var payDetails = { utr: 'WALLET-' + Date.now(), upiName: 'Wallet Balance', txnId: 'WALLET' };
+        pgSaveBooking(phone, name, date, duration, 'online', originalTotal, payDetails);
+        pgShowContact(phone, name, date, duration, 'online', originalTotal);
+        var doneModal = document.createElement('div');
+        doneModal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+        doneModal.innerHTML = '<div style="background:#fff;border-radius:20px;max-width:340px;width:100%;padding:28px 24px;text-align:center;">'
+          + '<div style="font-size:2.5rem;margin-bottom:10px;">✅</div>'
+          + '<h3 style="color:#16a34a;margin-bottom:8px;">Booking Confirmed!</h3>'
+          + '<p style="color:#888;font-size:0.88em;margin-bottom:16px;">Wallet se <strong style="color:#16a34a;">₹' + discount + '</strong> deduct ho gaye.<br>Booking complete ho gayi!</p>'
+          + '<button onclick="this.closest(\'div\').parentElement.remove()" style="width:100%;padding:12px;background:linear-gradient(90deg,#16a34a,#22c55e);color:#fff;border:none;border-radius:10px;font-size:1em;font-weight:700;cursor:pointer;">OK</button>'
+          + '</div>';
+        document.body.appendChild(doneModal);
       } else {
-        if (discount > 0) alert('Aapke wallet se ₹' + discount + ' ka discount apply hua hai. Bacha hua ₹' + finalAmt + ' pay karein.');
-        pgShowPaymentScanner(phone, name, date, duration, finalAmt, discount, amt, userIndex);
+        if (discount > 0) {
+          // Show info that wallet was partially used
+          setTimeout(function(){
+            var info = document.createElement('div');
+            info.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#16a34a;color:#fff;padding:10px 20px;border-radius:10px;font-size:0.88em;font-weight:700;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,0.2);';
+            info.textContent = '💰 Wallet se ₹' + discount + ' deduct! Bacha hua ₹' + finalAmt + ' pay karein.';
+            document.body.appendChild(info);
+            setTimeout(function(){ info.remove(); }, 4000);
+          }, 300);
+        }
+        pgShowPaymentScanner(phone, name, date, duration, finalAmt, discount, originalTotal, userIndex);
       }
     } else {
       if (modal) modal.remove();
@@ -1622,6 +1853,7 @@
       upiName: payDetails && payDetails.upiName ? payDetails.upiName : '',
       txnId: payDetails && payDetails.txnId ? payDetails.txnId : '',
       payImg: payDetails && payDetails.payImg ? payDetails.payImg : '',
+      workerReferralCode: (function(){ var wu = JSON.parse(localStorage.getItem('bharlabUsers')||'[]').find(function(u){ return u.phone === phone; }); return wu ? (wu.referralCode||'') : ''; })(),
       status: 'pending', createdAt: new Date().toISOString()
     });
     localStorage.setItem('bharlabBookings', JSON.stringify(bookings));
@@ -2315,3 +2547,93 @@
     };
     window.addEventListener('storage', window._chatStorageListener);
   };
+
+// ─── REPORT / BLOCK SYSTEM ────────────────────────────────────────────────────
+
+window.showReportModal = function(reportedType, reportedPhone, reportedName) {
+  var existing = document.getElementById('reportModal');
+  if (existing) existing.remove();
+
+  var session = JSON.parse(localStorage.getItem('bharlabSession') || 'null');
+  var reporterName = session ? session.fullName : 'Anonymous';
+  var reporterPhone = session ? session.phone : '';
+
+  var reasons = [
+    'Fraud / Dhoka diya',
+    'Abusive / Galat behaviour',
+    'Kaam nahi kiya / Nahi aaya',
+    'Payment nahi ki',
+    'Fake profile',
+    'Harassment',
+    'Other'
+  ];
+
+  var modal = document.createElement('div');
+  modal.id = 'reportModal';
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;';
+  modal.innerHTML = `
+    <div style="background:#fff;border-radius:20px;max-width:420px;width:100%;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.25);">
+      <div style="background:linear-gradient(135deg,#dc2626,#ef4444);padding:20px 24px;text-align:center;">
+        <div style="font-size:2rem;margin-bottom:4px;">🚩</div>
+        <h3 style="color:#fff;margin:0 0 2px;">Report Karein</h3>
+        <p style="color:rgba(255,255,255,0.85);font-size:0.82em;margin:0;">${escapeHtml(reportedName)} ko report kar rahe hain</p>
+      </div>
+      <div style="padding:20px 24px;">
+        <div style="margin-bottom:14px;">
+          <label style="display:block;font-size:0.78em;font-weight:700;color:#6b7280;margin-bottom:6px;text-transform:uppercase;">Reason Chunein *</label>
+          <select id="reportReason" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #e5e7eb;font-size:0.9em;outline:none;">
+            <option value="">-- Reason select karein --</option>
+            ${reasons.map(function(r){ return '<option value="' + r + '">' + r + '</option>'; }).join('')}
+          </select>
+        </div>
+        <div style="margin-bottom:16px;">
+          <label style="display:block;font-size:0.78em;font-weight:700;color:#6b7280;margin-bottom:6px;text-transform:uppercase;">Details (optional)</label>
+          <textarea id="reportDetails" rows="3" placeholder="Kya hua? Thoda detail mein batao..." style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #e5e7eb;font-size:0.88em;resize:none;outline:none;box-sizing:border-box;"></textarea>
+        </div>
+        <p id="reportMsg" style="font-size:0.82em;color:#dc2626;margin-bottom:10px;display:none;"></p>
+        <div style="display:flex;gap:10px;">
+          <button onclick="document.getElementById('reportModal').remove()" style="flex:1;padding:11px;background:#f3f4f6;color:#555;border:none;border-radius:10px;font-size:0.9em;cursor:pointer;font-weight:600;">Raho Rehne Do</button>
+          <button onclick="submitReport('${escapeHtml(reportedType)}','${escapeHtml(reportedPhone)}','${escapeHtml(reportedName)}')" style="flex:1;padding:11px;background:linear-gradient(90deg,#dc2626,#ef4444);color:#fff;border:none;border-radius:10px;font-size:0.9em;font-weight:700;cursor:pointer;">🚩 Report Bhejo</button>
+        </div>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+};
+
+window.submitReport = function(reportedType, reportedPhone, reportedName) {
+  var reason = document.getElementById('reportReason').value;
+  var details = document.getElementById('reportDetails').value.trim();
+  var msgEl = document.getElementById('reportMsg');
+
+  if (!reason) {
+    msgEl.textContent = 'Pehle reason chunein.';
+    msgEl.style.display = 'block';
+    return;
+  }
+
+  var session = JSON.parse(localStorage.getItem('bharlabSession') || 'null');
+  var reports = JSON.parse(localStorage.getItem('bharlabReports') || '[]');
+
+  reports.unshift({
+    id: Date.now(),
+    reportedType: reportedType,
+    reportedPhone: reportedPhone,
+    reportedName: reportedName,
+    reporterName: session ? session.fullName : 'Anonymous',
+    reporterPhone: session ? session.phone : '',
+    reason: reason,
+    details: details,
+    status: 'pending',
+    createdAt: new Date().toISOString()
+  });
+  localStorage.setItem('bharlabReports', JSON.stringify(reports));
+
+  document.getElementById('reportModal').remove();
+
+  // Simple thank you toast
+  var toast = document.createElement('div');
+  toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1F2937;color:#fff;padding:12px 22px;border-radius:12px;font-size:0.88em;font-weight:600;z-index:99999;box-shadow:0 4px 20px rgba(0,0,0,0.2);';
+  toast.textContent = '✅ Report submit ho gaya. Admin review karega.';
+  document.body.appendChild(toast);
+  setTimeout(function(){ if(toast.parentNode) toast.remove(); }, 3500);
+};
