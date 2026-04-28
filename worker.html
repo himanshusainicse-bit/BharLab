@@ -2,6 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#138808">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="BharLab">
+  <link rel="apple-touch-icon" href="images/logo.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Worker Profile — BharLab</title>
   <meta id="metaDesc" name="description" content="BharLab verified worker profile">
@@ -310,6 +316,8 @@
       + skillBadgesHtml
       + '</div>'
       + '<a class="hire-btn" href="index.html#hire-worker">✅ Hire Karo</a>'
+      + '<a href="tel:' + esc(worker.phone) + '" style="display:block;width:100%;text-align:center;background:#fff;color:#138808;border:2px solid #138808;padding:11px;border-radius:12px;font-size:0.95em;font-weight:700;text-decoration:none;margin-bottom:10px;">📞 Direct Call Karo</a>'
+      + '<a href="https://wa.me/91' + worker.phone.replace(/\D/g,'').slice(-10) + '?text=' + encodeURIComponent('Namaste! BharLab pe aapka profile dekha. Kya aap available hain?') + '" target="_blank" rel="noopener" style="display:block;width:100%;text-align:center;background:#25D366;color:#fff;padding:11px;border-radius:12px;font-size:0.95em;font-weight:700;text-decoration:none;margin-bottom:10px;">💬 WhatsApp pe Contact Karo</a>'
       + '<button class="share-btn" onclick="shareProfile()">🔗 Profile Share Karo</button>'
       + '</div></div>'
 
@@ -332,7 +340,24 @@
       + '<div style="background:#f8fafc;border-radius:10px;padding:10px 14px;"><div style="font-size:0.68em;color:#888;font-weight:700;text-transform:uppercase;">Location</div><div style="font-size:0.88em;font-weight:600;color:#1F2937;margin-top:3px;">' + esc(worker.location||'—') + '</div></div>'
       + '<div style="background:#f8fafc;border-radius:10px;padding:10px 14px;"><div style="font-size:0.68em;color:#888;font-weight:700;text-transform:uppercase;">Daily Rate</div><div style="font-size:0.88em;font-weight:600;color:#138808;margin-top:3px;">₹' + dayRate + '/day</div></div>'
       + '<div style="background:#f8fafc;border-radius:10px;padding:10px 14px;"><div style="font-size:0.68em;color:#888;font-weight:700;text-transform:uppercase;">Monthly Rate</div><div style="font-size:0.88em;font-weight:600;color:#138808;margin-top:3px;">₹' + monthRate + '/mo</div></div>'
+      + (worker.serviceRadius ? '<div style="background:#f0fdf4;border-radius:10px;padding:10px 14px;border:1px solid #bbf7d0;"><div style="font-size:0.68em;color:#888;font-weight:700;text-transform:uppercase;">📍 Service Radius</div><div style="font-size:0.88em;font-weight:600;color:#138808;margin-top:3px;">' + worker.serviceRadius + ' km tak jaate hain</div></div>' : '')
       + '</div></div>'
+
+      // ── Portfolio ──
+      + (function() {
+          var allPortfolios = JSON.parse(localStorage.getItem('bharlabPortfolios') || '{}');
+          var photos = allPortfolios[worker.phone] || [];
+          if (!photos.length) return '';
+          return '<div class="card"><h3>🖼️ Portfolio (' + photos.length + ' photos)</h3>'
+            + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;">'
+            + photos.map(function(p, i) {
+                return '<div style="position:relative;border-radius:10px;overflow:hidden;aspect-ratio:1;background:#f1f5f9;cursor:pointer;" onclick="openPortfolioLightbox(' + i + ')">'
+                  + '<img src="' + p.img + '" style="width:100%;height:100%;object-fit:cover;" loading="lazy">'
+                  + (p.caption ? '<div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.6));padding:6px;font-size:0.68em;color:#fff;font-weight:600;">' + esc(p.caption) + '</div>' : '')
+                  + '</div>';
+              }).join('')
+            + '</div></div>';
+        })()
 
       // ── Reviews ──
       + '<div class="card" id="reviewsCard"><h3>⭐ Reviews (' + reviews.length + ')</h3>'
@@ -371,7 +396,22 @@
     // Store shareUrl for button
     window._shareUrl = shareUrl;
     window._workerName = worker.fullName;
+    window._workerPhone = worker.phone;
   }
+
+  window.openPortfolioLightbox = function(idx) {
+    var allPortfolios = JSON.parse(localStorage.getItem('bharlabPortfolios') || '{}');
+    var photos = allPortfolios[window._workerPhone || ''] || [];
+    if (!photos[idx]) return;
+    var lb = document.createElement('div');
+    lb.id = 'pubLightbox';
+    lb.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:16px;';
+    lb.innerHTML = '<button onclick="document.getElementById(\'pubLightbox\').remove()" style="position:absolute;top:14px;right:14px;background:rgba(255,255,255,0.15);border:none;color:#fff;width:38px;height:38px;border-radius:50%;font-size:1.2em;cursor:pointer;">✕</button>'
+      + '<img src="' + photos[idx].img + '" style="max-width:90vw;max-height:78vh;border-radius:12px;object-fit:contain;">'
+      + (photos[idx].caption ? '<div style="color:#fff;font-size:0.88em;text-align:center;max-width:400px;">' + esc(photos[idx].caption) + '</div>' : '');
+    lb.onclick = function(e){ if(e.target===lb) lb.remove(); };
+    document.body.appendChild(lb);
+  };
 
   window.shareProfile = function() {
     var url  = window._shareUrl || window.location.href;
@@ -394,5 +434,6 @@
   init();
 </script>
 <script src="offline.js"></script>
+<script src="pwa.js"></script>
 </body>
 </html>

@@ -1411,12 +1411,12 @@
               ${avatarHtml}
               <div class="worker-result-info">
                 <strong>${escapeHtml(worker.fullName)}${availBadge}</strong>
-                <span>${escapeHtml(titleCase(worker.workerCategory)).split(',').slice(0,3).join(', ')}${worker.workerCategory && worker.workerCategory.split(',').length > 3 ? '...' : ''} · ${escapeHtml(worker.location || '')}${worker.age ? ' · 🎂 ' + worker.age + ' saal' : ''}</span>
+                <span>${escapeHtml(titleCase(worker.workerCategory)).split(',').slice(0,3).join(', ')}${worker.workerCategory && worker.workerCategory.split(',').length > 3 ? '...' : ''} · ${escapeHtml(worker.location || '')}${worker.age ? ' · 🎂 ' + worker.age + ' saal' : ''}${worker.serviceRadius ? ' · 📍 ' + worker.serviceRadius + ' km radius' : ''}</span>
                 ${window.renderBadgesHtml(worker)}
                 <div style="margin:4px 0;display:flex;gap:8px;align-items:center;">${ratingHtml} ${priceHtml}</div>
                 <div class="worker-result-actions">
-                  <button type="button" class="worker-call" data-phone="${escapeHtml(worker.phone)}" data-name="${escapeHtml(worker.fullName)}" data-cat="${escapeHtml(worker.workerCategory||'')}">📞 Call</button>
-                  <button type="button" class="worker-chat">💬 Chat</button>
+                  <a href="tel:${escapeHtml(worker.phone)}" class="worker-call" style="display:inline-flex;align-items:center;gap:5px;text-decoration:none;">📞 Call</a>
+                  <a href="https://wa.me/91${escapeHtml(worker.phone.replace(/\D/g,'').slice(-10))}" target="_blank" rel="noopener" class="worker-chat" style="display:inline-flex;align-items:center;gap:5px;text-decoration:none;background:#dcfce7;color:#166534;">💬 WhatsApp</a>
                   <button type="button" class="worker-hire" data-phone="${escapeHtml(worker.phone)}" data-name="${escapeHtml(worker.fullName)}" data-cat="${escapeHtml(worker.workerCategory||'')}"${hireDisabled}>✅ Hire</button>
                   <button type="button" class="worker-review-btn" data-phone="${escapeHtml(worker.phone)}" data-name="${escapeHtml(worker.fullName)}" style="background:#fef3c7;color:#d97706;border:none;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:0.82em;font-weight:600;">⭐ Review</button>
                   <button type="button" onclick="showReportModal('worker','${escapeHtml(worker.phone)}','${escapeHtml(worker.fullName)}')" style="background:#fee2e2;color:#dc2626;border:none;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:0.82em;font-weight:600;">🚩 Report</button>
@@ -1431,15 +1431,6 @@
       box.innerHTML = filterBar + cardsHtml;
 
       // Re-attach event listeners
-      box.querySelectorAll('.worker-call').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-          _pgWorkDetails = window._lastWorkDetails || ''; _pgProblemDetails = window._lastProblemDetails || '';
-          _pgCity = window._lastCity || ''; _pgPincode = window._lastPincode || '';
-          _pgLandmark = window._lastLandmark || ''; _pgAddress = window._lastAddress || '';
-          _pgWorkTime = window._lastWorkTime || '';
-          showPaymentModal(btn.getAttribute('data-phone'), btn.getAttribute('data-name'), 'call', btn.getAttribute('data-cat'));
-        });
-      });
       box.querySelectorAll('.worker-hire').forEach(function(btn) {
         btn.addEventListener('click', function() {
           if (btn.disabled) return;

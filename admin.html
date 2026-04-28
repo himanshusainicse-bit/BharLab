@@ -2,6 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#138808">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="BharLab">
+  <link rel="apple-touch-icon" href="images/logo.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Panel - BharLab</title>
   <style>
@@ -446,6 +452,11 @@
           <span class="sb-icon">🚩</span> Reports
           <span class="sb-badge" id="sbBadgeReports">0</span>
         </button>
+
+        <div class="sidebar-section-label super-only">Admin Management</div>
+        <button class="sidebar-btn super-only" onclick="switchTab('cityadmins', this)" id="sb-cityadmins">
+          <span class="sb-icon">👑</span> City Admins
+        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -462,7 +473,8 @@
       <div class="admin-topbar">
         <div class="topbar-title" id="topbarTitle">📊 Dashboard Overview</div>
         <div class="topbar-right">
-          <button class="topbar-settings-btn" onclick="openSettings()">⚙️ Settings</button>
+          <span id="adminDisplayName" style="font-size:0.82em;font-weight:700;color:#4b3fa0;"></span>
+          <button class="topbar-settings-btn super-only" onclick="openSettings()">⚙️ Settings</button>
         </div>
       </div>
 
@@ -869,6 +881,22 @@
       </div>
     </div>
 
+    <!-- City Admins Panel (Super Admin only) -->
+    <div id="cityAdminsPanel" style="display:none;">
+      <div style="background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(99,102,241,0.08);overflow:hidden;">
+        <div style="padding:18px 24px;background:linear-gradient(90deg,#4338ca,#6366f1);color:#fff;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <div>
+            <h3 style="font-size:1.1rem;margin-bottom:2px;">👑 City Admin Management</h3>
+            <p style="font-size:0.82em;opacity:0.85;">City-wise admins banao — har city apna data manage kare</p>
+          </div>
+          <button onclick="openAddCityAdminModal()" style="background:rgba(255,255,255,0.2);border:2px solid rgba(255,255,255,0.5);color:#fff;padding:8px 18px;border-radius:10px;cursor:pointer;font-weight:700;font-size:0.88em;">+ New City Admin</button>
+        </div>
+        <div style="padding:20px 24px;">
+          <div id="cityAdminsList"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- Pricing Panel -->
     <div id="pricingPanel" style="display:none;">
       <div style="background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(108,99,255,0.08);overflow:hidden;">
@@ -1026,32 +1054,94 @@
 </div>
 
 <script>
-  // ── ADMIN CREDENTIALS (localStorage se load honge, default fallback) ──
+  // ── ADMIN CREDENTIALS ────────────────────────────────────────────────────
   var ADMIN_USERNAME = localStorage.getItem('bharlabAdminUser') || 'himanshu';
   var ADMIN_PASSWORD = localStorage.getItem('bharlabAdminPass') || 'bharlab@2024';
-  // ────────────────────────────────────────────────────
+
+  // Current logged-in admin context
+  var currentAdminRole = 'super';   // 'super' | 'city'
+  var currentAdminCity = '';        // city name for city admins
+  var currentAdminName = '';        // display name
+
+  function getCityAdmins() {
+    return JSON.parse(localStorage.getItem('bharlabCityAdmins') || '[]');
+  }
+  function saveCityAdmins(arr) {
+    localStorage.setItem('bharlabCityAdmins', JSON.stringify(arr));
+  }
 
   var currentTab = 'all';
 
   function adminLogin() {
     var u = document.getElementById('adminUser').value.trim();
     var p = document.getElementById('adminPass').value;
+    var errEl = document.getElementById('loginError');
+
+    // Super admin check
     if (u === ADMIN_USERNAME && p === ADMIN_PASSWORD) {
       sessionStorage.setItem('adminAuth', '1');
-      document.getElementById('loginScreen').style.display = 'none';
-      document.getElementById('adminPanel').style.display = 'block';
-      loadPanel();
-    } else {
-      document.getElementById('loginError').textContent = '❌ Wrong username or password.';
+      sessionStorage.setItem('adminRole', 'super');
+      sessionStorage.setItem('adminCity', '');
+      sessionStorage.setItem('adminName', 'Super Admin');
+      currentAdminRole = 'super'; currentAdminCity = ''; currentAdminName = 'Super Admin';
+      showAdminPanel();
+      return;
     }
+
+    // City admin check
+    var cityAdmins = getCityAdmins();
+    var match = cityAdmins.find(function(a){ return a.username === u && a.password === p; });
+    if (match) {
+      sessionStorage.setItem('adminAuth', '1');
+      sessionStorage.setItem('adminRole', 'city');
+      sessionStorage.setItem('adminCity', match.city);
+      sessionStorage.setItem('adminName', match.name || match.city + ' Admin');
+      currentAdminRole = 'city'; currentAdminCity = match.city; currentAdminName = match.name || match.city + ' Admin';
+      showAdminPanel();
+      return;
+    }
+
+    errEl.textContent = '❌ Wrong username or password.';
+  }
+
+  function showAdminPanel() {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('adminPanel').style.display = 'block';
+    // Update topbar with admin name + role badge
+    var titleEl = document.getElementById('topbarTitle');
+    if (titleEl) titleEl.textContent = '📊 Dashboard Overview';
+    var roleTag = currentAdminRole === 'city'
+      ? ' <span style="font-size:0.72em;background:#dbeafe;color:#1d4ed8;padding:3px 10px;border-radius:20px;font-weight:700;vertical-align:middle;">📍 ' + currentAdminCity + '</span>'
+      : ' <span style="font-size:0.72em;background:#dcfce7;color:#166534;padding:3px 10px;border-radius:20px;font-weight:700;vertical-align:middle;">👑 Super</span>';
+    var nameEl = document.getElementById('adminDisplayName');
+    if (nameEl) nameEl.innerHTML = currentAdminName + roleTag;
+    // Hide city-admin-only restricted items for city admins
+    if (currentAdminRole === 'city') {
+      var superOnlyBtns = document.querySelectorAll('.super-only');
+      superOnlyBtns.forEach(function(el){ el.style.display = 'none'; });
+    }
+    loadPanel();
   }
 
   function adminLogout() {
     sessionStorage.removeItem('adminAuth');
+    sessionStorage.removeItem('adminRole');
+    sessionStorage.removeItem('adminCity');
+    sessionStorage.removeItem('adminName');
     location.reload();
   }
 
-  // Enter key support
+  // Restore session on page load
+  (function restoreSession() {
+    if (sessionStorage.getItem('adminAuth') === '1') {
+      currentAdminRole = sessionStorage.getItem('adminRole') || 'super';
+      currentAdminCity = sessionStorage.getItem('adminCity') || '';
+      currentAdminName = sessionStorage.getItem('adminName') || 'Admin';
+      showAdminPanel();
+    }
+  })();
+
+  // Enter key on login
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Enter' && document.getElementById('loginScreen').style.display !== 'none') {
       adminLogin();
@@ -1063,8 +1153,23 @@
     renderTable();
   }
 
+  // City-filtered data helpers
   function getUsers() {
-    return JSON.parse(localStorage.getItem('bharlabUsers') || '[]');
+    var all = JSON.parse(localStorage.getItem('bharlabUsers') || '[]');
+    if (currentAdminRole === 'city' && currentAdminCity) {
+      var city = currentAdminCity.toLowerCase();
+      return all.filter(function(u){ return (u.location||'').toLowerCase().includes(city) || (u.pincode||'').startsWith(city); });
+    }
+    return all;
+  }
+
+  function getBookingsForAdmin() {
+    var all = JSON.parse(localStorage.getItem('bharlabBookings') || '[]');
+    if (currentAdminRole === 'city' && currentAdminCity) {
+      var city = currentAdminCity.toLowerCase();
+      return all.filter(function(b){ return (b.city||'').toLowerCase().includes(city); });
+    }
+    return all;
   }
 
   function renderReports() {
@@ -1150,7 +1255,179 @@
     return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
 
+  // ── CITY ADMIN MANAGEMENT ─────────────────────────────────────────────────
+
+  function renderCityAdmins() {
+    var admins = getCityAdmins();
+    var container = document.getElementById('cityAdminsList');
+    if (!container) return;
+
+    if (admins.length === 0) {
+      container.innerHTML = '<div style="text-align:center;padding:40px;color:#aaa;">'
+        + '<div style="font-size:2.5rem;margin-bottom:10px;">👑</div>'
+        + '<p>Koi city admin nahi hai abhi.</p>'
+        + '<button onclick="openAddCityAdminModal()" style="margin-top:12px;background:linear-gradient(90deg,#4338ca,#6366f1);color:#fff;border:none;padding:10px 24px;border-radius:10px;font-weight:700;cursor:pointer;">+ Pehla City Admin Banao</button>'
+        + '</div>';
+      return;
+    }
+
+    container.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;">'
+      + admins.map(function(a, i) {
+          var users = JSON.parse(localStorage.getItem('bharlabUsers') || '[]');
+          var city = a.city.toLowerCase();
+          var cityUsers    = users.filter(function(u){ return (u.location||'').toLowerCase().includes(city); });
+          var cityWorkers  = cityUsers.filter(function(u){ return u.userType === 'worker'; });
+          var cityBookings = JSON.parse(localStorage.getItem('bharlabBookings') || '[]')
+            .filter(function(b){ return (b.city||'').toLowerCase().includes(city); });
+
+          return '<div style="background:#fff;border-radius:14px;padding:18px 20px;border:1.5px solid #e0e7ff;box-shadow:0 1px 8px rgba(99,102,241,0.07);">'
+            + '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">'
+            + '<div>'
+            + '<div style="font-weight:800;font-size:1rem;color:#1e1b4b;">📍 ' + escHtml(a.city) + '</div>'
+            + '<div style="font-size:0.78em;color:#6b7280;margin-top:2px;">👤 ' + escHtml(a.name || a.username) + '</div>'
+            + '</div>'
+            + '<span style="background:#ede9fe;color:#6366f1;padding:3px 10px;border-radius:20px;font-size:0.72em;font-weight:700;">City Admin</span>'
+            + '</div>'
+            + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;">'
+            + '<div style="background:#f8fafc;border-radius:8px;padding:8px;text-align:center;">'
+            + '<div style="font-size:1.2rem;font-weight:800;color:#6366f1;">' + cityUsers.length + '</div>'
+            + '<div style="font-size:0.65em;color:#94a3b8;font-weight:600;">Users</div>'
+            + '</div>'
+            + '<div style="background:#f8fafc;border-radius:8px;padding:8px;text-align:center;">'
+            + '<div style="font-size:1.2rem;font-weight:800;color:#138808;">' + cityWorkers.length + '</div>'
+            + '<div style="font-size:0.65em;color:#94a3b8;font-weight:600;">Workers</div>'
+            + '</div>'
+            + '<div style="background:#f8fafc;border-radius:8px;padding:8px;text-align:center;">'
+            + '<div style="font-size:1.2rem;font-weight:800;color:#f59e0b;">' + cityBookings.length + '</div>'
+            + '<div style="font-size:0.65em;color:#94a3b8;font-weight:600;">Bookings</div>'
+            + '</div>'
+            + '</div>'
+            + '<div style="background:#f8fafc;border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:0.78em;">'
+            + '<div style="color:#6b7280;margin-bottom:2px;">Username: <strong style="color:#1F2937;">' + escHtml(a.username) + '</strong></div>'
+            + '<div style="color:#6b7280;">Password: <strong style="color:#1F2937;">' + '•'.repeat(a.password.length) + '</strong>'
+            + ' <button onclick="togglePassView(this,\'' + escHtml(a.password) + '\')" style="background:none;border:none;color:#6366f1;cursor:pointer;font-size:0.85em;font-weight:600;">👁 Show</button>'
+            + '</div>'
+            + '</div>'
+            + '<div style="display:flex;gap:8px;">'
+            + '<button onclick="editCityAdmin(' + i + ')" style="flex:1;background:#eff6ff;color:#2563eb;border:none;padding:8px;border-radius:8px;font-size:0.82em;font-weight:700;cursor:pointer;">✏️ Edit</button>'
+            + '<button onclick="deleteCityAdmin(' + i + ')" style="flex:1;background:#fee2e2;color:#dc2626;border:none;padding:8px;border-radius:8px;font-size:0.82em;font-weight:700;cursor:pointer;">🗑 Delete</button>'
+            + '</div>'
+            + '</div>';
+        }).join('')
+      + '</div>';
+  }
+
+  window.togglePassView = function(btn, pass) {
+    var row = btn.parentElement;
+    var strong = row.querySelector('strong');
+    if (strong.textContent.includes('•')) {
+      strong.textContent = pass;
+      btn.textContent = '🙈 Hide';
+    } else {
+      strong.textContent = '•'.repeat(pass.length);
+      btn.textContent = '👁 Show';
+    }
+  };
+
+  window.openAddCityAdminModal = function(editIndex) {
+    var existing = document.getElementById('cityAdminModal');
+    if (existing) existing.remove();
+    var admins = getCityAdmins();
+    var editing = editIndex !== undefined ? admins[editIndex] : null;
+
+    var modal = document.createElement('div');
+    modal.id = 'cityAdminModal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;';
+    modal.innerHTML = '<div style="background:#fff;border-radius:20px;max-width:440px;width:100%;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.25);">'
+      + '<div style="background:linear-gradient(135deg,#4338ca,#6366f1);padding:20px 24px;">'
+      + '<h3 style="color:#fff;margin:0 0 2px;">' + (editing ? '✏️ City Admin Edit Karo' : '👑 Naya City Admin Banao') + '</h3>'
+      + '<p style="color:rgba(255,255,255,0.8);font-size:0.82em;margin:0;">City admin sirf apni city ka data manage kar sakta hai</p>'
+      + '</div>'
+      + '<div style="padding:22px 24px;">'
+      + '<div style="margin-bottom:12px;">'
+      + '<label style="display:block;font-size:0.75em;font-weight:700;color:#6b7280;margin-bottom:5px;text-transform:uppercase;">📍 City Name *</label>'
+      + '<input id="caCity" value="' + (editing ? escHtml(editing.city) : '') + '" placeholder="e.g. Jaipur, Delhi, Mumbai" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #e5e7eb;font-size:0.9em;outline:none;box-sizing:border-box;">'
+      + '</div>'
+      + '<div style="margin-bottom:12px;">'
+      + '<label style="display:block;font-size:0.75em;font-weight:700;color:#6b7280;margin-bottom:5px;text-transform:uppercase;">👤 Display Name</label>'
+      + '<input id="caName" value="' + (editing ? escHtml(editing.name||'') : '') + '" placeholder="e.g. Jaipur Admin" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #e5e7eb;font-size:0.9em;outline:none;box-sizing:border-box;">'
+      + '</div>'
+      + '<div style="margin-bottom:12px;">'
+      + '<label style="display:block;font-size:0.75em;font-weight:700;color:#6b7280;margin-bottom:5px;text-transform:uppercase;">🔑 Username *</label>'
+      + '<input id="caUser" value="' + (editing ? escHtml(editing.username) : '') + '" placeholder="e.g. jaipur_admin" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #e5e7eb;font-size:0.9em;outline:none;box-sizing:border-box;">'
+      + '</div>'
+      + '<div style="margin-bottom:16px;">'
+      + '<label style="display:block;font-size:0.75em;font-weight:700;color:#6b7280;margin-bottom:5px;text-transform:uppercase;">🔒 Password *</label>'
+      + '<input id="caPass" type="password" value="' + (editing ? escHtml(editing.password) : '') + '" placeholder="Strong password" style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #e5e7eb;font-size:0.9em;outline:none;box-sizing:border-box;">'
+      + '</div>'
+      + '<p id="caErr" style="font-size:0.82em;color:#dc2626;margin-bottom:10px;display:none;"></p>'
+      + '<div style="display:flex;gap:10px;">'
+      + '<button onclick="document.getElementById(\'cityAdminModal\').remove()" style="flex:1;padding:11px;background:#f3f4f6;color:#555;border:none;border-radius:10px;font-size:0.9em;cursor:pointer;font-weight:600;">Cancel</button>'
+      + '<button onclick="saveCityAdmin(' + (editing ? editIndex : 'undefined') + ')" style="flex:1;padding:11px;background:linear-gradient(90deg,#4338ca,#6366f1);color:#fff;border:none;border-radius:10px;font-size:0.9em;font-weight:700;cursor:pointer;">' + (editing ? '💾 Update' : '✅ Create Admin') + '</button>'
+      + '</div>'
+      + '</div></div>';
+    document.body.appendChild(modal);
+    document.getElementById('caCity').focus();
+  };
+
+  window.saveCityAdmin = function(editIndex) {
+    var city  = document.getElementById('caCity').value.trim();
+    var name  = document.getElementById('caName').value.trim();
+    var user  = document.getElementById('caUser').value.trim();
+    var pass  = document.getElementById('caPass').value;
+    var errEl = document.getElementById('caErr');
+
+    if (!city || !user || !pass) {
+      errEl.textContent = 'City, username aur password zaroori hain.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    var admins = getCityAdmins();
+
+    // Check duplicate username (excluding current edit)
+    var dupIdx = admins.findIndex(function(a, i){ return a.username === user && i !== editIndex; });
+    if (dupIdx !== -1) {
+      errEl.textContent = 'Yeh username already use ho raha hai.';
+      errEl.style.display = 'block';
+      return;
+    }
+
+    var adminObj = { city: city, name: name || city + ' Admin', username: user, password: pass, createdAt: new Date().toISOString() };
+
+    if (editIndex !== undefined && editIndex !== 'undefined') {
+      admins[editIndex] = adminObj;
+    } else {
+      admins.push(adminObj);
+    }
+
+    saveCityAdmins(admins);
+    document.getElementById('cityAdminModal').remove();
+    renderCityAdmins();
+
+    var toast = document.createElement('div');
+    toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#4338ca;color:#fff;padding:12px 22px;border-radius:12px;font-size:0.88em;font-weight:600;z-index:99999;';
+    toast.textContent = editIndex !== undefined && editIndex !== 'undefined' ? '✅ City admin updated!' : '✅ City admin "' + city + '" ban gaya!';
+    document.body.appendChild(toast);
+    setTimeout(function(){ if(toast.parentNode) toast.remove(); }, 3000);
+  };
+
+  window.editCityAdmin = function(idx) {
+    openAddCityAdminModal(idx);
+  };
+
+  window.deleteCityAdmin = function(idx) {
+    var admins = getCityAdmins();
+    var a = admins[idx];
+    if (!confirm('City admin "' + a.city + '" (' + a.username + ') delete karein?')) return;
+    admins.splice(idx, 1);
+    saveCityAdmins(admins);
+    renderCityAdmins();
+  };
+
   function renderStats() {
+    var users   = getUsers();
+    var workers = users.filter(function(u) { return u.userType === 'worker'; });
     var members = users.filter(function(u) { return u.userType !== 'worker'; });
     var verified = workers.filter(function(u) { return u.verificationStatus === 'verified'; });
     var pending  = workers.filter(function(u) { return u.verificationStatus !== 'verified'; });
@@ -1462,7 +1739,7 @@
       workerpay: '👷 Worker Payments', withdrawals: '🏦 Withdrawals',
       messages: '📩 Contact Messages', reviews: '⭐ Customer Reviews',
       workerreviews: '🌟 Worker Reviews', pricing: '💰 Labor Pricing',
-      reports: '🚩 User Reports'
+      reports: '🚩 User Reports', cityadmins: '👑 City Admin Management'
     };
     var titleEl = document.getElementById('topbarTitle');
     if (titleEl) titleEl.textContent = titles[tab] || '📊 Dashboard';
@@ -1658,6 +1935,23 @@
       document.getElementById('withdrawalsPanel').style.display = 'none';
       document.getElementById('reportsPanel').style.display = 'block';
       renderReports();
+    } else if (tab === 'cityadmins') {
+      document.getElementById('searchInput').style.display = 'none';
+      document.getElementById('userTableWrap').style.display = 'none';
+      document.getElementById('messagesTableWrap').style.display = 'none';
+      document.getElementById('reviewsTableWrap').style.display = 'none';
+      document.getElementById('workerreviewsTableWrap').style.display = 'none';
+      document.getElementById('newregTableWrap').style.display = 'none';
+      document.getElementById('pricingPanel').style.display = 'none';
+      document.getElementById('bookingsPanel').style.display = 'none';
+      document.getElementById('paymentsPanel').style.display = 'none';
+      document.getElementById('refundPanel').style.display = 'none';
+      document.getElementById('workerpayPanel').style.display = 'none';
+      document.getElementById('withdrawalsPanel').style.display = 'none';
+      document.getElementById('reportsPanel').style.display = 'none';
+      document.getElementById('analyticsPanel').style.display = 'none';
+      document.getElementById('cityAdminsPanel').style.display = 'block';
+      renderCityAdmins();
     } else {
       document.getElementById('searchInput').style.display = 'block';
       document.getElementById('userTableWrap').style.display = 'block';
@@ -1673,6 +1967,7 @@
       document.getElementById('refundPanel').style.display = 'none';
       document.getElementById('reportsPanel').style.display = 'none';
       document.getElementById('analyticsPanel').style.display = 'block';
+      document.getElementById('cityAdminsPanel').style.display = 'none';
       renderTable();
     }
   }
@@ -3275,6 +3570,7 @@
   }
 </script>
 <script src="offline.js"></script>
+<script src="pwa.js"></script>
 </body>
 </html>
 

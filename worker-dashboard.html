@@ -2,6 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#138808">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="BharLab">
+  <link rel="apple-touch-icon" href="images/logo.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Worker Dashboard - BharLab</title>
   <style>
@@ -329,6 +335,11 @@
       .sidebar-toggle { display: flex; }
       .stats-grid { grid-template-columns: repeat(2,1fr); }
       .doc-info-form { grid-template-columns: 1fr; }
+
+    @keyframes radiusPulse {
+      0%,100% { transform: scale(1); opacity: 0.6; }
+      50%      { transform: scale(1.18); opacity: 0.25; }
+    }
       .profile-hero { flex-direction: column; align-items: center; text-align: center; }
       .profile-meta { justify-content: center; }
     }
@@ -355,6 +366,7 @@
       <button class="sb-btn" onclick="showSection('hirings',this)"><span class="sb-icon">💼</span> My Hirings <span class="sb-badge hidden" id="sbHiringBadge">0</span></button>
       <button class="sb-btn" onclick="showSection('earnings',this)"><span class="sb-icon">📊</span> Earnings</button>
       <button class="sb-btn" onclick="showSection('reviews',this)"><span class="sb-icon">⭐</span> My Reviews</button>
+      <button class="sb-btn" onclick="showSection('portfolio',this)"><span class="sb-icon">🖼️</span> Portfolio</button>
       <div class="sidebar-section-label">Account</div>
       <button class="sb-btn" onclick="showSection('availability',this)"><span class="sb-icon">🟢</span> Availability</button>
       <button class="sb-btn" onclick="showSection('documents',this)"><span class="sb-icon">📄</span> Documents</button>
@@ -537,6 +549,36 @@
       </div>
     </div>
 
+    <!-- PORTFOLIO -->
+    <div class="content-section" id="section-portfolio">
+      <div class="section-card">
+        <h3 style="justify-content:space-between;">
+          <span>🖼️ Mera Portfolio</span>
+          <label style="background:linear-gradient(90deg,#FF9933,#FF7A00);color:#fff;padding:7px 16px;border-radius:8px;font-size:0.8em;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+            📷 Photo Add Karo
+            <input type="file" id="portfolioFileInput" accept="image/*" multiple style="display:none;" onchange="handlePortfolioUpload(this)">
+          </label>
+        </h3>
+        <p style="font-size:0.82em;color:#888;margin-bottom:16px;">Apne kaam ki photos upload karo — carpenter, painter, electrician sab ke liye useful. Max 10 photos, 2MB each.</p>
+        <div id="portfolioGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;"></div>
+        <div id="portfolioEmpty" style="text-align:center;padding:32px 16px;display:none;">
+          <div style="font-size:2.5rem;margin-bottom:10px;">📷</div>
+          <p style="color:#aaa;font-size:0.88em;">Abhi koi photo nahi hai.<br>Apne kaam ki photos add karo!</p>
+        </div>
+      </div>
+
+      <!-- Add/Edit Photo Modal trigger area -->
+      <div id="portfolioLightbox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:99999;align-items:center;justify-content:center;flex-direction:column;gap:16px;">
+        <button onclick="closeLightbox()" style="position:absolute;top:16px;right:16px;background:rgba(255,255,255,0.15);border:none;color:#fff;width:40px;height:40px;border-radius:50%;font-size:1.3em;cursor:pointer;">✕</button>
+        <img id="lightboxImg" src="" style="max-width:90vw;max-height:75vh;border-radius:12px;object-fit:contain;">
+        <div id="lightboxCaption" style="color:#fff;font-size:0.9em;max-width:400px;text-align:center;"></div>
+        <div style="display:flex;gap:10px;">
+          <button id="lightboxEditBtn" style="background:#fff;color:#1F2937;border:none;padding:9px 20px;border-radius:10px;font-weight:700;cursor:pointer;font-size:0.88em;">✏️ Caption Edit</button>
+          <button id="lightboxDeleteBtn" style="background:#ef4444;color:#fff;border:none;padding:9px 20px;border-radius:10px;font-weight:700;cursor:pointer;font-size:0.88em;">🗑 Delete</button>
+        </div>
+      </div>
+    </div>
+
     <!-- AVAILABILITY -->
     <div class="content-section" id="section-availability">
       <div class="section-card">
@@ -546,6 +588,42 @@
           <button class="avail-btn" id="btnWorking" onclick="setAvailability('working')">⏳ Working</button>
           <button class="avail-btn" id="btnNotAvail" onclick="setAvailability('not_available')">❌ Not Available</button>
         </div>
+      </div>
+
+      <!-- Service Radius -->
+      <div class="section-card">
+        <h3 style="margin-bottom:4px;">📍 Service Radius</h3>
+        <p style="font-size:0.82em;color:#888;margin-bottom:18px;">Aap kitne km tak kaam karne jaate hain? Employers ko dikhega.</p>
+
+        <div style="margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <label style="font-size:0.82em;font-weight:700;color:#6b7280;">Radius:</label>
+            <span id="radiusDisplay" style="font-size:1.1rem;font-weight:800;color:#FF7A00;">5 km</span>
+          </div>
+          <input type="range" id="serviceRadiusSlider" min="1" max="50" value="5" step="1"
+            style="width:100%;accent-color:#FF7A00;cursor:pointer;"
+            oninput="document.getElementById('radiusDisplay').textContent=this.value+' km'">
+          <div style="display:flex;justify-content:space-between;font-size:0.72em;color:#aaa;margin-top:4px;">
+            <span>1 km</span><span>25 km</span><span>50 km</span>
+          </div>
+        </div>
+
+        <!-- Visual radius indicator -->
+        <div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:12px;padding:14px 16px;margin-bottom:16px;display:flex;align-items:center;gap:14px;">
+          <div style="position:relative;width:64px;height:64px;flex-shrink:0;">
+            <div style="position:absolute;inset:0;border-radius:50%;background:rgba(19,136,8,0.12);border:2px solid #138808;display:flex;align-items:center;justify-content:center;">
+              <div style="width:10px;height:10px;border-radius:50%;background:#138808;"></div>
+            </div>
+            <div id="radiusRing" style="position:absolute;inset:-8px;border-radius:50%;border:2px dashed #22c55e;opacity:0.6;animation:radiusPulse 2s ease-in-out infinite;"></div>
+          </div>
+          <div>
+            <div style="font-weight:700;color:#166534;font-size:0.9em;" id="radiusSummary">Aap 5 km tak jaate hain</div>
+            <div style="font-size:0.78em;color:#6b7280;margin-top:3px;" id="radiusNote">Nearby employers aapko search results mein dekhenge</div>
+          </div>
+        </div>
+
+        <button onclick="saveServiceRadius()" style="background:linear-gradient(90deg,#FF9933,#FF7A00);color:#fff;border:none;padding:10px 24px;border-radius:10px;font-weight:700;font-size:0.9em;cursor:pointer;width:100%;">💾 Radius Save Karo</button>
+        <div id="radiusSaveMsg" style="font-size:0.82em;text-align:center;margin-top:8px;"></div>
       </div>
     </div>
 
@@ -681,7 +759,7 @@
 
     var titles = {
       overview: '🏠 Overview', hirings: '💼 My Hirings', reviews: '⭐ My Reviews',
-      earnings: '📊 Earnings',
+      earnings: '📊 Earnings', portfolio: '🖼️ Portfolio',
       availability: '🟢 Availability', documents: '📄 Documents',
       wallet: '💰 Wallet & Refer', password: '🔒 Password'
     };
@@ -695,6 +773,8 @@
     if (name === 'hirings' && currentWorker) loadMyHirings(currentWorker.phone);
     if (name === 'reviews' && currentWorker) loadMyReviews(currentWorker.phone);
     if (name === 'earnings' && currentWorker) loadEarnings();
+    if (name === 'portfolio' && currentWorker) loadPortfolio();
+    if (name === 'availability' && currentWorker) loadServiceRadius();
   };
 
   function showDashboard(worker) {
@@ -758,6 +838,8 @@
 
     var avail = freshUser.availability || 'available';
     updateAvailUI(avail);
+    // Load service radius
+    setTimeout(loadServiceRadius, 100);
 
     // Auto-generate referral code for legacy users
     if (userIndex !== -1 && !freshUser.referralCode && freshUser.phone) {
@@ -1048,6 +1130,55 @@
     saveUsers(users);
     updateAvailUI(status);
   }
+
+  // ── Service Radius ────────────────────────────────────────────────────────
+
+  function loadServiceRadius() {
+    if (!currentWorker) return;
+    var users = getUsers();
+    var u = users.find(function(x){ return x.phone === currentWorker.phone; });
+    var radius = (u && u.serviceRadius) ? u.serviceRadius : 5;
+    var slider = document.getElementById('serviceRadiusSlider');
+    if (slider) {
+      slider.value = radius;
+      updateRadiusUI(radius);
+    }
+  }
+
+  function updateRadiusUI(km) {
+    var disp    = document.getElementById('radiusDisplay');
+    var summary = document.getElementById('radiusSummary');
+    var note    = document.getElementById('radiusNote');
+    if (disp)    disp.textContent    = km + ' km';
+    if (summary) summary.textContent = 'Aap ' + km + ' km tak jaate hain';
+    if (note) {
+      var desc = km <= 5  ? 'Sirf aas-paas ke employers'
+               : km <= 15 ? 'Nearby city/area ke employers'
+               : km <= 30 ? 'Poore city ke employers'
+               :             'Aas-paas ke sheher bhi';
+      note.textContent = desc + ' aapko search results mein dekhenge';
+    }
+  }
+
+  window.saveServiceRadius = function() {
+    if (!currentWorker) return;
+    var slider = document.getElementById('serviceRadiusSlider');
+    var km = parseInt(slider ? slider.value : 5) || 5;
+    var users = getUsers();
+    var idx = users.findIndex(function(u){ return u.phone === currentWorker.phone; });
+    if (idx !== -1) {
+      users[idx].serviceRadius = km;
+      currentWorker.serviceRadius = km;
+      saveUsers(users);
+    }
+    var msg = document.getElementById('radiusSaveMsg');
+    if (msg) {
+      msg.textContent = '✅ ' + km + ' km radius save ho gaya!';
+      msg.style.color = '#16a34a';
+      setTimeout(function(){ msg.textContent = ''; }, 2500);
+    }
+    updateRadiusUI(km);
+  };
 
   function uploadImage(type, input) {
     if (!input.files || !input.files[0]) return;
@@ -1468,6 +1599,7 @@
           + (b.problemDetails ? '<div style="margin-top:4px;"><span style="color:#f59e0b;font-weight:600;">📝 Problem:</span> ' + esc(b.problemDetails) + '</div>' : '')
           + '</div>' : '')
         + (b.employerPhone ? '<a href="tel:' + esc(b.employerPhone) + '" style="display:inline-block;background:#138808;color:#fff;padding:7px 16px;border-radius:8px;font-size:0.82em;font-weight:700;text-decoration:none;">📞 Employer ko Call Karo</a>' : '')
+        + (b.employerPhone ? ' <a href="https://wa.me/91' + (b.employerPhone||'').replace(/\D/g,'').slice(-10) + '?text=' + encodeURIComponent('Namaste! BharLab pe aapki booking accept kar li hai. Kab aana hai?') + '" target="_blank" rel="noopener" style="display:inline-block;background:#25D366;color:#fff;padding:7px 16px;border-radius:8px;font-size:0.82em;font-weight:700;text-decoration:none;margin-left:6px;">💬 WhatsApp</a>' : '')
         + ((bStatus === 'accepted' || bStatus === 'work_started') && b.employerPhone ? ' <button onclick="openChat(' + b.id + ', \'' + esc(b.employerPhone) + '\', \'' + esc(b.employerName) + '\', \'worker\')" style="background:#4b3fa0;color:#fff;border:none;padding:7px 16px;border-radius:8px;font-size:0.82em;font-weight:700;cursor:pointer;margin-left:6px;">💬 Chat</button>' : '')
         + (bStatus === 'pending' && isActive
             ? ' <button onclick="acceptBooking(' + b.id + ')" style="background:#22c55e;color:#fff;border:none;padding:7px 16px;border-radius:8px;font-size:0.82em;font-weight:700;cursor:pointer;margin-left:6px;">✅ Accept</button>'
@@ -1620,6 +1752,115 @@
     }
   }
 
+  // ─── PORTFOLIO SYSTEM ─────────────────────────────────────────────────────
+
+  function getPortfolio() {
+    if (!currentWorker) return [];
+    var all = JSON.parse(localStorage.getItem('bharlabPortfolios') || '{}');
+    return all[currentWorker.phone] || [];
+  }
+
+  function savePortfolio(items) {
+    var all = JSON.parse(localStorage.getItem('bharlabPortfolios') || '{}');
+    all[currentWorker.phone] = items;
+    localStorage.setItem('bharlabPortfolios', JSON.stringify(all));
+  }
+
+  function loadPortfolio() {
+    var items = getPortfolio();
+    var grid  = document.getElementById('portfolioGrid');
+    var empty = document.getElementById('portfolioEmpty');
+    if (!grid) return;
+
+    if (items.length === 0) {
+      grid.innerHTML = '';
+      if (empty) empty.style.display = 'block';
+      return;
+    }
+    if (empty) empty.style.display = 'none';
+
+    grid.innerHTML = items.map(function(item, i) {
+      return '<div style="position:relative;border-radius:12px;overflow:hidden;aspect-ratio:1;background:#f1f5f9;cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,0.1);" onclick="openLightbox(' + i + ')">'
+        + '<img src="' + item.img + '" style="width:100%;height:100%;object-fit:cover;" loading="lazy">'
+        + (item.caption ? '<div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.65));padding:8px 8px 6px;font-size:0.72em;color:#fff;font-weight:600;line-height:1.3;">' + esc(item.caption) + '</div>' : '')
+        + '<div style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,0.45);color:#fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:0.75em;">🔍</div>'
+        + '</div>';
+    }).join('');
+  }
+
+  window.handlePortfolioUpload = function(input) {
+    var files = Array.from(input.files);
+    if (!files.length) return;
+    var items = getPortfolio();
+    if (items.length + files.length > 10) {
+      showToast('Maximum 10 photos allowed. Pehle kuch delete karo.', 'error');
+      input.value = '';
+      return;
+    }
+    var processed = 0;
+    files.forEach(function(file) {
+      if (file.size > 2 * 1024 * 1024) {
+        showToast(file.name + ' 2MB se bada hai — skip kiya.', 'error');
+        processed++;
+        if (processed === files.length) { loadPortfolio(); input.value = ''; }
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        items.push({ img: e.target.result, caption: '', addedAt: new Date().toISOString() });
+        processed++;
+        if (processed === files.length) {
+          savePortfolio(items);
+          loadPortfolio();
+          input.value = '';
+          showToast('✅ ' + files.length + ' photo' + (files.length > 1 ? 's' : '') + ' add ho gaye!', 'success');
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  var _lightboxIdx = -1;
+
+  window.openLightbox = function(idx) {
+    var items = getPortfolio();
+    if (!items[idx]) return;
+    _lightboxIdx = idx;
+    var lb = document.getElementById('portfolioLightbox');
+    document.getElementById('lightboxImg').src = items[idx].img;
+    document.getElementById('lightboxCaption').textContent = items[idx].caption || '';
+    lb.style.display = 'flex';
+
+    document.getElementById('lightboxEditBtn').onclick = function() {
+      var newCap = prompt('Caption likhein (optional):', items[idx].caption || '');
+      if (newCap === null) return;
+      items[idx].caption = newCap.trim();
+      savePortfolio(items);
+      document.getElementById('lightboxCaption').textContent = items[idx].caption;
+      loadPortfolio();
+    };
+    document.getElementById('lightboxDeleteBtn').onclick = function() {
+      if (!confirm('Yeh photo delete karein?')) return;
+      items.splice(idx, 1);
+      savePortfolio(items);
+      closeLightbox();
+      loadPortfolio();
+      showToast('Photo delete ho gaya.', 'info');
+    };
+  };
+
+  window.closeLightbox = function() {
+    var lb = document.getElementById('portfolioLightbox');
+    if (lb) lb.style.display = 'none';
+    _lightboxIdx = -1;
+  };
+
+  // Close lightbox on backdrop click
+  document.addEventListener('click', function(e) {
+    var lb = document.getElementById('portfolioLightbox');
+    if (lb && e.target === lb) closeLightbox();
+  });
+
   // ─── NOTIFICATION SYSTEM ───────────────────────────────────────────────────
 
   function getMyNotifications(workerPhone) {
@@ -1691,6 +1932,7 @@
         + '<span style="background:#ede9fe;color:#6c63ff;padding:3px 10px;border-radius:20px;font-size:0.75em;font-weight:700;">' + payInfo + '</span>'
         + '</div>'
         + (n.employerPhone ? '<a href="tel:' + esc(n.employerPhone) + '" style="font-size:0.78em;color:#138808;font-weight:600;text-decoration:none;">📞 ' + esc(n.employerPhone) + '</a>' : '')
+        + (n.employerPhone ? ' <a href="https://wa.me/91' + (n.employerPhone||'').replace(/\D/g,'').slice(-10) + '?text=' + encodeURIComponent('Namaste! BharLab pe aapki booking mili. Kab aana hai?') + '" target="_blank" rel="noopener" style="font-size:0.78em;color:#25D366;font-weight:700;text-decoration:none;margin-left:8px;">💬 WA</a>' : '')
         + actionBtns
         + '<div class="notif-item-time">' + timeStr + '</div>'
         + '</div>';
@@ -1980,5 +2222,6 @@
     }, 1000);
   })();
 </script>
+<script src="pwa.js"></script>
 </body>
 </html>
