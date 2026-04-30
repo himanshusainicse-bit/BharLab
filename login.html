@@ -306,6 +306,22 @@
   <script type="module" src="db.js"></script>
   <script src="auth.js?v=34"></script>
   <script type="module">
+    // Firestore se users sync karo (naye device ke liye)
+    async function syncUsersFromFirestore() {
+      if (window.DB_getUsers) {
+        try {
+          const fsUsers = await window.DB_getUsers();
+          if (fsUsers && fsUsers.length > 0) {
+            localStorage.setItem('bharlabUsers', JSON.stringify(fsUsers));
+            console.log('✅ Users synced from Firestore:', fsUsers.length);
+          }
+        } catch(e) {
+          console.warn('Firestore sync failed:', e.message);
+        }
+      }
+    }
+    setTimeout(syncUsersFromFirestore, 500);
+
     import firebaseConfig from './firebase-config.js';
     let auth = null, googleProvider = null;
     if (firebaseConfig.apiKey !== "YOUR_API_KEY" && window.firebase) {

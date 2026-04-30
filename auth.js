@@ -646,7 +646,8 @@
       const formData = new FormData(loginForm);
       const emailOrPhone = String(formData.get('email') || '').trim().toLowerCase();
       const password = String(formData.get('password') || '');
-      const isWorkerLoginPage = window.location.pathname.toLowerCase().endsWith('worker-login.html');
+      const currentPath = window.location.pathname.toLowerCase();
+      const isWorkerLoginPage = currentPath.endsWith('worker-login.html') || currentPath.includes('worker-login');
 
       clearAllFieldErrors(loginForm);
       hideMessage('loginError');
@@ -662,10 +663,14 @@
         showError('loginError', '❌ Password daalo.');
         return;
       }
+
+      // Also check login_type hidden field as fallback
+      const loginType = String(formData.get('login_type') || '');
+      const isWorkerLogin = isWorkerLoginPage || loginType === 'worker';
       
       const user = getUsers().find(function (savedUser) {
         if (savedUser.password !== password) return false;
-        if (isWorkerLoginPage && savedUser.userType !== 'worker') return false;
+        if (isWorkerLogin && savedUser.userType !== 'worker') return false;
         // email ya phone se match karo
         var savedEmail = String(savedUser.email || '').trim().toLowerCase();
         var savedPhone = String(savedUser.phone || '').trim();
@@ -684,7 +689,7 @@
           showError('loginError', '❌ Password galat hai. Forgot Password se reset karein.');
         } else {
           setFieldError(loginForm.querySelector('[name="email"]'), '❌ Ye account registered nahi hai.');
-          showError('loginError', isWorkerLoginPage
+          showError('loginError', isWorkerLogin
             ? '❌ Worker account nahi mila. Pehle worker register karein.'
             : '❌ Account nahi mila. Pehle sign up karein.');
         }
@@ -692,14 +697,14 @@
       }
 
       // Main login page pe worker ko block karo
-      if (!isWorkerLoginPage && user.userType === 'worker') {
+      if (!isWorkerLogin && user.userType === 'worker') {
         setFieldError(loginForm.querySelector('[name="email"]'), '⚠️ Worker account — Worker Login use karein.');
         showError('loginError', '⚠️ Worker account hai. Kripya Worker Login page se login karein.');
         return;
       }
 
       setSession(user);
-      if (isWorkerLoginPage) {
+      if (isWorkerLogin) {
         goToWorkerHome(user, true); // login - dashboard pe bhejo
         return;
       }
