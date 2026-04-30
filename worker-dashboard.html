@@ -712,7 +712,7 @@
 
   // Check if logged in, otherwise redirect to worker-login.html
   function initDashboard() {
-    var savedPhone = sessionStorage.getItem('workerPhone');
+    var savedPhone = localStorage.getItem('workerPhone');
     console.log('Worker Dashboard Init - savedPhone:', savedPhone);
     
     if (!savedPhone) {
@@ -728,7 +728,7 @@
     console.log('Worker found:', w ? w.fullName : 'NOT FOUND');
     
     if (!w) {
-      sessionStorage.removeItem('workerPhone');
+      localStorage.removeItem('workerPhone');
       window.location.href = 'worker-login.html';
       return;
     }    
@@ -744,7 +744,7 @@
   }
 
   function workerLogout() {
-    sessionStorage.removeItem('workerPhone');
+    localStorage.removeItem('workerPhone');
     location.reload();
   }
 
@@ -2179,7 +2179,7 @@
 <script>
   // ── Worker Onboarding ─────────────────────────────────────────────────────
   (function() {
-    var phone = sessionStorage.getItem('workerPhone');
+    var phone = localStorage.getItem('workerPhone');
     if (!phone) return;
     var users = JSON.parse(localStorage.getItem('bharlabUsers') || '[]');
     var u = users.find(function(x){ return x.phone === phone; });
@@ -2223,5 +2223,6 @@
   })();
 </script>
 <script src="pwa.js"></script>
+<script type="module" src="db.js"></script>
 </body>
 </html>

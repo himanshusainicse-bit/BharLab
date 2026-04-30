@@ -303,6 +303,7 @@
     </div>
   </div>
 
+  <script type="module" src="db.js"></script>
   <script src="auth.js?v=34"></script>
   <script type="module">
     import firebaseConfig from './firebase-config.js';
@@ -344,8 +345,22 @@
       }
       if (!/^[6-9]\d{9}$/.test(phone)) { showError('❌ Valid Indian mobile number daalo (10 digit, 6-9 se shuru).'); document.getElementById('otpPhone').style.borderColor = '#ef4444'; return; }
       document.getElementById('otpPhone').style.borderColor = '';
+
+      // OTP server available hai ya nahi check karo
+      var OTP_SERVER = (function() {
+        // Agar localhost pe ho toh local server, warna unavailable
+        return window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+          ? 'http://localhost:3001'
+          : null;
+      })();
+
+      if (!OTP_SERVER) {
+        showError('⚠️ Phone OTP abhi available nahi hai. Kripya Password se login karein.');
+        return;
+      }
+
       var btn = this; btn.textContent = '⏳ Sending...'; btn.disabled = true;
-      fetch('http://localhost:3001/send-otp', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({phone}) })
+      fetch(OTP_SERVER + '/send-otp', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({phone}) })
         .then(r=>r.json()).then(data => {
           if (data.success) { otpSentPhone = phone; document.getElementById('otpStep1').style.display='none'; document.getElementById('otpStep2').style.display='block'; }
           else showError('❌ ' + (data.message||'OTP send nahi hua.'));
@@ -361,7 +376,10 @@
         return;
       }
       document.getElementById('otpCode').style.borderColor = '';
-      fetch('http://localhost:3001/verify-otp', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({phone:otpSentPhone,otp:code}) })
+      var OTP_SERVER2 = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+        ? 'http://localhost:3001' : null;
+      if (!OTP_SERVER2) { showError('⚠️ OTP verification available nahi hai. Password se login karein.'); return; }
+      fetch(OTP_SERVER2 + '/verify-otp', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({phone:otpSentPhone,otp:code}) })
         .then(r=>r.json()).then(data => {
           if (!data.success) { showError('❌ '+(data.message||'OTP galat hai.')); return; }
           var users = JSON.parse(localStorage.getItem('bharlabUsers')||'[]');

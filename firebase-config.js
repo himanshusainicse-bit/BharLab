@@ -1,11 +1,10 @@
 const firebaseConfig = {
-  apiKey: "AIzaSyC6ubMqVs7FIdFyQ0W9-Y4dGf0u9BTC7do",
-  authDomain: "bharlab.firebaseapp.com",
-  projectId: "bharlab",
-  storageBucket: "bharlab.firebasestorage.app",
-  messagingSenderId: "401845174064",
-  appId: "1:401845174064:web:dc075d991eacd26ac1d2f5",
-  measurementId: "G-X1LTV23YQT"
+  apiKey: "AIzaSyDhCrzmZFikb6OloDhFtkOgFBY9I45dCAw",
+  authDomain: "bharlab-dce90.firebaseapp.com",
+  projectId: "bharlab-dce90",
+  storageBucket: "bharlab-dce90.firebasestorage.app",
+  messagingSenderId: "595396729339",
+  appId: "1:595396729339:web:7a531c3a3c7b40f8dfd35e"
 };
 
 export default firebaseConfig;

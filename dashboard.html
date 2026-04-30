@@ -454,6 +454,26 @@
       });
       localStorage.setItem('bharlabNotifications', JSON.stringify(notifications));
 
+      // WhatsApp message worker ko bhejo (free)
+      (function() {
+        var wPhone = String(phone || '').replace(/\D/g, '').slice(-10);
+        if (!wPhone || wPhone.length < 10) return;
+        var wDate = new Date(date).toLocaleDateString('en-IN', {day:'numeric', month:'long', year:'numeric'});
+        var dur2 = duration == 1 ? '1 Din' : duration == 7 ? '1 Hafta (7 Din)' : duration == 30 ? '1 Mahina (30 Din)' : duration + ' Din';
+        var msg = '🔄 *BharLab - Dobara Hire Kiya Gaya!*\n\n'
+          + '👤 *Employer:* ' + session.fullName + '\n'
+          + (session.phone ? '📞 *Contact:* ' + session.phone + '\n' : '')
+          + '\n📅 *Kaam Ki Date:* ' + wDate
+          + '\n⏱️ *Duration:* ' + dur2
+          + '\n💳 *Payment:* Cash on Hand'
+          + (address ? '\n🏠 *Address:* ' + address : (city ? '\n📍 *City:* ' + city : ''))
+          + '\n\n✅ BharLab app mein login karke Accept ya Reject karein.\n'
+          + '🔗 bharlab.in/worker-login.html';
+        setTimeout(function() {
+          window.open('https://wa.me/91' + wPhone + '?text=' + encodeURIComponent(msg), '_blank');
+        }, 1500);
+      })();
+
       document.getElementById('reHireModal').remove();
       loadPastHirings();
 
@@ -1455,5 +1475,6 @@
   })();
 </script>
 <script src="pwa.js"></script>
+<script type="module" src="db.js"></script>
 </body>
 </html>

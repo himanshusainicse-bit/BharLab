@@ -83,6 +83,15 @@
 
   function saveUsers(users) {
     localStorage.setItem(usersKey, JSON.stringify(users));
+    // Firestore sync — async, non-blocking
+    if (window.DB_saveUser) {
+      users.forEach(function(u) {
+        if (u.phone && u._dirty) {
+          window.DB_saveUser(u);
+          delete u._dirty;
+        }
+      });
+    }
   }
 
   function setSession(user) {
@@ -98,9 +107,9 @@
   }
 
   function goToWorkerHome(user, skipLogin) {
-    // Set worker phone in sessionStorage for worker-dashboard.html
+    // Set worker phone in localStorage for worker-dashboard.html (persistent across tabs/refreshes)
     if (user && user.phone) {
-      sessionStorage.setItem('workerPhone', user.phone);
+      localStorage.setItem('workerPhone', user.phone);
     }
     if (skipLogin) {
       window.location.assign('worker-dashboard.html');
@@ -603,6 +612,13 @@
 
       saveUsers(users);
       setSession(user);
+
+      // Firestore mein bhi save karo (async)
+      if (window.DB_saveUser) {
+        window.DB_saveUser(user).then(function() {
+          console.log('✅ User saved to Firestore:', user.phone);
+        });
+      }
 
       // Image files temporarily attach karo Telegram ke liye (localStorage mein save nahi hongi)
       user._profileImageFile = profileImageFile || null;
@@ -1953,11 +1969,19 @@
     });
     localStorage.setItem('bharlabBookings', JSON.stringify(bookings));
 
+    // Firestore mein bhi save karo (async)
+    if (window.DB_saveBooking) {
+      window.DB_saveBooking(bookings[0]);
+    }
+
     // Worker ko notification create karo
     createWorkerNotification(bookings[0]);
 
     // Telegram notification
     sendBookingTelegram(bookings[0]);
+
+    // WhatsApp message worker ko bhejo (free)
+    sendWhatsAppToWorker(bookings[0]);
   }
 
   function sendBookingTelegram(b) {
@@ -2019,6 +2043,39 @@
     }
   }
 
+  function sendWhatsAppToWorker(b) {
+    var workerPhone = String(b.workerPhone || '').replace(/\D/g, '').slice(-10);
+    if (!workerPhone || workerPhone.length < 10) return;
+
+    var empName   = b.employerName || 'Employer';
+    var empPhone  = b.employerPhone || '';
+    var workDate  = b.workDate
+      ? new Date(b.workDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
+      : '—';
+    var duration  = b.duration == 1 ? '1 Din' : b.duration == 7 ? '1 Hafta (7 Din)' : b.duration == 30 ? '1 Mahina (30 Din)' : (b.duration || 1) + ' Din';
+    var method    = b.paymentMethod === 'online' ? 'Online (UPI) ₹' + (b.advanceAmt || 0) + ' advance' : 'Cash on Hand';
+    var city      = b.city ? '\n📍 City: ' + b.city : '';
+    var address   = b.address ? '\n🏠 Address: ' + b.address : '';
+    var workInfo  = b.workDetails ? '\n🔧 Kaam: ' + b.workDetails : '';
+
+    var msg = '🎉 *BharLab - Aapko Hire Kiya Gaya!*\n\n'
+      + '👤 *Employer:* ' + empName + '\n'
+      + (empPhone ? '📞 *Contact:* ' + empPhone + '\n' : '')
+      + '\n📅 *Kaam Ki Date:* ' + workDate
+      + '\n⏱️ *Duration:* ' + duration
+      + '\n💳 *Payment:* ' + method
+      + city + address + workInfo
+      + '\n\n✅ BharLab app mein login karke Accept ya Reject karein.\n'
+      + '🔗 bharlab.in/worker-login.html';
+
+    var waUrl = 'https://wa.me/91' + workerPhone + '?text=' + encodeURIComponent(msg);
+
+    // Small delay taaki booking confirmation pehle dikhe
+    setTimeout(function () {
+      window.open(waUrl, '_blank');
+    }, 1500);
+  }
+
   function createWorkerNotification(booking) {
     var notifications = JSON.parse(localStorage.getItem('bharlabNotifications') || '[]');
     var session = JSON.parse(localStorage.getItem('bharlabSession') || 'null');
@@ -2041,6 +2098,11 @@
       createdAt: new Date().toISOString()
     });
     localStorage.setItem('bharlabNotifications', JSON.stringify(notifications));
+
+    // Firestore mein bhi save karo (async)
+    if (window.DB_saveNotification) {
+      window.DB_saveNotification(notifications[0]);
+    }
   }
 
   function pgShowPaymentScanner(phone, name, date, duration, amt, discount, originalAmt, userIndex) {

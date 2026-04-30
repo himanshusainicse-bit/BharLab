@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Firestore test - BharLab</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; padding: 40px; background: #f8fafc; }
+    .container { max-width: 800px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+    h1 { color: #138808; margin-bottom: 10px; }
+    .status { padding: 12px 16px; border-radius: 10px; margin: 16px 0; font-weight: 600; }
+    .success { background: #dcfce7; color: #166534; }
+    .error   { background: #fee2e2; color: #dc2626; }
+    .info    { background: #dbeafe; color: #1e40af; }
+    button { padding: 12px 24px; background: linear-gradient(135deg,#138808,#22c55e); color:#fff; border:none; border-radius:10px; font-weight:700; cursor:pointer; margin:8px 8px 8px 0; }
+    .log { background:#1e293b; color:#e2e8f0; padding:16px; border-radius:10px; font-family:'Courier New',monospace; font-size:0.85em; max-height:400px; overflow-y:auto; margin-top:20px; min-height: 60px; }
+    .log div { margin: 4px 0; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>🔥 Firestore Connection Test</h1>
+  <p>BharLab Firebase integration test page</p>
+  <div id="status" class="status info">⏳ Loading Firestore...</div>
+  <h3>Actions:</h3>
+  <button onclick="testConnection()">Test Connection</button>
+  <button onclick="migrateData()">Migrate localStorage → Firestore</button>
+  <button onclick="testSaveUser()">Test Save User</button>
+  <button onclick="testGetUsers()">Test Get Users</button>
+  <button onclick="document.getElementById('log').innerHTML=''">Clear Log</button>
+  <div id="log" class="log"></div>
+</div>
+
+<script type="module">
+  import './db.js';
+
+  function log(msg, type) {
+    const el = document.getElementById('log');
+    const time = new Date().toLocaleTimeString();
+    const color = type === 'success' ? '#22c55e' : type === 'error' ? '#ef4444' : '#94a3b8';
+    el.innerHTML += '<div style="color:' + color + '">[' + time + '] ' + msg + '</div>';
+    el.scrollTop = el.scrollHeight;
+  }
+
+  window.testConnection = async function() {
+    log('Testing Firestore connection...', 'info');
+    try {
+      const users = await window.DB_getUsers();
+      log('✅ Connection successful! Found ' + users.length + ' users in Firestore', 'success');
+      document.getElementById('status').className = 'status success';
+      document.getElementById('status').textContent = '✅ Firestore connected successfully';
+    } catch(e) {
+      log('❌ Connection failed: ' + e.message, 'error');
+      document.getElementById('status').className = 'status error';
+      document.getElementById('status').textContent = '❌ Failed: ' + e.message;
+    }
+  };
+
+  window.testSaveUser = async function() {
+    log('Saving test user to Firestore...', 'info');
+    try {
+      await window.DB_saveUser({
+        fullName: 'Test User',
+        phone: '9999999999',
+        email: 'test@bharlab.in',
+        userType: 'member',
+        password: 'test123',
+        createdAt: new Date().toISOString()
+      });
+      log('✅ Test user saved! Firebase Console mein refresh karo — users collection dikhegi', 'success');
+    } catch(e) {
+      log('❌ Save failed: ' + e.message, 'error');
+    }
+  };
+
+  window.testGetUsers = async function() {
+    log('Fetching users...', 'info');
+    try {
+      const users = await window.DB_getUsers();
+      log('✅ Found ' + users.length + ' users', 'success');
+      users.slice(0, 5).forEach(function(u) {
+        log('  • ' + u.fullName + ' (' + u.phone + ') - ' + u.userType, 'info');
+      });
+    } catch(e) {
+      log('❌ Fetch failed: ' + e.message, 'error');
+    }
+  };
+
+  window.migrateData = async function() {
+    log('🔄 Migration shuru...', 'info');
+    try {
+      const count = await window.DB_migrate();
+      log('✅ Migration complete — ' + count + ' records migrated to Firestore', 'success');
+    } catch(e) {
+      log('❌ Migration failed: ' + e.message, 'error');
+    }
+  };
+
+  // Auto test on load
+  setTimeout(function() {
+    log('🚀 Page ready — Test Connection click karo', 'success');
+    testConnection();
+  }, 1500);
+</script>
+</body>
+</html>
