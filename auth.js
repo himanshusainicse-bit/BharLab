@@ -342,7 +342,11 @@
   if (signupForm) {
     const params = new URLSearchParams(window.location.search);
     const presetUserType = params.get('user_type');
-    const isWorkerRegisterPage = window.location.pathname.toLowerCase().endsWith('worker-register.html');
+    const currentPath = window.location.pathname.toLowerCase();
+    const isWorkerRegisterPage = currentPath.includes('worker-register');
+    // user_type hidden field se bhi check karo
+    const formUserType = (signupForm.querySelector('[name="user_type"]') || {}).value || '';
+    const isWorkerSignupForm = isWorkerRegisterPage || presetUserType === 'worker' || formUserType === 'worker';
     const signupKicker = document.getElementById('signupKicker');
     const signupTitle = document.getElementById('signupTitle');
     const signupDescription = document.getElementById('signupDescription');
@@ -385,7 +389,9 @@
         : workerCategory;
       const password = String(formData.get('password') || '');
       const confirmPassword = String(formData.get('confirm_password') || '');
-      const userType = isWorkerRegisterPage || presetUserType === 'worker' ? 'worker' : 'member';
+      // userType determine karo — multiple sources se check karo
+      const formUserTypeVal = String(formData.get('user_type') || '').trim();
+      const userType = (isWorkerSignupForm || formUserTypeVal === 'worker' || presetUserType === 'worker') ? 'worker' : 'member';
       const profileImageFile = signupProfileImage && signupProfileImage.files ? signupProfileImage.files[0] : null;
       const isWorkerSignup = userType === 'worker';
 
@@ -515,10 +521,10 @@
         }
       }
 
-      completeWorkerRegistration(fullName, email, phone, age, location, finalWorkerCategory, password, profileImageFile, isWorkerRegisterPage, String(formData.get('pincode') || '').trim(), String(formData.get('security_question') || ''), String(formData.get('security_answer') || '').trim().toLowerCase(), String(formData.get('document_type') || ''), String(formData.get('document_number') || '').trim(), referralCode);
+      completeWorkerRegistration(fullName, email, phone, age, location, finalWorkerCategory, password, profileImageFile, isWorkerSignupForm, String(formData.get('pincode') || '').trim(), String(formData.get('security_question') || ''), String(formData.get('security_answer') || '').trim().toLowerCase(), String(formData.get('document_type') || ''), String(formData.get('document_number') || '').trim(), referralCode, userType);
     });
 
-    function completeWorkerRegistration(fullName, email, phone, age, location, workerCategory, password, profileImageFile, isWorkerRegisterPage, pincode, securityQuestion, securityAnswer, documentType, documentNumber, usedReferralCode) {
+    function completeWorkerRegistration(fullName, email, phone, age, location, workerCategory, password, profileImageFile, isWorkerRegisterPage, pincode, securityQuestion, securityAnswer, documentType, documentNumber, usedReferralCode, forcedUserType) {
       const existingUsers = getUsers();
 
       // Email duplicate check - email ho to strict match
@@ -533,7 +539,7 @@
         return;
       }
 
-      const isWorker = isWorkerRegisterPage;
+      const isWorker = isWorkerRegisterPage || (forcedUserType === 'worker');
       const myReferralCode = 'REF' + phone.slice(-4) + Math.floor(100 + Math.random() * 900);
       let initialWallet = 0;
       
@@ -627,7 +633,7 @@
       // Telegram notification bhejo
       sendRegistrationEmail(user);
 
-      if (isWorkerRegisterPage) {
+      if (isWorkerRegisterPage || isWorker) {
         // Success popup dikhao aur phir login page pe bhejo
         showSuccessPopup('✅ Successfully Registered!', 'Aapka worker account ban gaya hai. Ab login karein.', function() {
           goToWorkerHome(user, false); // registration - login page pe bhejo

@@ -263,6 +263,59 @@
       s.textContent = '✅ Registration successful! Ab login karein.';
       s.style.display = 'block';
     }
+
+    // ── Worker Login Handler (direct — auth.js pe depend nahi) ──────────
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      e.stopImmediatePropagation(); // auth.js ka handler rok do
+
+      var emailOrPhone = (this.querySelector('[name="email"]').value || '').trim().toLowerCase();
+      var password     = (this.querySelector('[name="password"]').value || '').trim();
+      var errBox       = document.getElementById('loginError');
+
+      function showErr(msg) {
+        errBox.textContent = msg;
+        errBox.style.display = 'block';
+        errBox.className = 'alert-box error';
+      }
+      errBox.style.display = 'none';
+
+      if (!emailOrPhone) { showErr('❌ Email ya phone number daalo.'); return; }
+      if (!password)     { showErr('❌ Password daalo.'); return; }
+
+      var users = JSON.parse(localStorage.getItem('bharlabUsers') || '[]');
+      var user  = users.find(function(u) {
+        if (u.userType !== 'worker') return false;
+        if (u.password !== password) return false;
+        var uEmail = (u.email || '').trim().toLowerCase();
+        var uPhone = (u.phone || '').trim();
+        return uEmail === emailOrPhone || uPhone === emailOrPhone || uPhone === emailOrPhone.replace(/\D/g,'');
+      });
+
+      if (!user) {
+        // Check karo user exist karta hai ya nahi
+        var exists = users.find(function(u) {
+          var uEmail = (u.email || '').trim().toLowerCase();
+          var uPhone = (u.phone || '').trim();
+          return uEmail === emailOrPhone || uPhone === emailOrPhone || uPhone === emailOrPhone.replace(/\D/g,'');
+        });
+        if (exists && exists.userType !== 'worker') {
+          showErr('⚠️ Ye employer account hai. Employer Login use karein.');
+        } else if (exists) {
+          showErr('❌ Password galat hai.');
+        } else {
+          showErr('❌ Worker account nahi mila. Pehle register karein.');
+        }
+        return;
+      }
+
+      // Session set karo
+      localStorage.setItem('bharlabSession', JSON.stringify(user));
+      localStorage.setItem('workerPhone', user.phone);
+
+      // Worker dashboard pe bhejo
+      window.location.href = 'worker-dashboard.html';
+    }, true); // capture phase mein — auth.js se pehle chalega
   </script>
   <script type="module">
     // Firestore se users sync karo pehle (Netlify pe naye device ke liye)
