@@ -305,6 +305,72 @@
 
   <script type="module" src="db.js"></script>
   <script src="auth.js?v=34"></script>
+  <script>
+    // ── Employer Login Handler — Firestore sync pehle, phir login ────────
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      var emailOrPhone = (this.querySelector('[name="email"]').value || '').trim().toLowerCase();
+      var password     = (this.querySelector('[name="password"]').value || '').trim();
+      var errBox       = document.getElementById('loginError');
+      var sucBox       = document.getElementById('loginSuccess');
+      var btn          = this.querySelector('button[type="submit"]');
+
+      function showErr(msg) {
+        errBox.textContent = msg; errBox.style.display = 'block';
+        if (sucBox) sucBox.style.display = 'none';
+      }
+      errBox.style.display = 'none';
+
+      if (!emailOrPhone) { showErr('❌ Email ya phone number daalo.'); return; }
+      if (!password)     { showErr('❌ Password daalo.'); return; }
+
+      if (btn) { btn.textContent = '⏳ Logging in...'; btn.disabled = true; }
+
+      // Pehle Firestore se fresh users lo
+      try {
+        if (window.DB_getUsers) {
+          var fsUsers = await window.DB_getUsers();
+          if (fsUsers && fsUsers.length > 0) {
+            localStorage.setItem('bharlabUsers', JSON.stringify(fsUsers));
+          }
+        }
+      } catch(err) {
+        console.warn('Firestore sync failed:', err.message);
+      }
+
+      if (btn) { btn.textContent = 'Login'; btn.disabled = false; }
+
+      var users = JSON.parse(localStorage.getItem('bharlabUsers') || '[]');
+      var user  = users.find(function(u) {
+        if (u.password !== password) return false;
+        if (u.userType === 'worker') return false; // worker ko block karo
+        var uEmail = (u.email || '').trim().toLowerCase();
+        var uPhone = (u.phone || '').trim();
+        return uEmail === emailOrPhone || uPhone === emailOrPhone || uPhone === emailOrPhone.replace(/\D/g,'');
+      });
+
+      if (!user) {
+        var exists = users.find(function(u) {
+          var uEmail = (u.email || '').trim().toLowerCase();
+          var uPhone = (u.phone || '').trim();
+          return uEmail === emailOrPhone || uPhone === emailOrPhone || uPhone === emailOrPhone.replace(/\D/g,'');
+        });
+        if (exists && exists.userType === 'worker') {
+          showErr('⚠️ Worker account hai. Worker Login use karein.');
+        } else if (exists) {
+          showErr('❌ Password galat hai.');
+        } else {
+          showErr('❌ Account nahi mila. Pehle sign up karein.');
+        }
+        return;
+      }
+
+      localStorage.setItem('bharlabSession', JSON.stringify(user));
+      window.location.href = 'dashboard.html';
+    }, true);
+  </script>
   <script type="module">
     // Firestore se users sync karo (naye device ke liye)
     async function syncUsersFromFirestore() {
@@ -313,7 +379,6 @@
           const fsUsers = await window.DB_getUsers();
           if (fsUsers && fsUsers.length > 0) {
             localStorage.setItem('bharlabUsers', JSON.stringify(fsUsers));
-            console.log('✅ Users synced from Firestore:', fsUsers.length);
           }
         } catch(e) {
           console.warn('Firestore sync failed:', e.message);

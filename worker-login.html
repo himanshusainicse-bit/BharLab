@@ -265,13 +265,14 @@
     }
 
     // ── Worker Login Handler (direct — auth.js pe depend nahi) ──────────
-    document.getElementById('loginForm').addEventListener('submit', function(e) {
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
       e.preventDefault();
-      e.stopImmediatePropagation(); // auth.js ka handler rok do
+      e.stopImmediatePropagation();
 
       var emailOrPhone = (this.querySelector('[name="email"]').value || '').trim().toLowerCase();
       var password     = (this.querySelector('[name="password"]').value || '').trim();
       var errBox       = document.getElementById('loginError');
+      var btn          = this.querySelector('button[type="submit"]');
 
       function showErr(msg) {
         errBox.textContent = msg;
@@ -283,6 +284,22 @@
       if (!emailOrPhone) { showErr('❌ Email ya phone number daalo.'); return; }
       if (!password)     { showErr('❌ Password daalo.'); return; }
 
+      // Loading state
+      if (btn) { btn.textContent = '⏳ Logging in...'; btn.disabled = true; }
+
+      // Step 1: Pehle Firestore se fresh data lo
+      try {
+        if (window.DB_getUsers) {
+          var fsUsers = await window.DB_getUsers();
+          if (fsUsers && fsUsers.length > 0) {
+            localStorage.setItem('bharlabUsers', JSON.stringify(fsUsers));
+          }
+        }
+      } catch(syncErr) {
+        console.warn('Firestore sync failed, using localStorage:', syncErr.message);
+      }
+
+      // Step 2: Ab login karo
       var users = JSON.parse(localStorage.getItem('bharlabUsers') || '[]');
       var user  = users.find(function(u) {
         if (u.userType !== 'worker') return false;
@@ -292,8 +309,9 @@
         return uEmail === emailOrPhone || uPhone === emailOrPhone || uPhone === emailOrPhone.replace(/\D/g,'');
       });
 
+      if (btn) { btn.textContent = 'Worker Login'; btn.disabled = false; }
+
       if (!user) {
-        // Check karo user exist karta hai ya nahi
         var exists = users.find(function(u) {
           var uEmail = (u.email || '').trim().toLowerCase();
           var uPhone = (u.phone || '').trim();
@@ -315,7 +333,7 @@
 
       // Worker dashboard pe bhejo
       window.location.href = 'worker-dashboard.html';
-    }, true); // capture phase mein — auth.js se pehle chalega
+    }, true);
   </script>
   <script type="module">
     // Firestore se users sync karo pehle (Netlify pe naye device ke liye)
