@@ -341,11 +341,11 @@ interfaces\
 
 Update the details below before submitting the project:
 
--   **Name:** \[Your Name\]
--   **Course / Branch:** \[Your Course and Branch\]
--   **University:** \[Your University\]
--   **GitHub Repository:** \[Repository URL\]
--   **Live Demo:** \[Deployment URL, if available\]
+-   **Name:** \[Himanshu Saini\]
+-   **Course / Branch:** \[B. Tech CSE\]
+-   **University:** \[K.R Mangalam University\]
+-   **GitHub Repository:** \[https://github.com/himanshusainicse-bit/BharLab\]
+-   **Live Demo:** \[https://bharlab.netlify.app/\]
 
 ------------------------------------------------------------------------
 
